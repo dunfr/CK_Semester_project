@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CK.SemesterProject.Audio;
+using CK.SemesterProject.Rendering;
 using TMPro;
 using UnityEngine;
 
@@ -12,6 +13,18 @@ namespace CK.SemesterProject.UI
         [SerializeField] private UnityEngine.UI.Slider _bgmVolume;
         [SerializeField] private UnityEngine.UI.Slider _sfxVolume;
         [SerializeField] private TMP_Dropdown _resolution;
+        [Header("안티앨리어싱 (라디오 버튼, 셋 다 비워 두면 쓰지 않는다)")]
+        [SerializeField] private UnityEngine.UI.Toggle _antiAliasingSmaa;
+        [SerializeField] private UnityEngine.UI.Toggle _antiAliasingFsr2;
+        [SerializeField] private UnityEngine.UI.Toggle _antiAliasingOff;
+        [SerializeField] private Color _antiAliasingSelectedText = Color.black;
+        [SerializeField] private Color _antiAliasingNormalText = new Color(1f, 1f, 1f, 0.8f);
+        [SerializeField] private Color _antiAliasingDisabledText = new Color(1f, 1f, 1f, 0.3f);
+
+        [Tooltip("비워 두면 이 패널에서는 마우스 감도 항목을 쓰지 않는다.")]
+        [SerializeField] private UnityEngine.UI.Slider _mouseSensitivity;
+
+        private bool HasAntiAliasing => _antiAliasingSmaa != null && _antiAliasingFsr2 != null && _antiAliasingOff != null;
 
         private void OnEnable()
         {
@@ -39,6 +52,58 @@ namespace CK.SemesterProject.UI
             _bgmVolume.onValueChanged.AddListener(GameAudioSettings.SetBgmVolume);
             _sfxVolume.onValueChanged.AddListener(GameAudioSettings.SetSfxVolume);
             _resolution.onValueChanged.AddListener(GameResolutionSettings.SetResolutionIndex);
+
+            if (HasAntiAliasing)
+            {
+                RefreshAntiAliasing();
+                _antiAliasingSmaa.onValueChanged.AddListener(OnSmaaToggled);
+                _antiAliasingFsr2.onValueChanged.AddListener(OnFsr2Toggled);
+                _antiAliasingOff.onValueChanged.AddListener(OnOffToggled);
+            }
+
+            if (_mouseSensitivity != null)
+            {
+                _mouseSensitivity.minValue = GameMouseSettings.MinSensitivity;
+                _mouseSensitivity.maxValue = GameMouseSettings.MaxSensitivity;
+                _mouseSensitivity.SetValueWithoutNotify(GameMouseSettings.Sensitivity);
+                _mouseSensitivity.onValueChanged.AddListener(GameMouseSettings.SetSensitivity);
+            }
+        }
+
+        // 지금 적용 중인 방식에 맞춰 세 버튼의 선택 상태와 글자색을 맞춘다.
+        private void RefreshAntiAliasing()
+        {
+            // 저장된 방식을 이 기기에서 못 쓰면 실제로 적용 중인 방식을 보여 준다.
+            AntiAliasingMode mode = AntiAliasingSettings.AppliedMode;
+            _antiAliasingFsr2.interactable = AntiAliasingSettings.IsSupported(AntiAliasingMode.Fsr2);
+            _antiAliasingSmaa.SetIsOnWithoutNotify(mode == AntiAliasingMode.Smaa);
+            _antiAliasingFsr2.SetIsOnWithoutNotify(mode == AntiAliasingMode.Fsr2);
+            _antiAliasingOff.SetIsOnWithoutNotify(mode == AntiAliasingMode.Off);
+            RefreshAntiAliasingText(_antiAliasingSmaa);
+            RefreshAntiAliasingText(_antiAliasingFsr2);
+            RefreshAntiAliasingText(_antiAliasingOff);
+        }
+
+        private void RefreshAntiAliasingText(UnityEngine.UI.Toggle toggle)
+        {
+            TMP_Text label = toggle.GetComponentInChildren<TMP_Text>(true);
+            if (label == null) return;
+            label.color = !toggle.interactable ? _antiAliasingDisabledText
+                : toggle.isOn ? _antiAliasingSelectedText
+                : _antiAliasingNormalText;
+        }
+
+        private void OnSmaaToggled(bool isOn) => OnAntiAliasingToggled(AntiAliasingMode.Smaa, isOn);
+        private void OnFsr2Toggled(bool isOn) => OnAntiAliasingToggled(AntiAliasingMode.Fsr2, isOn);
+        private void OnOffToggled(bool isOn) => OnAntiAliasingToggled(AntiAliasingMode.Off, isOn);
+
+        private void OnAntiAliasingToggled(AntiAliasingMode mode, bool isOn)
+        {
+            // 라디오 버튼이라 켜진 쪽만 처리한다. 꺼지는 쪽 알림에서 화면을 다시 맞추면
+            // 새로 누른 버튼이 켜지기 전에 예전 선택으로 되돌아가 버린다.
+            if (!isOn) return;
+            AntiAliasingSettings.SetMode(mode, true);
+            RefreshAntiAliasing();
         }
 
         private void OnDisable()
@@ -47,6 +112,10 @@ namespace CK.SemesterProject.UI
             if (_bgmVolume != null) _bgmVolume.onValueChanged.RemoveListener(GameAudioSettings.SetBgmVolume);
             if (_sfxVolume != null) _sfxVolume.onValueChanged.RemoveListener(GameAudioSettings.SetSfxVolume);
             if (_resolution != null) _resolution.onValueChanged.RemoveListener(GameResolutionSettings.SetResolutionIndex);
+            if (_antiAliasingSmaa != null) _antiAliasingSmaa.onValueChanged.RemoveListener(OnSmaaToggled);
+            if (_antiAliasingFsr2 != null) _antiAliasingFsr2.onValueChanged.RemoveListener(OnFsr2Toggled);
+            if (_antiAliasingOff != null) _antiAliasingOff.onValueChanged.RemoveListener(OnOffToggled);
+            if (_mouseSensitivity != null) _mouseSensitivity.onValueChanged.RemoveListener(GameMouseSettings.SetSensitivity);
             if (Application.isPlaying) PlayerPrefs.Save();
         }
 

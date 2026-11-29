@@ -142,8 +142,10 @@ namespace CK.SemesterProject.Tutorial
             {
                 _lastCameraInputTime = Time.unscaledTime;
             }
-            _yaw = Mathf.Repeat(_yaw + delta.x * _sensitivity, 360f);
-            _pitch = Mathf.Clamp(_pitch - delta.y * _sensitivity, _minPitch, _maxPitch);
+            // 옵션의 마우스 감도 배율을 이 카메라의 기본 감도에 곱한다.
+            float sensitivity = _sensitivity * CK.SemesterProject.UI.GameMouseSettings.Sensitivity;
+            _yaw = Mathf.Repeat(_yaw + delta.x * sensitivity, 360f);
+            _pitch = Mathf.Clamp(_pitch - delta.y * sensitivity, _minPitch, _maxPitch);
             UpdateZoom(mouse);
             UpdateAutoAlign();
             UpdateIdleReturn();
