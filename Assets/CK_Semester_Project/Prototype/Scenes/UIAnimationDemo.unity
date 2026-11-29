@@ -847,6 +847,9 @@ GameObject:
   - component: {fileID: 17604044}
   - component: {fileID: 17604046}
   - component: {fileID: 17604045}
+  - component: {fileID: 17604049}
+  - component: {fileID: 17604048}
+  - component: {fileID: 17604047}
   m_Layer: 0
   m_Name: Body
   m_TagString: Untagged
@@ -911,6 +914,91 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 17604043}
   m_CullTransparentMesh: 1
+--- !u!114 &17604047
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 17604043}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
+--- !u!114 &17604048
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 17604043}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: 0}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &17604049
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 17604043}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 5aec1714c39ffd447969fe9c12af4742, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &17673356
 GameObject:
   m_ObjectHideFlags: 0
@@ -2597,6 +2685,8 @@ GameObject:
   - component: {fileID: 49127441}
   - component: {fileID: 49127440}
   - component: {fileID: 49127442}
+  - component: {fileID: 49127445}
+  - component: {fileID: 49127444}
   m_Layer: 0
   m_Name: MinimapPanel
   m_TagString: Untagged
@@ -2675,6 +2765,70 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &49127444
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 49127438}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: -1601650071049887527, guid: 34de8ce772c0f044a83036fed294709d, type: 2}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &49127445
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 49127438}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 34de8ce772c0f044a83036fed294709d, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &50055581
 GameObject:
   m_ObjectHideFlags: 0
@@ -4637,7 +4791,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &135922407
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5161,6 +5315,10 @@ GameObject:
   - component: {fileID: 156940783}
   - component: {fileID: 156940785}
   - component: {fileID: 156940784}
+  - component: {fileID: 156940789}
+  - component: {fileID: 156940788}
+  - component: {fileID: 156940787}
+  - component: {fileID: 156940786}
   m_Layer: 5
   m_Name: NamePanel
   m_TagString: Untagged
@@ -5229,6 +5387,103 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 156940782}
   m_CullTransparentMesh: 1
+--- !u!114 &156940786
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 156940782}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
+--- !u!225 &156940787
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 156940782}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &156940788
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 156940782}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: 2125052291170086287, guid: cfb73a23d5ac01640ae4c3e48e2d68ea, type: 2}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &156940789
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 156940782}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: cfb73a23d5ac01640ae4c3e48e2d68ea, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &163322955
 GameObject:
   m_ObjectHideFlags: 0
@@ -6012,6 +6267,9 @@ GameObject:
   - component: {fileID: 216744820}
   - component: {fileID: 216744822}
   - component: {fileID: 216744821}
+  - component: {fileID: 216744825}
+  - component: {fileID: 216744824}
+  - component: {fileID: 216744823}
   m_Layer: 5
   m_Name: WavePanel
   m_TagString: Untagged
@@ -6083,6 +6341,82 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 216744819}
   m_CullTransparentMesh: 1
+--- !u!225 &216744823
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 216744819}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &216744824
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 216744819}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: -2199276309719204453, guid: 031448c7252a60d4cacdd9452a7971f0, type: 2}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &216744825
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 216744819}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 031448c7252a60d4cacdd9452a7971f0, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &218968463
 GameObject:
   m_ObjectHideFlags: 0
@@ -6169,6 +6503,9 @@ GameObject:
   - component: {fileID: 219331035}
   - component: {fileID: 219331037}
   - component: {fileID: 219331036}
+  - component: {fileID: 219331040}
+  - component: {fileID: 219331039}
+  - component: {fileID: 219331038}
   m_Layer: 5
   m_Name: Icon
   m_TagString: Untagged
@@ -6209,7 +6546,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -6233,6 +6570,91 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 219331034}
   m_CullTransparentMesh: 1
+--- !u!114 &219331038
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 219331034}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86ddae207ae64184a1c9e67e4855a4a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPointerEffects
+  _onHover:
+    m_PersistentCalls:
+      m_Calls: []
+  _onExit:
+    m_PersistentCalls:
+      m_Calls: []
+  _onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &219331039
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 219331034}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: -6372205971655049802, guid: 4294d277be73ebc42983b01289b71d79, type: 2}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &219331040
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 219331034}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 4294d277be73ebc42983b01289b71d79, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &220904572
 GameObject:
   m_ObjectHideFlags: 0
@@ -6244,6 +6666,8 @@ GameObject:
   - component: {fileID: 220904573}
   - component: {fileID: 220904575}
   - component: {fileID: 220904574}
+  - component: {fileID: 220904577}
+  - component: {fileID: 220904576}
   m_Layer: 5
   m_Name: GaugeFill
   m_TagString: Untagged
@@ -6308,6 +6732,70 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 220904572}
   m_CullTransparentMesh: 1
+--- !u!114 &220904576
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 220904572}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: 0}
+  _openDelay: 0
+  _closeDelay: 0.6
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &220904577
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 220904572}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 03fa16d94b344074b81b42fd67f9925f, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &229112046
 GameObject:
   m_ObjectHideFlags: 0
@@ -9304,6 +9792,10 @@ GameObject:
   - component: {fileID: 313797030}
   - component: {fileID: 313797032}
   - component: {fileID: 313797031}
+  - component: {fileID: 313797036}
+  - component: {fileID: 313797035}
+  - component: {fileID: 313797034}
+  - component: {fileID: 313797033}
   m_Layer: 5
   m_Name: BattleInfoPanel
   m_TagString: Untagged
@@ -9371,6 +9863,103 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 313797029}
   m_CullTransparentMesh: 1
+--- !u!114 &313797033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 313797029}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
+--- !u!225 &313797034
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 313797029}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &313797035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 313797029}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: 1959656531627804984, guid: b18c14868ac049b4db994aa2f2c4d4a6, type: 2}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &313797036
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 313797029}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: b18c14868ac049b4db994aa2f2c4d4a6, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &315416894
 GameObject:
   m_ObjectHideFlags: 0
@@ -9519,6 +10108,10 @@ GameObject:
   - component: {fileID: 317970036}
   - component: {fileID: 317970038}
   - component: {fileID: 317970037}
+  - component: {fileID: 317970041}
+  - component: {fileID: 317970040}
+  - component: {fileID: 317970039}
+  - component: {fileID: 317970042}
   m_Layer: 5
   m_Name: StatusPanel
   m_TagString: Untagged
@@ -9591,6 +10184,103 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 317970035}
   m_CullTransparentMesh: 1
+--- !u!225 &317970039
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 317970035}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &317970040
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 317970035}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: -954399199815317763, guid: 17fe2df2521ba0148ad1d3d71457dc9b, type: 2}
+  _openDelay: 0.2
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &317970041
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 317970035}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 17fe2df2521ba0148ad1d3d71457dc9b, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &317970042
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 317970035}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
 --- !u!1 &320126641
 GameObject:
   m_ObjectHideFlags: 0
@@ -14174,6 +14864,9 @@ GameObject:
   - component: {fileID: 509412035}
   - component: {fileID: 509412037}
   - component: {fileID: 509412036}
+  - component: {fileID: 509412040}
+  - component: {fileID: 509412039}
+  - component: {fileID: 509412038}
   m_Layer: 0
   m_Name: LevelStar_3
   m_TagString: Untagged
@@ -14238,6 +14931,91 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 509412034}
   m_CullTransparentMesh: 1
+--- !u!114 &509412038
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 509412034}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
+--- !u!114 &509412039
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 509412034}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: 0}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &509412040
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 509412034}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 7bad335316ea8594dbdcafb82d01b5e4, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &510755631
 GameObject:
   m_ObjectHideFlags: 0
@@ -18319,6 +19097,9 @@ GameObject:
   - component: {fileID: 616568016}
   - component: {fileID: 616568018}
   - component: {fileID: 616568017}
+  - component: {fileID: 616568021}
+  - component: {fileID: 616568020}
+  - component: {fileID: 616568019}
   m_Layer: 0
   m_Name: Icon
   m_TagString: Untagged
@@ -18383,6 +19164,91 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 616568015}
   m_CullTransparentMesh: 1
+--- !u!114 &616568019
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 616568015}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
+--- !u!114 &616568020
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 616568015}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: 0}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &616568021
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 616568015}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 35253f89417930648a1b1121b05c9586, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &623451399
 GameObject:
   m_ObjectHideFlags: 0
@@ -19223,6 +20089,10 @@ GameObject:
   - component: {fileID: 652925358}
   - component: {fileID: 652925360}
   - component: {fileID: 652925359}
+  - component: {fileID: 652925364}
+  - component: {fileID: 652925363}
+  - component: {fileID: 652925362}
+  - component: {fileID: 652925361}
   m_Layer: 5
   m_Name: AttackButton
   m_TagString: Untagged
@@ -19305,6 +20175,103 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 652925356}
   m_CullTransparentMesh: 1
+--- !u!114 &652925361
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 652925356}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
+--- !u!225 &652925362
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 652925356}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &652925363
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 652925356}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: 6270166499566893549, guid: 6ac6dd090b4680d4b91feb3f3f5d1b89, type: 2}
+  _openDelay: 0.1
+  _closeDelay: 0.1
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &652925364
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 652925356}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 6ac6dd090b4680d4b91feb3f3f5d1b89, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &657489145
 GameObject:
   m_ObjectHideFlags: 0
@@ -20650,6 +21617,11 @@ GameObject:
   - component: {fileID: 685529832}
   - component: {fileID: 685529834}
   - component: {fileID: 685529833}
+  - component: {fileID: 685529839}
+  - component: {fileID: 685529838}
+  - component: {fileID: 685529837}
+  - component: {fileID: 685529836}
+  - component: {fileID: 685529835}
   m_Layer: 0
   m_Name: QuickSlashButton
   m_TagString: Untagged
@@ -20719,7 +21691,7 @@ MonoBehaviour:
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 0}
+  m_TargetGraphic: {fileID: 685529833}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
@@ -20761,6 +21733,124 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 685529830}
   m_CullTransparentMesh: 1
+--- !u!114 &685529835
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 685529830}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
+--- !u!114 &685529836
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 685529830}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86ddae207ae64184a1c9e67e4855a4a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPointerEffects
+  _onHover:
+    m_PersistentCalls:
+      m_Calls: []
+  _onExit:
+    m_PersistentCalls:
+      m_Calls: []
+  _onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!225 &685529837
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 685529830}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &685529838
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 685529830}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: -9065918198675690021, guid: 71ac193df656f364e9409f1054a6cd16, type: 2}
+  _openDelay: 0.1
+  _closeDelay: 0.2
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &685529839
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 685529830}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 71ac193df656f364e9409f1054a6cd16, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &686249891
 GameObject:
   m_ObjectHideFlags: 0
@@ -21636,6 +22726,10 @@ GameObject:
   - component: {fileID: 708109131}
   - component: {fileID: 708109133}
   - component: {fileID: 708109132}
+  - component: {fileID: 708109138}
+  - component: {fileID: 708109137}
+  - component: {fileID: 708109136}
+  - component: {fileID: 708109134}
   m_Layer: 0
   m_Name: NormalAttackButton
   m_TagString: Untagged
@@ -21705,7 +22799,7 @@ MonoBehaviour:
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 0}
+  m_TargetGraphic: {fileID: 708109132}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
@@ -21747,6 +22841,103 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 708109129}
   m_CullTransparentMesh: 1
+--- !u!114 &708109134
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 708109129}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
+--- !u!225 &708109136
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 708109129}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &708109137
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 708109129}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: -751083095545226210, guid: ccbb984591fb7224e8cef5a17b1935dd, type: 2}
+  _openDelay: 0
+  _closeDelay: 0.1
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &708109138
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 708109129}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: ccbb984591fb7224e8cef5a17b1935dd, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &711920449
 GameObject:
   m_ObjectHideFlags: 0
@@ -23586,6 +24777,10 @@ GameObject:
   - component: {fileID: 752882880}
   - component: {fileID: 752882882}
   - component: {fileID: 752882881}
+  - component: {fileID: 752882885}
+  - component: {fileID: 752882884}
+  - component: {fileID: 752882883}
+  - component: {fileID: 752882886}
   m_Layer: 5
   m_Name: TurnOrderPanel
   m_TagString: Untagged
@@ -23655,6 +24850,103 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 752882879}
   m_CullTransparentMesh: 1
+--- !u!225 &752882883
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 752882879}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &752882884
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 752882879}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: -4687919546230954367, guid: bf8fb08d191a35f468beb7a8372c6e59, type: 2}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &752882885
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 752882879}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: bf8fb08d191a35f468beb7a8372c6e59, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &752882886
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 752882879}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
 --- !u!1 &753524641
 GameObject:
   m_ObjectHideFlags: 0
@@ -24334,6 +25626,10 @@ GameObject:
   - component: {fileID: 777536718}
   - component: {fileID: 777536720}
   - component: {fileID: 777536719}
+  - component: {fileID: 777536723}
+  - component: {fileID: 777536722}
+  - component: {fileID: 777536721}
+  - component: {fileID: 777536724}
   m_Layer: 5
   m_Name: BackHintPanel
   m_TagString: Untagged
@@ -24375,7 +25671,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -24399,6 +25695,103 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 777536717}
   m_CullTransparentMesh: 1
+--- !u!225 &777536721
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 777536717}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &777536722
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 777536717}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: -1236619024820646107, guid: 91f28537e3e71424c80abfe8f837ff61, type: 2}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &777536723
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 777536717}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 91f28537e3e71424c80abfe8f837ff61, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &777536724
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 777536717}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86ddae207ae64184a1c9e67e4855a4a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPointerEffects
+  _onHover:
+    m_PersistentCalls:
+      m_Calls: []
+  _onExit:
+    m_PersistentCalls:
+      m_Calls: []
+  _onPressed:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &780136283
 GameObject:
   m_ObjectHideFlags: 0
@@ -26304,6 +27697,8 @@ GameObject:
   - component: {fileID: 844190246}
   - component: {fileID: 844190245}
   - component: {fileID: 844190247}
+  - component: {fileID: 844190250}
+  - component: {fileID: 844190249}
   m_Layer: 5
   m_Name: LocationPanel
   m_TagString: Untagged
@@ -26382,6 +27777,70 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &844190249
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 844190243}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: -9170573211835449833, guid: 82012aae59d32d64c896a41fef49be60, type: 2}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &844190250
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 844190243}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 82012aae59d32d64c896a41fef49be60, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &845270358
 GameObject:
   m_ObjectHideFlags: 0
@@ -26393,6 +27852,10 @@ GameObject:
   - component: {fileID: 845270359}
   - component: {fileID: 845270361}
   - component: {fileID: 845270360}
+  - component: {fileID: 845270364}
+  - component: {fileID: 845270363}
+  - component: {fileID: 845270362}
+  - component: {fileID: 845270365}
   m_Layer: 5
   m_Name: TargetButton
   m_TagString: Untagged
@@ -26459,6 +27922,103 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 845270358}
   m_CullTransparentMesh: 1
+--- !u!225 &845270362
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 845270358}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &845270363
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 845270358}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: -1344532185497157247, guid: dcf30437e041fb44db5bba43d5dbe4bc, type: 2}
+  _openDelay: 0.3
+  _closeDelay: 0.3
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &845270364
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 845270358}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: dcf30437e041fb44db5bba43d5dbe4bc, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &845270365
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 845270358}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
 --- !u!1 &846555290
 GameObject:
   m_ObjectHideFlags: 0
@@ -27126,7 +28686,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &865799477
 RectTransform:
   m_ObjectHideFlags: 0
@@ -29895,6 +31455,9 @@ GameObject:
   - component: {fileID: 968796169}
   - component: {fileID: 968796168}
   - component: {fileID: 968796167}
+  - component: {fileID: 968796173}
+  - component: {fileID: 968796172}
+  - component: {fileID: 968796171}
   m_Layer: 0
   m_Name: MemoryThrowPanel
   m_TagString: Untagged
@@ -30022,6 +31585,91 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 968796165}
   m_CullTransparentMesh: 1
+--- !u!114 &968796171
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 968796165}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
+--- !u!114 &968796172
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 968796165}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: 0}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &968796173
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 968796165}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 7bad335316ea8594dbdcafb82d01b5e4, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &971116687
 GameObject:
   m_ObjectHideFlags: 0
@@ -30033,6 +31681,9 @@ GameObject:
   - component: {fileID: 971116688}
   - component: {fileID: 971116690}
   - component: {fileID: 971116689}
+  - component: {fileID: 971116693}
+  - component: {fileID: 971116692}
+  - component: {fileID: 971116691}
   m_Layer: 5
   m_Name: PlayerStatusPanel
   m_TagString: Untagged
@@ -30101,6 +31752,82 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 971116687}
   m_CullTransparentMesh: 1
+--- !u!225 &971116691
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 971116687}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &971116692
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 971116687}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: 7253911352226234301, guid: 88ed99946896d63408c82adeea765314, type: 2}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &971116693
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 971116687}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 88ed99946896d63408c82adeea765314, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &973074307
 GameObject:
   m_ObjectHideFlags: 0
@@ -32578,6 +34305,10 @@ GameObject:
   - component: {fileID: 1052183780}
   - component: {fileID: 1052183782}
   - component: {fileID: 1052183781}
+  - component: {fileID: 1052183786}
+  - component: {fileID: 1052183785}
+  - component: {fileID: 1052183784}
+  - component: {fileID: 1052183783}
   m_Layer: 5
   m_Name: TargetNamePanel
   m_TagString: Untagged
@@ -32644,6 +34375,103 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1052183779}
   m_CullTransparentMesh: 1
+--- !u!114 &1052183783
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1052183779}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
+--- !u!225 &1052183784
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1052183779}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &1052183785
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1052183779}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: 5249906561304701694, guid: 3a389021677c72d43b5cca9e66c0313f, type: 2}
+  _openDelay: 0.5
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &1052183786
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1052183779}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 3a389021677c72d43b5cca9e66c0313f, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1052377204
 GameObject:
   m_ObjectHideFlags: 0
@@ -35088,7 +36916,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56608790cd7c6af468cc0703c6daa081, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationEditor
-  _image: {fileID: 1562890919}
+  _image: {fileID: 1593064666}
 --- !u!4 &1141660510
 Transform:
   m_ObjectHideFlags: 0
@@ -36004,6 +37832,9 @@ GameObject:
   - component: {fileID: 1179626071}
   - component: {fileID: 1179626073}
   - component: {fileID: 1179626072}
+  - component: {fileID: 1179626076}
+  - component: {fileID: 1179626075}
+  - component: {fileID: 1179626074}
   m_Layer: 5
   m_Name: Icon
   m_TagString: Untagged
@@ -36044,7 +37875,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -36068,6 +37899,91 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1179626070}
   m_CullTransparentMesh: 1
+--- !u!114 &1179626074
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1179626070}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86ddae207ae64184a1c9e67e4855a4a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPointerEffects
+  _onHover:
+    m_PersistentCalls:
+      m_Calls: []
+  _onExit:
+    m_PersistentCalls:
+      m_Calls: []
+  _onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &1179626075
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1179626070}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: 2006285877090894172, guid: 588d53a7be14bd148afb7d597be69536, type: 2}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &1179626076
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1179626070}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 588d53a7be14bd148afb7d597be69536, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1184127511
 GameObject:
   m_ObjectHideFlags: 0
@@ -37559,6 +39475,169 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 1}
+--- !u!1 &1225364323
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1225364324}
+  - component: {fileID: 1225364329}
+  - component: {fileID: 1225364328}
+  - component: {fileID: 1225364327}
+  - component: {fileID: 1225364326}
+  - component: {fileID: 1225364325}
+  m_Layer: 5
+  m_Name: Icon_stop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &1225364324
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1225364323}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1577785133}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 28, y: 34}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1225364325
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1225364323}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86ddae207ae64184a1c9e67e4855a4a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPointerEffects
+  _onHover:
+    m_PersistentCalls:
+      m_Calls: []
+  _onExit:
+    m_PersistentCalls:
+      m_Calls: []
+  _onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &1225364326
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1225364323}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: 2006285877090894172, guid: 588d53a7be14bd148afb7d597be69536, type: 2}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &1225364327
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1225364323}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 588d53a7be14bd148afb7d597be69536, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1225364328
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1225364323}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 62c378b23d0fd59489be4eeca8335824, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1225364329
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1225364323}
+  m_CullTransparentMesh: 1
 --- !u!1 &1225883031
 GameObject:
   m_ObjectHideFlags: 0
@@ -40027,6 +42106,10 @@ GameObject:
   - component: {fileID: 1316522351}
   - component: {fileID: 1316522353}
   - component: {fileID: 1316522352}
+  - component: {fileID: 1316522357}
+  - component: {fileID: 1316522356}
+  - component: {fileID: 1316522355}
+  - component: {fileID: 1316522354}
   m_Layer: 5
   m_Name: MemoryGaugePanel
   m_TagString: Untagged
@@ -40101,6 +42184,103 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1316522350}
   m_CullTransparentMesh: 1
+--- !u!114 &1316522354
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1316522350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
+--- !u!225 &1316522355
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1316522350}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &1316522356
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1316522350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: -8527406707438381130, guid: 6cfb8e29fbc8d7145b3e9b03f52285aa, type: 2}
+  _openDelay: 0
+  _closeDelay: 0.1
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &1316522357
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1316522350}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 6cfb8e29fbc8d7145b3e9b03f52285aa, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1319479022
 GameObject:
   m_ObjectHideFlags: 0
@@ -40236,6 +42416,11 @@ GameObject:
   - component: {fileID: 1324526822}
   - component: {fileID: 1324526824}
   - component: {fileID: 1324526823}
+  - component: {fileID: 1324526829}
+  - component: {fileID: 1324526828}
+  - component: {fileID: 1324526827}
+  - component: {fileID: 1324526826}
+  - component: {fileID: 1324526825}
   m_Layer: 0
   m_Name: SpecialButton
   m_TagString: Untagged
@@ -40305,7 +42490,7 @@ MonoBehaviour:
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 0}
+  m_TargetGraphic: {fileID: 1324526823}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
@@ -40347,6 +42532,124 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1324526820}
   m_CullTransparentMesh: 1
+--- !u!114 &1324526825
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1324526820}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
+--- !u!114 &1324526826
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1324526820}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86ddae207ae64184a1c9e67e4855a4a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPointerEffects
+  _onHover:
+    m_PersistentCalls:
+      m_Calls: []
+  _onExit:
+    m_PersistentCalls:
+      m_Calls: []
+  _onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!225 &1324526827
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1324526820}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &1324526828
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1324526820}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: 5681667314835361520, guid: cd264fa4c9a06784a9c50bcb1276f08d, type: 2}
+  _openDelay: 0.3
+  _closeDelay: 0.4
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &1324526829
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1324526820}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: cd264fa4c9a06784a9c50bcb1276f08d, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1324624843
 GameObject:
   m_ObjectHideFlags: 0
@@ -45465,6 +47768,10 @@ GameObject:
   - component: {fileID: 1521861281}
   - component: {fileID: 1521861283}
   - component: {fileID: 1521861282}
+  - component: {fileID: 1521861287}
+  - component: {fileID: 1521861286}
+  - component: {fileID: 1521861285}
+  - component: {fileID: 1521861284}
   m_Layer: 5
   m_Name: InfoPanel
   m_TagString: Untagged
@@ -45535,6 +47842,103 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1521861280}
   m_CullTransparentMesh: 1
+--- !u!114 &1521861284
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1521861280}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
+--- !u!225 &1521861285
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1521861280}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &1521861286
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1521861280}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: -8468678761348756482, guid: 77ab048e067bc8040b7343c35fb833eb, type: 2}
+  _openDelay: 0.4
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &1521861287
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1521861280}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 77ab048e067bc8040b7343c35fb833eb, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1524262048
 GameObject:
   m_ObjectHideFlags: 0
@@ -46487,6 +48891,11 @@ GameObject:
   - component: {fileID: 1564433292}
   - component: {fileID: 1564433294}
   - component: {fileID: 1564433293}
+  - component: {fileID: 1564433299}
+  - component: {fileID: 1564433298}
+  - component: {fileID: 1564433297}
+  - component: {fileID: 1564433296}
+  - component: {fileID: 1564433295}
   m_Layer: 0
   m_Name: PinkTrailButton
   m_TagString: Untagged
@@ -46556,7 +48965,7 @@ MonoBehaviour:
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 0}
+  m_TargetGraphic: {fileID: 1564433293}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
@@ -46598,6 +49007,124 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1564433290}
   m_CullTransparentMesh: 1
+--- !u!114 &1564433295
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1564433290}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
+--- !u!114 &1564433296
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1564433290}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86ddae207ae64184a1c9e67e4855a4a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPointerEffects
+  _onHover:
+    m_PersistentCalls:
+      m_Calls: []
+  _onExit:
+    m_PersistentCalls:
+      m_Calls: []
+  _onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!225 &1564433297
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1564433290}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &1564433298
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1564433290}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: 7596242954713261072, guid: cc8f7b91fddf945468521798e8e10d81, type: 2}
+  _openDelay: 0.2
+  _closeDelay: 0.3
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &1564433299
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1564433290}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: cc8f7b91fddf945468521798e8e10d81, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1569473094
 GameObject:
   m_ObjectHideFlags: 0
@@ -46988,6 +49515,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1225364324}
   - {fileID: 1179626071}
   m_Father: {fileID: 216744820}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -47158,6 +49686,10 @@ GameObject:
   - component: {fileID: 1593064667}
   - component: {fileID: 1593064666}
   - component: {fileID: 1593064665}
+  - component: {fileID: 1593064669}
+  - component: {fileID: 1593064668}
+  - component: {fileID: 1593064670}
+  - component: {fileID: 1593064671}
   m_Layer: 0
   m_Name: SkillDescriptionPanel
   m_TagString: Untagged
@@ -47217,7 +49749,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -47241,6 +49773,124 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1593064663}
   m_CullTransparentMesh: 1
+--- !u!114 &1593064668
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1593064663}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: 5402592768047955210, guid: 2a3d2bb8f6283bd40a41a495ec373876, type: 2}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &1593064669
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1593064663}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 2a3d2bb8f6283bd40a41a495ec373876, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1593064670
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1593064663}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
+--- !u!114 &1593064671
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1593064663}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86ddae207ae64184a1c9e67e4855a4a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPointerEffects
+  _onHover:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 0}
+        m_TargetAssemblyTypeName: 
+        m_MethodName: 
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  _onExit:
+    m_PersistentCalls:
+      m_Calls: []
+  _onPressed:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &1593992581
 GameObject:
   m_ObjectHideFlags: 0
@@ -47762,7 +50412,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -45.41577, y: 0.84716797}
+  m_AnchoredPosition: {x: -44.8, y: 0.84716797}
   m_SizeDelta: {x: 40, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1616832337
@@ -48712,6 +51362,10 @@ GameObject:
   - component: {fileID: 1646986754}
   - component: {fileID: 1646986756}
   - component: {fileID: 1646986755}
+  - component: {fileID: 1646986759}
+  - component: {fileID: 1646986758}
+  - component: {fileID: 1646986757}
+  - component: {fileID: 1646986760}
   m_Layer: 5
   m_Name: BattleEndPanel
   m_TagString: Untagged
@@ -48780,6 +51434,103 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1646986753}
   m_CullTransparentMesh: 1
+--- !u!225 &1646986757
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1646986753}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &1646986758
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1646986753}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: 3059530057097070704, guid: 2e1b38d89bfb64c489bfb277dfe899d0, type: 2}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &1646986759
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1646986753}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 2e1b38d89bfb64c489bfb277dfe899d0, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1646986760
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1646986753}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
 --- !u!1 &1649297523
 GameObject:
   m_ObjectHideFlags: 0
@@ -49345,6 +52096,9 @@ GameObject:
   - component: {fileID: 1666723715}
   - component: {fileID: 1666723717}
   - component: {fileID: 1666723716}
+  - component: {fileID: 1666723720}
+  - component: {fileID: 1666723719}
+  - component: {fileID: 1666723718}
   m_Layer: 0
   m_Name: LevelStar_2
   m_TagString: Untagged
@@ -49409,6 +52163,91 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1666723714}
   m_CullTransparentMesh: 1
+--- !u!114 &1666723718
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1666723714}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
+--- !u!114 &1666723719
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1666723714}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: 0}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &1666723720
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1666723714}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 7bad335316ea8594dbdcafb82d01b5e4, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1674643828
 GameObject:
   m_ObjectHideFlags: 0
@@ -54849,6 +57688,8 @@ GameObject:
   - component: {fileID: 1813818544}
   - component: {fileID: 1813818543}
   - component: {fileID: 1813818545}
+  - component: {fileID: 1813818548}
+  - component: {fileID: 1813818547}
   m_Layer: 0
   m_Name: StudentCardPanel
   m_TagString: Untagged
@@ -54934,6 +57775,70 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &1813818547
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1813818541}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: 2561456166409985644, guid: 24e8cd4863fd7214fa96b3bd419051b3, type: 2}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &1813818548
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1813818541}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 24e8cd4863fd7214fa96b3bd419051b3, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1817616101
 GameObject:
   m_ObjectHideFlags: 0
@@ -56043,7 +58948,7 @@ GameObject:
   - component: {fileID: 1871834254}
   - component: {fileID: 1871834253}
   - component: {fileID: 1871834252}
-  - component: {fileID: 1871834251}
+  - component: {fileID: 1871834256}
   m_Layer: 5
   m_Name: SprintButton
   m_TagString: Untagged
@@ -56153,27 +59058,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1871834246}
   m_CullTransparentMesh: 1
---- !u!114 &1871834251
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1871834246}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
-  _skew: 0
-  _wipe: 1
-  _slice: 0
-  _split: 0
-  _scan: 0
-  _dissolve: 0
-  _sheen: 0
-  _flash: 0
-  _seed: 0
 --- !u!114 &1871834252
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -56271,6 +59155,27 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1871834256
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1871834246}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
 --- !u!1 &1878841298
 GameObject:
   m_ObjectHideFlags: 0
@@ -58428,6 +61333,8 @@ GameObject:
   - component: {fileID: 1941460162}
   - component: {fileID: 1941460164}
   - component: {fileID: 1941460163}
+  - component: {fileID: 1941460167}
+  - component: {fileID: 1941460166}
   m_Layer: 5
   m_Name: Deco
   m_TagString: Untagged
@@ -58492,6 +61399,70 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1941460161}
   m_CullTransparentMesh: 1
+--- !u!114 &1941460166
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941460161}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: -5754924069176917415, guid: 5149a80b972426949a6aae7eeab96fc7, type: 2}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &1941460167
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941460161}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 5149a80b972426949a6aae7eeab96fc7, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1943265765
 GameObject:
   m_ObjectHideFlags: 0
@@ -58981,6 +61952,9 @@ GameObject:
   - component: {fileID: 1974951598}
   - component: {fileID: 1974951600}
   - component: {fileID: 1974951599}
+  - component: {fileID: 1974951603}
+  - component: {fileID: 1974951602}
+  - component: {fileID: 1974951601}
   m_Layer: 0
   m_Name: LevelStar_1
   m_TagString: Untagged
@@ -59045,6 +62019,91 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1974951597}
   m_CullTransparentMesh: 1
+--- !u!114 &1974951601
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1974951597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
+--- !u!114 &1974951602
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1974951597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: 0}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &1974951603
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1974951597}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 7bad335316ea8594dbdcafb82d01b5e4, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1975617631
 GameObject:
   m_ObjectHideFlags: 0
@@ -59206,6 +62265,9 @@ GameObject:
   - component: {fileID: 1984370041}
   - component: {fileID: 1984370043}
   - component: {fileID: 1984370044}
+  - component: {fileID: 1984370047}
+  - component: {fileID: 1984370046}
+  - component: {fileID: 1984370045}
   m_Layer: 5
   m_Name: WeakLabel
   m_TagString: Untagged
@@ -59270,6 +62332,91 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &1984370045
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1984370040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
+--- !u!114 &1984370046
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1984370040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: -3506858780038811947, guid: fd6a73f5e1de6954f98101a44d635c3e, type: 2}
+  _openDelay: 0
+  _closeDelay: 0.5
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &1984370047
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1984370040}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: fd6a73f5e1de6954f98101a44d635c3e, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1985770447
 GameObject:
   m_ObjectHideFlags: 0
@@ -60030,6 +63177,10 @@ GameObject:
   - component: {fileID: 2017553162}
   - component: {fileID: 2017553164}
   - component: {fileID: 2017553163}
+  - component: {fileID: 2017553168}
+  - component: {fileID: 2017553167}
+  - component: {fileID: 2017553166}
+  - component: {fileID: 2017553165}
   m_Layer: 5
   m_Name: DefendButton
   m_TagString: Untagged
@@ -60055,7 +63206,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: -5.211}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -1.0000305, y: 5.5}
+  m_AnchoredPosition: {x: -1, y: 5.9}
   m_SizeDelta: {x: 215, y: 76}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2017553163
@@ -60096,6 +63247,103 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2017553161}
   m_CullTransparentMesh: 1
+--- !u!114 &2017553165
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2017553161}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
+--- !u!225 &2017553166
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2017553161}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &2017553167
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2017553161}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: -6463308802433713044, guid: 929d715eda536c44ba8d086dbca42f53, type: 2}
+  _openDelay: 0.2
+  _closeDelay: 0.2
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &2017553168
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2017553161}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 929d715eda536c44ba8d086dbca42f53, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &2021301249
 GameObject:
   m_ObjectHideFlags: 0
@@ -63173,13 +66421,16 @@ GameObject:
   - component: {fileID: 2113828312}
   - component: {fileID: 2113828314}
   - component: {fileID: 2113828315}
+  - component: {fileID: 2113828318}
+  - component: {fileID: 2113828317}
+  - component: {fileID: 2113828316}
   m_Layer: 5
   m_Name: SkillNamePanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2113828312
 RectTransform:
   m_ObjectHideFlags: 0
@@ -63239,6 +66490,82 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!225 &2113828316
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2113828311}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &2113828317
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2113828311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: 3647877885729804828, guid: c39e8293d76f31740a543c4a6dbdbeb9, type: 2}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &2113828318
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2113828311}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: c39e8293d76f31740a543c4a6dbdbeb9, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &2115575941
 GameObject:
   m_ObjectHideFlags: 0
@@ -63326,6 +66653,11 @@ GameObject:
   - component: {fileID: 2116415127}
   - component: {fileID: 2116415129}
   - component: {fileID: 2116415128}
+  - component: {fileID: 2116415134}
+  - component: {fileID: 2116415133}
+  - component: {fileID: 2116415132}
+  - component: {fileID: 2116415131}
+  - component: {fileID: 2116415130}
   m_Layer: 0
   m_Name: UltimateButton
   m_TagString: Untagged
@@ -63395,7 +66727,7 @@ MonoBehaviour:
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 0}
+  m_TargetGraphic: {fileID: 2116415128}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
@@ -63437,6 +66769,124 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2116415125}
   m_CullTransparentMesh: 1
+--- !u!114 &2116415130
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2116415125}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed8a7cf729a24798b9efd8e64ef0b682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationFx
+  _skew: 0
+  _wipe: 1
+  _slice: 0
+  _split: 0
+  _scan: 0
+  _dissolve: 0
+  _sheen: 0
+  _flash: 0
+  _seed: 0
+--- !u!114 &2116415131
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2116415125}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86ddae207ae64184a1c9e67e4855a4a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPointerEffects
+  _onHover:
+    m_PersistentCalls:
+      m_Calls: []
+  _onExit:
+    m_PersistentCalls:
+      m_Calls: []
+  _onPressed:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!225 &2116415132
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2116415125}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &2116415133
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2116415125}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: -3900389439785589528, guid: 0b9c6b86432da514abb7a0bc1c234323, type: 2}
+  _openDelay: 0.4
+  _closeDelay: 0.5
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &2116415134
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2116415125}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 0b9c6b86432da514abb7a0bc1c234323, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &2120790786
 GameObject:
   m_ObjectHideFlags: 0
@@ -63662,6 +67112,8 @@ GameObject:
   - component: {fileID: 2134540473}
   - component: {fileID: 2134540472}
   - component: {fileID: 2134540474}
+  - component: {fileID: 2134540477}
+  - component: {fileID: 2134540476}
   m_Layer: 0
   m_Name: StoryPanel
   m_TagString: Untagged
@@ -63742,6 +67194,70 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &2134540476
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2134540470}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: -8153475955988037747, guid: 2114fce249024d942892a26f3504cbea, type: 2}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &2134540477
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2134540470}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 2114fce249024d942892a26f3504cbea, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &2137057323
 GameObject:
   m_ObjectHideFlags: 0
@@ -63753,6 +67269,9 @@ GameObject:
   - component: {fileID: 2137057324}
   - component: {fileID: 2137057326}
   - component: {fileID: 2137057325}
+  - component: {fileID: 2137057330}
+  - component: {fileID: 2137057329}
+  - component: {fileID: 2137057328}
   m_Layer: 5
   m_Name: SettingButton
   m_TagString: Untagged
@@ -63818,6 +67337,82 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2137057323}
   m_CullTransparentMesh: 1
+--- !u!225 &2137057328
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2137057323}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &2137057329
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2137057323}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: -660927099271206186, guid: cbb37b16de9bc1b489957a675e29279c, type: 2}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
+--- !u!95 &2137057330
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2137057323}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: cbb37b16de9bc1b489957a675e29279c, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &2137927007
 GameObject:
   m_ObjectHideFlags: 0
