@@ -66,12 +66,14 @@ namespace Semester.Enemies
         [Min(0f)] public float searchPauseSeconds = 0.4f;
 
         [Header("머리 위 표시 / 디버그")]
-        [Tooltip("선택: 기존 TextMesh. 비어 있으면 실행 시 자동 생성")]
+        [Tooltip("현재 표시 중인 글자(? / !)를 담아 두는 TextMesh. 화면에는 그리지 않는다. 비어 있으면 실행 시 자동 생성")]
         public TextMesh indicator;
-        public Vector3 indicatorOffset = new Vector3(0f, 1.8f, 0f);
-        [Min(0.01f)] public float indicatorSize = 0.18f;
-        public Color soundColor = Color.yellow;
-        public Color alertColor = Color.red;
+        // 아래 네 값은 예전 글자 표시용이다. 지금 모양·크기·색·높이는
+        // Assets/EnemyAI/Resources/EnemyAwarenessMarkStyle 에셋에서 정한다(모든 적 공통).
+        [HideInInspector] public Vector3 indicatorOffset = new Vector3(0f, 1.8f, 0f);
+        [HideInInspector] public float indicatorSize = 0.18f;
+        [HideInInspector] public Color soundColor = Color.yellow;
+        [HideInInspector] public Color alertColor = Color.red;
         public bool showGizmos = true;
 
         public State CurrentState { get; private set; }
@@ -85,6 +87,7 @@ namespace Semester.Enemies
         private NavMeshAgent agent;
         private NavMeshPath path;
         private bool indicatorVisible;
+        private EnemyAwarenessMark awarenessMark;
         private Vector3 spawnPosition;
         private float timer, stateAge, repathTimer, nextSoundTime;
         private bool soundPending, soundAligned, searchingHold, resumeSearch, patrolDestinationSet;
@@ -274,6 +277,8 @@ namespace Semester.Enemies
                     break;
                 case State.PursueLastSeen:
                     repathTimer = 0f;
+                    // 쫓아가는 동안에도 느낌표를 계속 띄워 둔다.
+                    ShowIndicator("!", alertColor);
                     break;
                 case State.Search:
                     searchBase = transform.rotation;
@@ -402,14 +407,20 @@ namespace Semester.Enemies
 
         private void EnsureIndicator()
         {
-            if (indicator != null) return;
-            var label = new GameObject("Awareness Indicator");
-            label.transform.SetParent(transform, false);
-            indicator = label.AddComponent<TextMesh>();
-            indicator.anchor = TextAnchor.MiddleCenter;
-            indicator.alignment = TextAlignment.Center;
-            indicator.fontSize = 64;
-            indicator.text = "";
+            if (indicator == null)
+            {
+                var label = new GameObject("Awareness Indicator");
+                label.transform.SetParent(transform, false);
+                indicator = label.AddComponent<TextMesh>();
+                indicator.anchor = TextAnchor.MiddleCenter;
+                indicator.alignment = TextAlignment.Center;
+                indicator.fontSize = 64;
+                indicator.text = "";
+            }
+            // 글자 값만 보관하고, 화면에 보이는 표시는 EnemyAwarenessMark가 그린다.
+            var legacyRenderer = indicator.GetComponent<MeshRenderer>();
+            if (legacyRenderer != null) legacyRenderer.enabled = false;
+            if (awarenessMark == null) awarenessMark = EnemyAwarenessMark.Create(transform);
         }
 
         private void ShowIndicator(string text, Color color)
@@ -418,22 +429,17 @@ namespace Semester.Enemies
             indicator.text = text;
             indicator.color = color;
             indicatorVisible = !string.IsNullOrEmpty(text);
+            if (awarenessMark == null) return;
+            if (text == "!") awarenessMark.ShowAlert();
+            else if (indicatorVisible) awarenessMark.ShowQuestion();
+            else awarenessMark.Hide();
         }
 
         private void HideIndicator()
         {
             indicatorVisible = false;
             if (indicator != null) indicator.text = "";
-        }
-
-        private void LateUpdate()
-        {
-            // Nothing to billboard while the mark is hidden (most enemies, most of the time).
-            if (!indicatorVisible || indicator == null) return;
-            indicator.transform.position = transform.position + indicatorOffset;
-            indicator.characterSize = indicatorSize;
-            Camera camera = Camera.main;
-            if (camera != null) indicator.transform.rotation = camera.transform.rotation;
+            if (awarenessMark != null) awarenessMark.Hide();
         }
 
         private void OnDrawGizmosSelected()

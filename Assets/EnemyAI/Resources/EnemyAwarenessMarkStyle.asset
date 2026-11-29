@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5573a554da8a8354b85f1b82662e7ff0, type: 3}
+  m_Name: EnemyAwarenessMarkStyle
+  m_EditorClassIdentifier: Semester.EnemyAI::Semester.Enemies.EnemyAwarenessMarkStyle
+  font: {fileID: 11400000, guid: d5cf5f97584824e4c953a51adbc4c5ab, type: 2}
+  outlineMaterial: {fileID: 2100000, guid: e8ea5e79c2d2082489f727f615676310, type: 2}
+  size: 6
+  gapAboveHead: 0.05
+  questionColor: {r: 1, g: 0.82, b: 0.24, a: 1}
+  alertColor: {r: 1, g: 0.23, b: 0.29, a: 1}
+  outlineColor: {r: 0.07, g: 0.08, b: 0.12, a: 1}
+  outlineWidth: 0.1
+  questionStepSeconds: 0.16
+  questionPunch: 0.22
+  questionTilt: 12
+  idleBob: 0.03
+  alertStartScale: 0.2
+  alertSpring: 9
+  alertBounce: 22
+  alertStretch: 0.5
+  alertShake: 0.04
+  alertFlashSeconds: 0.1
+  alertEchoSeconds: 0.35
+  alertEchoScale: 2.2
+  hideSeconds: 0.1
