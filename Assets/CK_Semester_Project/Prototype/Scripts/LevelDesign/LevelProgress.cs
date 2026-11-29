@@ -329,7 +329,8 @@ namespace CK.SemesterProject.LevelDesign
             {
                 _hintSource = current;
                 _hintPrompt = prompt;
-                _hintText.text = "[" + InteractKeyLabel + "] " + prompt;
+                // 키 글자는 UI 디자인대로 노란색으로 강조한다(대괄호는 쓰지 않는다).
+                _hintText.text = "<color=#FFF000>" + InteractKeyLabel + "</color> " + prompt;
             }
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null && keyboard.fKey.wasPressedThisFrame)

@@ -114,6 +114,8 @@ namespace CK.SemesterProject.Tutorial
         private Slider _hpBar;
         [SerializeField, Tooltip("필드 HP 표시. 전투와 같은 플레이어 상태를 사용합니다.")]
         private Slider _fieldHpBar;
+        [SerializeField, Tooltip("선택: 필드 학생증의 메모리 바. 비워 두면 갱신하지 않는다.")]
+        private Slider _fieldMemoryBar;
         [SerializeField, Tooltip("필드 HP·메모리 수치 표시")]
         private TMP_Text _fieldVitals;
         [SerializeField, Tooltip("전투 전용 스킬 버튼 3개")]
@@ -2531,6 +2533,12 @@ namespace CK.SemesterProject.Tutorial
                 _fieldHpBar.minValue = 0;
                 _fieldHpBar.maxValue = _playerState.MaxHp;
                 _fieldHpBar.SetValueWithoutNotify(_playerState.Hp);
+            }
+            if (_fieldMemoryBar != null)
+            {
+                _fieldMemoryBar.minValue = 0;
+                _fieldMemoryBar.maxValue = Mathf.Max(1, _playerState.MaxMemory);
+                _fieldMemoryBar.SetValueWithoutNotify(_playerState.Memory);
             }
             if (_fieldVitals != null)
             {
