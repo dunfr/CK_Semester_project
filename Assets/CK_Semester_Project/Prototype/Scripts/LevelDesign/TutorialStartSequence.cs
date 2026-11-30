@@ -94,8 +94,12 @@ namespace CK.SemesterProject.LevelDesign
         [Header("Pod")]
         [SerializeField, Tooltip("캡슐 덮개 회전축(경첩). 로컬 Z축 기준으로 돌려 엽니다.")]
         private Transform _podLidPivot;
-        [SerializeField, Tooltip("덮개가 열리는 각도(로컬 Z, 도)")]
+        [SerializeField, Tooltip("덮개가 열리는 각도(도). 회전축은 아래 '덮개 회전축 방향'을 따릅니다.")]
         private float _podLidOpenAngle = -105f;
+        [SerializeField, Tooltip("덮개 회전축 방향(덮개의 로컬 축). 기본은 Z축(0,0,1)입니다. 인스펙터 Rotation X만 바뀌고 Y 90·Z -90이 고정인 모델링 덮개는 (0,1,0)입니다.")]
+        private Vector3 _podLidOpenAxis = Vector3.forward;
+        [SerializeField, Tooltip("덮개와 함께 같은 각도로 열리는 추가 부품(유리 등). 덮개가 여러 메시로 나뉜 모델일 때 넣습니다.")]
+        private Transform[] _podLidExtraParts = System.Array.Empty<Transform>();
         [SerializeField, Tooltip("캐릭터가 누워 있는 기준점(캡슐 바닥 윗면 중앙). 이 오브젝트의 -Z 방향이 머리 쪽입니다.")]
         private Transform _podLyingAnchor;
         [SerializeField, Tooltip("캡슐에서 나온 뒤 서 있을 위치·방향")]
@@ -167,6 +171,7 @@ namespace CK.SemesterProject.LevelDesign
         private Renderer[] _hiddenPlayerRenderers = System.Array.Empty<Renderer>();
         private CK.SemesterProject.Tutorial.PlayerCameraFade _playerFade;
         private Quaternion _lidClosedRotation;
+        private Quaternion[] _lidExtraClosedRotations = System.Array.Empty<Quaternion>();
         private bool _isOpeningPlaying;
         private bool _hasGuardSequence;
         private float _skipHeldSeconds;
@@ -238,6 +243,12 @@ namespace CK.SemesterProject.LevelDesign
                 _fadeOverlay.gameObject.SetActive(true);
             }
             _lidClosedRotation = _podLidPivot != null ? _podLidPivot.localRotation : Quaternion.identity;
+            _podLidExtraParts = _podLidExtraParts == null ? System.Array.Empty<Transform>() : System.Array.FindAll(_podLidExtraParts, part => part != null);
+            _lidExtraClosedRotations = new Quaternion[_podLidExtraParts.Length];
+            for (int i = 0; i < _podLidExtraParts.Length; i++)
+            {
+                _lidExtraClosedRotations[i] = _podLidExtraParts[i].localRotation;
+            }
             _playerFade = _progress.Player != null ? _progress.Player.GetComponent<CK.SemesterProject.Tutorial.PlayerCameraFade>() : null;
             PlacePlayerLying();
             // 첫 프레임부터 1인칭으로 시작하도록 Awake에서 켠다(시작 시 블렌드 없이 바로 컷).
@@ -793,7 +804,6 @@ namespace CK.SemesterProject.LevelDesign
 
         private IEnumerator PodMalfunction()
         {
-            Quaternion lidRest = _podLidPivot != null ? _podLidPivot.localRotation : Quaternion.identity;
             float nextFlicker = 0f;
             float nextJolt = 0.25f;
             bool alarmOn = true;
@@ -818,14 +828,14 @@ namespace CK.SemesterProject.LevelDesign
                 if (_podLidPivot != null)
                 {
                     // 잠금이 풀리려는 듯 덮개가 덜컹거린다.
-                    _podLidPivot.localRotation = lidRest * Quaternion.Euler(0f, 0f, -Mathf.Abs(Mathf.Sin(elapsed * 40f)) * _cameraShake * 1.2f);
+                    SetLidAngle(Mathf.Sign(_podLidOpenAngle) * Mathf.Abs(Mathf.Sin(elapsed * 40f)) * _cameraShake * 1.2f);
                 }
                 yield return null;
             }
             SetAlarm(true);
             if (_podLidPivot != null)
             {
-                _podLidPivot.localRotation = lidRest;
+                SetLidAngle(0f);
             }
         }
 
@@ -840,19 +850,32 @@ namespace CK.SemesterProject.LevelDesign
             {
                 yield break;
             }
-            Quaternion closed = _podLidPivot.localRotation;
-            Quaternion open = closed * Quaternion.Euler(0f, 0f, _podLidOpenAngle);
             for (float elapsed = 0f; elapsed < _lidOpenSeconds; elapsed += Time.deltaTime)
             {
                 float t = elapsed / _lidOpenSeconds;
                 // 튕겨 열린 뒤 살짝 되돌아오는 느낌(오버슈트).
                 float eased = 1f + 1.6f * Mathf.Pow(t - 1f, 3f) + 0.6f * Mathf.Pow(t - 1f, 2f);
-                _podLidPivot.localRotation = Quaternion.SlerpUnclamped(closed, open, eased);
+                SetLidAngle(_podLidOpenAngle * eased);
                 _cameraShake = Mathf.MoveTowards(_cameraShake, 0f, Time.deltaTime * 6f);
                 yield return null;
             }
-            _podLidPivot.localRotation = open;
+            SetLidAngle(_podLidOpenAngle);
             _cameraShake = 0f;
+        }
+
+        /// <summary>덮개(와 함께 열리는 추가 부품)를 닫힌 자세에서 angle도만큼 회전축 둘레로 돌린다.</summary>
+        private void SetLidAngle(float angle)
+        {
+            Vector3 axis = _podLidOpenAxis.sqrMagnitude > 0.0001f ? _podLidOpenAxis.normalized : Vector3.forward;
+            Quaternion delta = Quaternion.AngleAxis(angle, axis);
+            if (_podLidPivot != null)
+            {
+                _podLidPivot.localRotation = _lidClosedRotation * delta;
+            }
+            for (int i = 0; i < _podLidExtraParts.Length; i++)
+            {
+                _podLidExtraParts[i].localRotation = _lidExtraClosedRotations[i] * delta;
+            }
         }
 
         private void PlacePlayerLying()
@@ -1092,7 +1115,7 @@ namespace CK.SemesterProject.LevelDesign
             }
             if (_podLidPivot != null)
             {
-                _podLidPivot.localRotation = _lidClosedRotation * Quaternion.Euler(0f, 0f, _podLidOpenAngle);
+                SetLidAngle(_podLidOpenAngle);
             }
             _progress.HideMessage();
             BeginCameraCut();
