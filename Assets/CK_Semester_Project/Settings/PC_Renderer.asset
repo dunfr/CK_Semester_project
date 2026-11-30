@@ -15,6 +15,23 @@ MonoBehaviour:
   m_Active: 1
   _slotResolution: 2048
   _boundsPadding: 0.05
+--- !u!114 &-2594648814704030370
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d90d331e8b55e8045bb9c775dc3e0298, type: 3}
+  m_Name: Scene Bloom
+  m_EditorClassIdentifier: CK.Rendering.SceneBloom::CK.SemesterProject.Rendering.SceneBloomFeature
+  m_Active: 1
+  _shader: {fileID: 4800000, guid: 1b601dfcd53e1bc49921d66e9f4eb093, type: 3}
+  _extraDynamicLayers:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -89,6 +106,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FuchsiaHairShadowFeature
   m_Active: 1
   _sceneName: TutorialDummyModelingDemo
+--- !u!114 &4955804704251749946
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8c94fa3e31068b4da546385f176f941, type: 3}
+  m_Name: Hologram Bloom
+  m_EditorClassIdentifier: CK.Rendering.HologramBloom::CK.SemesterProject.Rendering.HologramBloomFeature
+  m_Active: 1
+  _shader: {fileID: 4800000, guid: 3ca5f79ba08374944b3e2aefc7b8f59a, type: 3}
 --- !u!114 &7833122117494664109
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -103,7 +134,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Active: 1
   m_Settings:
-    AOMethod: 0
+    AOMethod: 1
     Downsample: 0
     AfterOpaque: 0
     Source: 1
@@ -111,7 +142,7 @@ MonoBehaviour:
     Intensity: 0.7
     DirectLightingStrength: 0.25
     Radius: 0.3
-    Samples: 1
+    Samples: 0
     BlurQuality: 0
     Falloff: 100
     SampleCount: -1
@@ -129,34 +160,3 @@ MonoBehaviour:
   m_EditorClassIdentifier: CK.Rendering.LampBloom::CK.SemesterProject.Rendering.LampBloomFeature
   m_Active: 1
   _shader: {fileID: 4800000, guid: 3ca5f79ba08374944b3e2aefc7b8f59a, type: 3}
---- !u!114 &4955804704251749946
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b8c94fa3e31068b4da546385f176f941, type: 3}
-  m_Name: Hologram Bloom
-  m_EditorClassIdentifier: CK.Rendering.HologramBloom::CK.SemesterProject.Rendering.HologramBloomFeature
-  m_Active: 1
-  _shader: {fileID: 4800000, guid: 3ca5f79ba08374944b3e2aefc7b8f59a, type: 3}
---- !u!114 &-2594648814704030370
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d90d331e8b55e8045bb9c775dc3e0298, type: 3}
-  m_Name: Scene Bloom
-  m_EditorClassIdentifier: CK.Rendering.SceneBloom::CK.SemesterProject.Rendering.SceneBloomFeature
-  m_Active: 1
-  _shader: {fileID: 4800000, guid: 1b601dfcd53e1bc49921d66e9f4eb093, type: 3}
-  _extraDynamicLayers:
-    serializedVersion: 2
-    m_Bits: 0
