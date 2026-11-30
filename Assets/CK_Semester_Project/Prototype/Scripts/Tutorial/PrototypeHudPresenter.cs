@@ -337,7 +337,6 @@ namespace CK.SemesterProject.Tutorial
         private TMP_Text _skillRage;
         [SerializeField, Tooltip("선택한 스킬의 범위(단일/전체). 비어 있으면 건너뛴다.")]
         private TMP_Text _skillRange;
-        [SerializeField] private TMP_Text _skillAccuracy;
         [SerializeField] private TMP_Text _skillElement;
         [SerializeField] private TMP_Text _skillTarget;
         [SerializeField] private Button[] _skills;
@@ -600,7 +599,7 @@ namespace CK.SemesterProject.Tutorial
         {
             RefreshBattleIfChanged();
             Keyboard keyboard = Keyboard.current;
-            if (!_battle.HasSelectedBattleTarget || !_battle.CanChooseAction || !Application.isFocused || keyboard == null)
+            if (!_battle.HasSelectedBattleTarget || !_battle.CanChooseAction || !GameInputFocus.HasFocus || keyboard == null)
             {
                 return;
             }
@@ -702,7 +701,7 @@ namespace CK.SemesterProject.Tutorial
             {
                 return Pick(_bossTurnPortraitCurrent, _bossTurnPortrait, isFirstSlot);
             }
-            switch (unit.Data.Element)
+            switch (unit.CurrentElement)
             {
                 case BattleElement.Imprint: return Pick(_imprintTurnPortraitCurrent, _imprintTurnPortrait, isFirstSlot);
                 case BattleElement.Afterimage: return Pick(_afterimageTurnPortraitCurrent, _afterimageTurnPortrait, isFirstSlot);
@@ -788,9 +787,9 @@ namespace CK.SemesterProject.Tutorial
                     bar.Root.gameObject.SetActive(false);
                     continue;
                 }
-                Sprite background = unit.Data.Element == BattleElement.Afterimage ? _afterimageHeadBar
-                    : unit.Data.Element == BattleElement.Imprint ? _imprintHeadBar
-                    : unit.Data.Element == BattleElement.Oblivion ? _oblivionHeadBar : null;
+                Sprite background = unit.CurrentElement == BattleElement.Afterimage ? _afterimageHeadBar
+                    : unit.CurrentElement == BattleElement.Imprint ? _imprintHeadBar
+                    : unit.CurrentElement == BattleElement.Oblivion ? _oblivionHeadBar : null;
                 if (bar.Background != null && background != null)
                 {
                     bar.Background.sprite = background;
@@ -1183,7 +1182,7 @@ namespace CK.SemesterProject.Tutorial
             {
                 _investmentStageMaxText.text = _investmentGlow.Length.ToString();
             }
-            string element = TutorialMonster.GetElementName(target.Data.Element);
+            string element = TutorialMonster.GetElementName(target.CurrentElement);
             _enemyName.text = _enemyNameShowsElement ? target.Data.DisplayName + " [" + element + "]" : target.Data.DisplayName;
             if (_enemyCardName != null)
             {
@@ -1192,7 +1191,7 @@ namespace CK.SemesterProject.Tutorial
             if (_enemyDetails != null)
             {
                 _enemyDetails.text = element + " · HP " + _battle.GetDisplayedHp(target) + "/" + target.Data.MaxHp + "\n메모리 " + target.Memory
-                    + "\n약점: " + TutorialMonster.GetElementName(BattleMath.WeaknessOf(target.Data.Element));
+                    + "\n약점: " + TutorialMonster.GetElementName(BattleMath.WeaknessOf(target.CurrentElement));
             }
             if (_round != null)
             {
@@ -1271,7 +1270,7 @@ namespace CK.SemesterProject.Tutorial
                     if (_targetNames != null && index < _targetNames.Length && _targetNames[index] != null)
                     {
                         _targetNames[index].text = (enemy.InstanceId == target.InstanceId ? "▶ " : "") + (index + 1) + " "
-                            + TutorialMonster.GetElementName(enemy.Data.Element) + " " + enemy.Hp;
+                            + TutorialMonster.GetElementName(enemy.CurrentElement) + " " + enemy.Hp;
                     }
                 }
             }
@@ -1528,10 +1527,6 @@ namespace CK.SemesterProject.Tutorial
             if (_skillRange != null)
             {
                 _skillRange.text = skill.IsAreaOfEffect ? "전체" : "단일";
-            }
-            if (_skillAccuracy != null)
-            {
-                _skillAccuracy.text = (skill.Accuracy * 100).ToString("0.#") + "%";
             }
             if (_skillElement != null)
             {
