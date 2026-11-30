@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CK.SemesterProject.Effects;
 using UnityEngine;
 
 namespace CK.SemesterProject.SkillSequence
@@ -13,6 +14,8 @@ namespace CK.SemesterProject.SkillSequence
     {
         private readonly SkillSequenceAsset _sequence;
         private readonly SkillSequenceSampler _sampler;
+        private readonly EnemyTeleportVfx _teleportVfx;
+        private readonly Camera _teleportCamera;
         private readonly List<GameObject> _instances = new List<GameObject>();
         private float _time;
         private bool _isDisposed;
@@ -21,12 +24,21 @@ namespace CK.SemesterProject.SkillSequence
         private readonly bool _slashTimelineControlsVfx;
 
         public SkillSequencePlayback(SkillSequenceAsset sequence, SkillSequenceContext context, bool playCasterClip = true,
-            bool slashTimelineControlsVfx = false)
+            bool slashTimelineControlsVfx = false, Camera enemyTeleportCamera = null)
         {
             _sequence = sequence ?? throw new ArgumentNullException(nameof(sequence));
             _slashTimelineControlsVfx = slashTimelineControlsVfx;
-            _sampler = new SkillSequenceSampler(sequence, context, playCasterClip);
-            _sampler.Sample(0f);
+            _teleportCamera = enemyTeleportCamera;
+            _sampler = new SkillSequenceSampler(sequence, context, playCasterClip, enableEnemyTeleport: _teleportCamera != null);
+            Duration = sequence.Duration;
+            if (_sampler.Teleport != null)
+            {
+                var settings = _sampler.Teleport;
+                GameObject model = context.CasterAnimator ? context.CasterAnimator.gameObject : context.Caster.gameObject;
+                _teleportVfx = new EnemyTeleportVfx(context.Caster, model, settings.Body, settings.Particles);
+                Duration = Mathf.Max(Duration, _teleportVfx.EndTime(_sampler.ReturnTeleport, settings.ArrivalGlow, settings.ParticleFade));
+            }
+            Sample(0f);
             SpawnEventsBetween(-1f, 0f);
         }
 
@@ -38,7 +50,10 @@ namespace CK.SemesterProject.SkillSequence
         public SkillCutscenePlayer Cutscene { get; private set; }
 
         public float Time => _time;
-        public bool IsFinished => _time >= _sequence.Duration;
+        public float Duration { get; }
+        public bool IsFinished => _time >= Duration;
+        public bool UsesEnemyTeleport => _teleportVfx != null;
+        public bool HasTeleportVfxFor(Transform actor) => UsesEnemyTeleport && _sampler.Context.Caster == actor;
 
         public void Advance(float deltaTime)
         {
@@ -47,8 +62,8 @@ namespace CK.SemesterProject.SkillSequence
                 return;
             }
             float previous = _time;
-            _time = Mathf.Min(_sequence.Duration, _time + Mathf.Max(0f, deltaTime));
-            _sampler.Sample(_time);
+            _time = Mathf.Min(Duration, _time + Mathf.Max(0f, deltaTime));
+            Sample(_time);
             SpawnEventsBetween(previous, _time);
             ApplyCameraShake();
             if (_sequence.Cutscene != null && Cutscene == null && _sequence.CutsceneStart > previous && _sequence.CutsceneStart <= _time)
@@ -77,9 +92,17 @@ namespace CK.SemesterProject.SkillSequence
                 return;
             }
             _isDisposed = true;
+            _teleportVfx?.Dispose();
             _sampler.Dispose();
             SkillCameraShake.Clear();
             _instances.Clear();
+        }
+
+        private void Sample(float time)
+        {
+            _sampler.Sample(time);
+            if (_teleportVfx != null && _teleportCamera)
+                _sampler.SampleTeleport(_teleportVfx, _teleportCamera.transform, time);
         }
 
         private void ApplyCameraShake()

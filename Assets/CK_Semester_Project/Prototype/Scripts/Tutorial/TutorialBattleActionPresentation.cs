@@ -113,7 +113,7 @@ namespace CK.SemesterProject.Tutorial
         // approachTarget이 false면 대상 앞까지 다가갔다 돌아오지 않고 제자리에서 대상을 바라본다(동작이 모션 안에 다 들어 있는 궁극기 등).
         // secondsSinceImpact를 주면(NaN이 아니면) 피격 리액션을 연출 진행도 대신 그 값으로 맞춘다. 타격 전이면 음수, 타격 뒤면 지난 시간(초)이다.
         public void Sample(BattleActionResult result, float progress, bool approachTarget = true, float presentationSeconds = 1.2f, bool playAnimation = true,
-            float secondsSinceImpact = float.NaN)
+            float secondsSinceImpact = float.NaN, bool sequenceOwnsActor = false)
         {
             bool isAttack = result != null && !result.WasSkipped && !result.IsTurnStartEffect
                 && result.Request.Kind == BattleActionKind.Skill && result.Request.ActorId == _actorId
@@ -126,7 +126,7 @@ namespace CK.SemesterProject.Tutorial
                 return;
             }
             _hasApplied = true;
-            _movesActor = result.Request.TargetId == _targetId;
+            _movesActor = result.Request.TargetId == _targetId && !sequenceOwnsActor;
             progress = Mathf.Clamp01(progress);
             if (_actionId != result.ActionId)
             {
@@ -194,7 +194,7 @@ namespace CK.SemesterProject.Tutorial
             // 접근은 처음에 확 튀어 나가는 돌진(ease-out), 복귀는 부드럽게.
             float approach = progress < _impactTime ? 1f - Mathf.Pow(1f - progress / _impactTime, 3f)
                 : progress < _returnTime ? 1f : 1f - Mathf.SmoothStep(0f, 1f, (progress - _returnTime) / (1f - _returnTime));
-            bool primaryTarget = result.Request.TargetId == _targetId;
+            bool primaryTarget = _movesActor;
             if (primaryTarget && approachTarget)
             {
                 _actor.position = Vector3.Lerp(ActorHome, _attackPosition, approach);

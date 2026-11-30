@@ -154,6 +154,7 @@ namespace CK.SemesterProject.Tutorial
         // 스킬 연출 스튜디오 시퀀스 재생기(선택). 연결된 스킬은 기존 임시 연출 대신 시퀀스를 재생한다.
         private TutorialSkillSequenceRunner _sequenceRunner;
         private long _sequenceActionId = -1;
+        private long _teleportSequenceActionId = -1;
 
         [Header("Screen Transition")]
         [SerializeField, Tooltip("전투 진입(깨짐·갈라짐)과 자동 전투 종료(겹 띠)의 화면 전환. 비워 두면 씬에서 찾고, 없으면 전환 없이 바로 바뀝니다")]
@@ -587,15 +588,17 @@ namespace CK.SemesterProject.Tutorial
                     else if (pending.Request.ActorId == GetMonsterId(i) && pending.Request.TargetId == "player")
                     {
                         bool tracksHit = pending.ActionId == _monsterHitActionId;
+                        bool usesTeleportSequence = pending.ActionId == _teleportSequenceActionId;
                         // 공격 모션에 타격 프레임이 지정된 몬스터는 피격 리액션도 그 순간에 맞춘다.
-                        bool usesMotionTiming = tracksHit && _monsterHitDriver != null && _monsterHitDriver.HasAttackHitTiming;
-                        float sinceImpact = !usesMotionTiming ? float.NaN : _hasMonsterHitLanded ? _elapsed - _monsterHitElapsed : -1f;
+                        bool usesMotionTiming = !usesTeleportSequence && tracksHit && _monsterHitDriver != null && _monsterHitDriver.HasAttackHitTiming;
+                        float sinceImpact = !usesMotionTiming && !usesTeleportSequence
+                            ? float.NaN : tracksHit && _hasMonsterHitLanded ? _elapsed - _monsterHitElapsed : -1f;
                         float progress = _elapsed / PresentationSeconds;
                         // 타격을 기다리는 동안에는 연출을 끝내지 않아야 리액션이 재생된다.
                         _monsterPresentations[i].Sample(pending, holdsForHit ? Mathf.Min(progress, .999f) : progress,
                             approachTarget: !isSequence, presentationSeconds: PresentationSeconds, playAnimation: !isSequence,
-                            secondsSinceImpact: sinceImpact);
-                        if (tracksHit && !_hasMonsterHitLanded)
+                            secondsSinceImpact: sinceImpact, sequenceOwnsActor: usesTeleportSequence);
+                        if (tracksHit && !_hasMonsterHitLanded && !usesTeleportSequence)
                         {
                             bool hasLanded = usesMotionTiming
                                 ? _monsterHitDriver.AttackCount != _monsterHitAttackCount && _monsterHitDriver.HasAttackLanded
@@ -1766,9 +1769,15 @@ namespace CK.SemesterProject.Tutorial
         // 스킬 시퀀스의 타격 지점마다 피해를 나눠 보여 주고(다단 히트는 여러 번에 걸쳐 줄어든다), 타격 임팩트도 함께 준다.
         private void OnSequenceHitReached(int index, int count)
         {
-            if (_session == null || _session.PendingResult == null || _session.PendingResult.ActionId != _sequenceActionId
-                || _session.PendingResult.Request.ActorId != "player")
+            BattleActionResult pending = _session?.PendingResult;
+            if (pending == null || pending.ActionId != _sequenceActionId)
             {
+                return;
+            }
+            if (pending.Request.ActorId != "player")
+            {
+                if (pending.ActionId == _teleportSequenceActionId && pending.ActionId == _monsterHitActionId)
+                    LandMonsterHit();
                 return;
             }
             ShowEnemyDamage(count > 0 ? (index + 1f) / count : 1f);
@@ -1777,7 +1786,7 @@ namespace CK.SemesterProject.Tutorial
             {
                 return;
             }
-            _hitStopActionId = _session.PendingResult.ActionId;
+            _hitStopActionId = pending.ActionId;
             _hitStopRemaining = _hitStopSeconds;
             _hitImpulse = 1f;
         }
@@ -1935,7 +1944,9 @@ namespace CK.SemesterProject.Tutorial
                 targets.Add(_movement.transform);
             }
             // 시퀀스가 끝날 때까지 결과 연출(피해 반영·다음 행동)을 기다린다.
-            _playerMotionSeconds = _sequenceRunner.Play(sequence, caster, targets, selected, casterIsMonster: request.ActorId != "player");
+            _playerMotionSeconds = _sequenceRunner.Play(sequence, caster, targets, selected,
+                casterIsMonster: request.ActorId != "player", battleCamera: _camera);
+            _teleportSequenceActionId = _sequenceRunner.UsesEnemyTeleport ? result.ActionId : -1;
             _playerMotionActionId = result.ActionId;
             _playerMotionApproaches = false;
             _sequenceActionId = result.ActionId;
@@ -2233,7 +2244,8 @@ namespace CK.SemesterProject.Tutorial
                     element = monster.Definition.Element;
                 }
             }
-            bool visible = target != null && !IsSkillCutscenePlaying && _cameraTime >= _cameraEntrySeconds;
+            bool visible = target != null && !IsSkillCutscenePlaying && _cameraTime >= _cameraEntrySeconds
+                && _sequenceRunner?.HasTeleportVfxFor(target) != true;
             _targetHighlight.UpdateHighlight(target, element, visible, CanInput(Snapshot));
         }
 
@@ -2249,6 +2261,7 @@ namespace CK.SemesterProject.Tutorial
                 _sequenceRunner.Abort();
             }
             _sequenceActionId = -1;
+            _teleportSequenceActionId = -1;
             _enemyHpBeforeHit.Clear();
             _enemyDamageShown = 1f;
             _debugBattleCamera = false;

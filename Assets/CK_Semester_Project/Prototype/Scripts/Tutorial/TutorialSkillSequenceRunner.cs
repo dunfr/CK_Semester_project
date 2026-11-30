@@ -52,10 +52,14 @@ namespace CK.SemesterProject.Tutorial
         private TutorialSlashCutscenePool _slashPool;
         private float _elapsed;
         private float _duration;
+        private LevelDesign.MonsterAnimationDriver _teleportAnimationDriver;
+        private bool _wasAnimationControlled;
 
         public bool IsPlaying => _playback != null;
         public SkillSequenceAsset CurrentSequence => _playback != null ? _currentSequence : null;
         public float CurrentTime => _playback != null ? _playback.Time : 0f;
+        public bool UsesEnemyTeleport => _playback?.UsesEnemyTeleport == true;
+        public bool HasTeleportVfxFor(Transform actor) => _playback?.HasTeleportVfxFor(actor) == true;
 
         /// <summary>재생 중인 시퀀스의 타격 지점에 닿았을 때(타격 번호, 전체 타격 수). 피해 표시를 타격에 맞추는 데 쓴다.</summary>
         public event Action<int, int> HitReached;
@@ -120,7 +124,7 @@ namespace CK.SemesterProject.Tutorial
         /// 이동·이펙트만 재생해, 몬스터 자신의 공격 모션(MonsterAnimationDriver의 Attack)이 보이게 한다.
         /// </summary>
         public float Play(SkillSequenceAsset sequence, Transform caster, IList<Transform> targets, int selectedTargetIndex,
-            bool casterIsMonster = false)
+            bool casterIsMonster = false, Camera battleCamera = null)
         {
             Abort();
             if (sequence == null || caster == null)
@@ -148,7 +152,18 @@ namespace CK.SemesterProject.Tutorial
             _currentSequence = sequence;
             _playback = new SkillSequencePlayback(sequence, context,
                 playCasterClip: !casterIsMonster || sequence.IsEnemySkill,
-                slashTimelineControlsVfx: _slashCamera != null);
+                slashTimelineControlsVfx: _slashCamera != null,
+                enemyTeleportCamera: casterIsMonster ? battleCamera : null);
+            _duration = Mathf.Max(_duration, _playback.Duration);
+            if (_playback.UsesEnemyTeleport)
+            {
+                _teleportAnimationDriver = caster.GetComponentInChildren<LevelDesign.MonsterAnimationDriver>();
+                if (_teleportAnimationDriver)
+                {
+                    _wasAnimationControlled = _teleportAnimationDriver.IsCutsceneControlled;
+                    _teleportAnimationDriver.IsCutsceneControlled = true;
+                }
+            }
             _hitCount = sequence.HitTimes.Count;
             _playback.HitReached += OnHitReached;
             return _duration;
@@ -167,6 +182,9 @@ namespace CK.SemesterProject.Tutorial
             _playback.HitReached -= OnHitReached;
             _playback.Dispose();
             _playback = null;
+            if (_teleportAnimationDriver)
+                _teleportAnimationDriver.IsCutsceneControlled = _wasAnimationControlled;
+            _teleportAnimationDriver = null;
             _currentSequence = null;
         }
 

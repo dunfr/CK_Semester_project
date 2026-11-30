@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CK.SemesterProject.Effects;
 using UnityEngine;
 
 namespace CK.SemesterProject.SkillSequence
@@ -43,6 +44,8 @@ namespace CK.SemesterProject.SkillSequence
         private float _returnEnd = 1.3f;
         [SerializeField, Tooltip("접근·복귀 이동 곡선(0~1)")]
         private AnimationCurve _moveCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+        [SerializeField, Tooltip("적의 접근·복귀를 순간이동으로 재생합니다. 두 이펙트 머터리얼이 필요합니다.")]
+        private EnemyTeleportVfx.Settings _enemyTeleport;
 
         [Header("Events")]
         [SerializeField] private List<SkillVfxEvent> _vfxEvents = new List<SkillVfxEvent>();
@@ -65,6 +68,7 @@ namespace CK.SemesterProject.SkillSequence
         public float ReturnStart => Mathf.Max(ApproachEnd, _returnStart);
         public float ReturnEnd => Mathf.Max(ReturnStart, _returnEnd);
         public AnimationCurve MoveCurve => _moveCurve;
+        public EnemyTeleportVfx.Settings EnemyTeleport => _enemyTeleport;
         public IReadOnlyList<SkillVfxEvent> VfxEvents => _vfxEvents;
         public IReadOnlyList<float> HitTimes => _hitTimes;
         public IReadOnlyList<SkillCameraShakeEvent> ShakeEvents => _shakeEvents;
