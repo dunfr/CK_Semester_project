@@ -1,4 +1,5 @@
 using System.Collections;
+using CK.SemesterProject.Audio;
 using CK.SemesterProject.Battle;
 using Semester.Enemies;
 using TMPro;
@@ -7,12 +8,13 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UnityEngine.Video;
 
 namespace CK.SemesterProject.LevelDesign
 {
     /// <summary>
-    /// 01 튜토리얼 구역 흐름. T01 시작 시퀀스(페이드 인 → 캡슐 안에 누운 1인칭 시점 → 경비병 버튼 → 적색 점등 → 가스 분출
-    /// → 캡슐 오류(깜빡임·스파크·흔들림) → 덮개 강제 개방 → 3인칭 전환, 캐릭터가 일어나 캡슐 밖으로 나옴),
+    /// 01 튜토리얼 구역 흐름. T01 시작 시퀀스(시나리오 영상 또는 페이드 인 → 캡슐 안에 누운 1인칭 시점 → 경비병 버튼 → 적색 점등 → 가스 분출
+    /// → 캡슐 오류(깜빡임·스파크·흔들림) → 덮개가 터지는 순간 캡슐 바깥 컷 → 일어나 앉기 → 다리 내리기 → 뛰어내려 착지 → 플레이 카메라),
     /// C02 20초 대기 후 경비병 접근, 경비병 처치(C03) 후 T02 카드 키 상승.
     /// </summary>
     public sealed class TutorialStartSequence : MonoBehaviour
@@ -34,16 +36,18 @@ namespace CK.SemesterProject.LevelDesign
         private float _errorSeconds = 1.6f;
         [SerializeField, Min(0.01f), Tooltip("덮개가 튕겨 열리는 시간(초)")]
         private float _lidOpenSeconds = 0.35f;
-        [SerializeField, Min(0f), Tooltip("덮개가 열린 뒤 3인칭으로 바뀌기까지의 시간(초)")]
+        [SerializeField, Min(0f), Tooltip("덮개가 열린 뒤 덮개 컷을 더 보여 주는 시간(초). 이후 일어나 앉는 컷으로 넘어갑니다.")]
         private float _openToThirdPersonSeconds = 0.5f;
-        [SerializeField, Min(0.01f), Tooltip("3인칭으로 넘어가기 전 화면이 어두워지는 시간(초). 카메라가 몸을 통과하는 장면 대신 암전 후 바로 컷합니다.")]
-        private float _cutFadeOutSeconds = 0.25f;
-        [SerializeField, Min(0.01f), Tooltip("3인칭으로 컷한 뒤 화면이 다시 밝아지는 시간(초). 캐릭터가 일어나는 동안 밝아집니다.")]
-        private float _cutFadeInSeconds = 0.45f;
-        [SerializeField, Min(0.01f), Tooltip("캐릭터가 누운 자세에서 일어나는 시간(초)")]
+        [SerializeField, Min(0.01f), Tooltip("캐릭터가 누운 자세에서 상체를 일으켜 앉는 시간(초)")]
         private float _riseSeconds = 1.4f;
-        [SerializeField, Min(0.01f), Tooltip("캐릭터가 캡슐 밖으로 뛰어내리는 시간(초)")]
+        [SerializeField, Min(0.01f), Tooltip("앉은 채 몸을 돌려 다리를 캡슐 밖으로 내리는 시간(초)")]
+        private float _swingSeconds = 0.8f;
+        [SerializeField, Min(0.01f), Tooltip("캡슐 가장자리에서 바닥으로 뛰어내리는 시간(초)")]
         private float _stepOutSeconds = 0.7f;
+        [SerializeField, Min(0.01f), Tooltip("착지해 무릎을 굽혔다가 일어서는 시간(초)")]
+        private float _landSeconds = 0.55f;
+        [SerializeField, Min(0f), Tooltip("착지 뒤 연출 카메라에서 플레이 카메라로 넘어가는 시간(초)")]
+        private float _returnBlendSeconds = 1.1f;
         [SerializeField, Min(0.1f), Tooltip("조작 해제 후 플레이어가 공격하지 않으면 경비병이 다가오기까지의 시간(초). C02")]
         private float _guardWaitSeconds = 20f;
         [SerializeField, Min(0f), Tooltip("경비병 뒤돌기·놀람 시간(초). 1-4-A03")]
@@ -106,6 +110,40 @@ namespace CK.SemesterProject.LevelDesign
         private Renderer[] _alarmRenderers;
         [SerializeField] private Color _alarmColor = new Color(1f, 0.08f, 0.05f);
 
+        [Header("Pod Escape Shots")]
+        [SerializeField, Tooltip("덮개가 터질 때 컷. 위치·시선은 누운 기준점 기준(+X 출구 쪽, +Y 위, +Z 발 쪽, m)")]
+        private PodCameraShot _lidBurstShot = new PodCameraShot(new Vector3(1.9f, 0.55f, 1.5f), new Vector3(-0.2f, 0.45f, -0.2f), 50f);
+        [SerializeField, Tooltip("일어나 앉을 때 컷")]
+        private PodCameraShot _sitUpShot = new PodCameraShot(new Vector3(1.3f, 0.85f, 0.9f), new Vector3(0f, 0.45f, -0.05f), 38f);
+        [SerializeField, Tooltip("다리를 내리고 뛰어내릴 때 컷. 끝나면 플레이 카메라로 넘어갑니다.")]
+        private PodCameraShot _stepOutShot = new PodCameraShot(new Vector3(1.7f, 0.35f, 2.8f), new Vector3(0.8f, 0.15f, 0.2f), 45f);
+
+        [Header("Sound")]
+        [SerializeField, Tooltip("적색 점등 동안 반복 재생할 경보음")]
+        private AudioClip _alarmLoopSound;
+        [SerializeField, Tooltip("가스 분출음. 가스가 나올 때와 덮개가 터질 때 재생합니다.")]
+        private AudioClip _gasSound;
+        [SerializeField, Tooltip("캡슐 오류(스파크·덜컹거림)음")]
+        private AudioClip _malfunctionSound;
+        [SerializeField, Tooltip("덮개가 터지며 열리는 소리")]
+        private AudioClip _lidBurstSound;
+        [SerializeField, Tooltip("바닥에 착지하는 소리")]
+        private AudioClip _landSound;
+
+        [Header("Intro Video")]
+        [SerializeField, Tooltip("게임 시작 시 전체 화면으로 재생할 시나리오 영상(캡슐 안에서 눈을 뜨는 장면). 끝나면 경비병을 바라보는 1인칭 화면으로 이어집니다. 비우면 기존처럼 페이드 인으로 시작합니다.")]
+        private VideoClip _introVideo;
+        [SerializeField, Min(0.01f), Tooltip("영상이 검은 화면으로 끝난 뒤 캡슐 1인칭 화면이 밝아지는 시간(초)")]
+        private float _videoToGameFadeSeconds = 0.6f;
+        [SerializeField, Tooltip("영상이 끝난 검은 화면에 차례로 띄울 시스템 문구. 영상(과거 기억)이 끊기고 현재(폐기 절차)로 넘어왔음을 알립니다.")]
+        private string[] _videoEndCaptions = { "[기억 데이터 손상]", "[실험체 폐기 절차 개시]" };
+        [SerializeField, Min(0.1f), Tooltip("시스템 문구 한 줄을 보여 주는 시간(초)")]
+        private float _captionSeconds = 1.2f;
+        [SerializeField, Min(0f), Tooltip("1인칭 화면이 밝아질 때 영상의 글리치를 이어받는 깜빡임·흔들림 시간(초)")]
+        private float _glitchCarrySeconds = 0.35f;
+        [SerializeField, Tooltip("경비병이 버튼을 누를 때 띄울 폐기 안내 문구")]
+        private string _disposalMessage = "[폐기 승인] 실험체 처분 가스 주입";
+
         [Header("Skip")]
         [SerializeField, Tooltip("시작 연출을 건너뛰는 키. 길게 누르고 있어야 합니다. Esc(메뉴)·숫자 1~3(전투 대상 선택)은 피하세요.")]
         private Key _skipKey = Key.Space;
@@ -126,10 +164,6 @@ namespace CK.SemesterProject.LevelDesign
         private enum Gaze { Canopy, Guard, Lid }
         private Gaze _gaze = Gaze.Canopy;
         private float _cameraShake;
-        private Transform _playerVisual;
-        private Vector3 _visualRestPosition;
-        private Quaternion _visualRestRotation;
-        private const float HipHeight = 0.97f;
         private Renderer[] _hiddenPlayerRenderers = System.Array.Empty<Renderer>();
         private CK.SemesterProject.Tutorial.PlayerCameraFade _playerFade;
         private Quaternion _lidClosedRotation;
@@ -142,6 +176,37 @@ namespace CK.SemesterProject.LevelDesign
         private GameObject _skipHintRoot;
         private RectTransform _skipHintFill;
         private const int SkipHintSortingOrder = 32000;
+        private GameObject _introVideoRoot;
+        private RenderTexture _introVideoTexture;
+        // 영상 준비·재생 신호가 오지 않을 때 시작 연출이 멈추지 않게 하는 여유 시간(초).
+        private const float IntroVideoTimeoutPadding = 5f;
+        private const float GlitchShakeDegrees = 1.5f;
+        private const float GlitchEndAlpha = 0.6f;
+        private static readonly Color CaptionColor = new Color(0.55f, 0.85f, 1f);
+        private CinemachineCamera _shotCamera;
+        private PodCameraShot _currentShot;
+        private float _shotElapsed;
+        private AudioSource _sfxSource;
+        private AudioSource _alarmSource;
+        private Animator _playerAnimator;
+        private PodEscapePose _escapePose;
+        // 연출 카메라가 시선 쪽으로 천천히 다가가는 속도(m/초).
+        private const float ShotDriftSpeed = 0.12f;
+        private const int ShotPriority = 1000;
+        // 캡슐 바닥에 앉았을 때 바닥에서 골반까지의 높이(m).
+        private const float SeatedPelvisHeight = 0.13f;
+        private const float AlarmFadeSeconds = 0.6f;
+        private const float AlarmVolume = 0.6f;
+        // 앉은 자리에서 출구 쪽 캡슐 가장자리까지의 거리(m).
+        private const float SeatEdgeDistance = 0.4f;
+        // 일어나 앉을 때 힘을 주며 더 숙이는 각도(도).
+        private const float SitUpEffortCurl = 20f;
+        // 앉은 뒤 출구 쪽으로 고개를 돌리는 각도(도).
+        private const float LookAtExitYaw = 35f;
+        // 가장자리를 밀고 뛰어내릴 때 골반이 더 오르는 높이(m).
+        private const float HopArcHeight = 0.08f;
+        // 착지 동작 중 무릎을 굽히는 데 쓰는 비율. 나머지 시간에 일어선다.
+        private const float LandCrouchShare = 0.3f;
 
         /// <summary>시작 연출(캡슐에서 나와 조작이 풀릴 때까지)이 재생 중인지.</summary>
         public bool IsOpeningPlaying => _isOpeningPlaying;
@@ -206,25 +271,47 @@ namespace CK.SemesterProject.LevelDesign
         {
             bool hasGuard = _hasGuardSequence;
             yield return null;
-            // 1단계: 플레이 시작 - 캡슐 안에서 눈을 뜬다(페이드 인, 천장을 보다가 경비병 쪽으로 시선).
-            yield return FadeOverlay(1f, 0f, _fadeInSeconds);
-            yield return new WaitForSeconds(_openingHoldSeconds);
+            // 1단계: 플레이 시작 - 캡슐 안에서 눈을 뜬다.
+            if (_introVideo != null)
+            {
+                // 시나리오 영상(과거 기억) → 기억 손상·폐기 절차 문구 → 글리치를 이어받으며 현재의 캡슐 1인칭으로 밝아진다.
+                // 영상 동안 시선을 미리 경비병에게 돌려 둔다.
+                _gaze = Gaze.Guard;
+                yield return PlayIntroVideo();
+                yield return GlitchOverlay(_glitchCarrySeconds);
+                yield return FadeOverlay(GlitchEndAlpha, 0f, _videoToGameFadeSeconds);
+            }
+            else
+            {
+                // 페이드 인, 천장을 보다가 경비병 쪽으로 시선.
+                yield return FadeOverlay(1f, 0f, _fadeInSeconds);
+                yield return new WaitForSeconds(_openingHoldSeconds);
+            }
             // 2단계: 1인칭(캡슐 안), 조작 잠금. 시선은 경비병에게 고정.
             _gaze = Gaze.Guard;
             if (hasGuard)
             {
                 yield return WalkGuardToButton();
+                // 영상 속 연구원과 달리, 지금 이 경비병은 나를 폐기하는 쪽임을 보여 준다.
+                _progress.ShowMessage(_disposalMessage, _buttonPressSeconds + _alarmToGasSeconds + _gasSeconds);
                 yield return new WaitForSeconds(_buttonPressSeconds);
             }
             SetAlarm(true);
+            StartAlarmSound();
             yield return new WaitForSeconds(_alarmToGasSeconds);
             SetGas(true);
+            PlaySound(_gasSound);
             yield return new WaitForSeconds(_gasSeconds);
             // 캡슐 오류: 램프 깜빡임, 스파크, 덮개·화면 흔들림.
             _progress.ShowMessage(_errorMessage, _errorSeconds + 1f);
             _gaze = Gaze.Lid;
+            PlaySound(_malfunctionSound);
             yield return PodMalfunction();
-            // 덮개 강제 개방 + 가스가 한꺼번에 빠져나온다.
+            // 3단계: 덮개가 터지는 순간 1인칭에서 캡슐 바깥 카메라로 컷한다. 가스가 한꺼번에 빠져나온다.
+            ExitFirstPerson();
+            ShowShot(_lidBurstShot);
+            PlaySound(_lidBurstSound);
+            PlaySound(_gasSound);
             foreach (ParticleSystem gas in _gasVents)
             {
                 if (gas != null)
@@ -234,20 +321,19 @@ namespace CK.SemesterProject.LevelDesign
             }
             yield return OpenLid();
             yield return new WaitForSeconds(_openToThirdPersonSeconds);
-            // 3단계: 3인칭 전환 - 짧게 암전한 뒤 3인칭으로 바로 컷하고, 밝아지며 캐릭터가 일어나 캡슐 밖으로 나온다.
-            yield return FadeOverlay(0f, 1f, _cutFadeOutSeconds);
-            yield return ExitFirstPerson();
-            SetAlarm(false);
-            // 컷 시점에 분출을 멈춰, 일어나는 동안 가스가 걷히며 캐릭터가 뿌옇게 가려지지 않게 한다.
+            // 분출을 멈춰, 일어나는 동안 가스가 걷히며 캐릭터가 드러나게 한다.
             SetGas(false);
-            StartCoroutine(FadeOverlay(1f, 0f, _cutFadeInSeconds));
-            yield return RiseFromPod();
-            yield return StepOutOfPod();
+            yield return ClimbOutOfPod();
+            yield return ReturnToPlayCamera();
             FinishOpening();
         }
 
         private void LateUpdate()
         {
+            if (_shotCamera != null)
+            {
+                UpdateShotCamera();
+            }
             if (!_isFirstPerson || _firstPersonCamera == null)
             {
                 return;
@@ -354,15 +440,76 @@ namespace CK.SemesterProject.LevelDesign
             }
         }
 
-        // 화면이 어두운 동안 블렌드 없이 3인칭 카메라로 컷하고 숨겼던 얼굴·머리를 다시 보인다.
-        private IEnumerator ExitFirstPerson()
+        // 1인칭 카메라를 끄고 숨겼던 얼굴·머리를 다시 보인다. 연출 컷이 끝날 때(ReturnToPlayCamera)까지 블렌드는 컷으로 둔다.
+        private void ExitFirstPerson()
         {
             BeginCameraCut();
-            // 브레인이 컷을 반영할 때까지 한 프레임 기다린 뒤 원래 블렌드 설정을 돌려놓는다.
-            yield return RestoreBlendNextFrame();
             if (_playerFade != null)
             {
                 _playerFade.SetSuppressed(false);
+            }
+        }
+
+        // 캡슐 바깥 연출 컷. 같은 카메라를 옮겨 쓰므로 컷 사이는 블렌드 없이 바로 바뀐다.
+        private void ShowShot(PodCameraShot shot)
+        {
+            if (_podLyingAnchor == null)
+            {
+                return;
+            }
+            if (_shotCamera == null)
+            {
+                var cameraObject = new GameObject("Intro_PodEscapeShot");
+                cameraObject.transform.SetParent(transform, false);
+                _shotCamera = cameraObject.AddComponent<CinemachineCamera>();
+                _shotCamera.Priority = ShotPriority;
+            }
+            _currentShot = shot;
+            _shotElapsed = 0f;
+            _shotCamera.Lens.FieldOfView = shot.FieldOfView;
+            UpdateShotCamera();
+        }
+
+        private void UpdateShotCamera()
+        {
+            _shotElapsed += Time.deltaTime;
+            Vector3 position = ToPodSpace(_currentShot.Position);
+            Vector3 target = ToPodSpace(_currentShot.LookAt);
+            Vector3 toTarget = target - position;
+            // 시선 쪽으로 천천히 다가가되 대상과 겹치지 않게 거리의 절반까지만.
+            float drift = Mathf.Min(_shotElapsed * ShotDriftSpeed, toTarget.magnitude * 0.5f);
+            position += toTarget.normalized * drift;
+            Quaternion rotation = Quaternion.LookRotation(target - position);
+            if (_cameraShake > 0f)
+            {
+                rotation *= Quaternion.Euler(Random.insideUnitSphere * _cameraShake * 0.5f);
+            }
+            _shotCamera.transform.SetPositionAndRotation(position, rotation);
+        }
+
+        // 누운 기준점 기준 좌표(+X 출구 쪽, +Y 위, +Z 발 쪽)를 월드 좌표로. 캡슐 크기와 관계없이 m 단위로 쓴다.
+        private Vector3 ToPodSpace(Vector3 local)
+        {
+            return _podLyingAnchor.position + _podLyingAnchor.rotation * local;
+        }
+
+        private IEnumerator ReturnToPlayCamera()
+        {
+            if (_cutBrain != null)
+            {
+                _cutBrain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, _returnBlendSeconds);
+            }
+            DestroyShotCamera();
+            yield return new WaitForSeconds(_returnBlendSeconds);
+            RestoreBlend();
+        }
+
+        private void DestroyShotCamera()
+        {
+            if (_shotCamera != null)
+            {
+                Destroy(_shotCamera.gameObject);
+                _shotCamera = null;
             }
         }
 
@@ -396,6 +543,11 @@ namespace CK.SemesterProject.LevelDesign
         private IEnumerator RestoreBlendNextFrame()
         {
             yield return null;
+            RestoreBlend();
+        }
+
+        private void RestoreBlend()
+        {
             if (_cutBrain != null)
             {
                 _cutBrain.DefaultBlend = _savedBlend;
@@ -435,6 +587,7 @@ namespace CK.SemesterProject.LevelDesign
             {
                 _progress.Battle.FieldBattleEnded -= OnBattleEnded;
             }
+            DestroyIntroVideo();
         }
 
         private IEnumerator WalkGuardToButton()
@@ -478,6 +631,127 @@ namespace CK.SemesterProject.LevelDesign
                 _guardAnimator.SetFloat("Speed", 0f);
             }
             if (_guardDriver != null) _guardDriver.IsCutsceneControlled = false;
+        }
+
+        // 시나리오 영상을 스킵 안내 바로 아래(검은 화면·HUD 위)에 전체 화면으로 재생하고, 끝나면 지운다. 씬을 수정하지 않도록 실행 중에 만든다.
+        private IEnumerator PlayIntroVideo()
+        {
+            _introVideoRoot = new GameObject("IntroVideo", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler),
+                typeof(Image), typeof(VideoPlayer), typeof(AudioSource));
+            _introVideoRoot.transform.SetParent(transform, false);
+            var canvas = _introVideoRoot.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = SkipHintSortingOrder - 1;
+            var scaler = _introVideoRoot.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+            // 화면 비율이 영상과 달라도 남는 부분은 검게 둔다.
+            _introVideoRoot.GetComponent<Image>().color = Color.black;
+
+            _introVideoTexture = new RenderTexture((int)_introVideo.width, (int)_introVideo.height, 0);
+            var screen = new GameObject("Screen", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter));
+            screen.transform.SetParent(_introVideoRoot.transform, false);
+            screen.GetComponent<RawImage>().texture = _introVideoTexture;
+            screen.GetComponent<RawImage>().raycastTarget = false;
+            var fitter = screen.GetComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            fitter.aspectRatio = (float)_introVideo.width / _introVideo.height;
+
+            var player = _introVideoRoot.GetComponent<VideoPlayer>();
+            var audioSource = _introVideoRoot.GetComponent<AudioSource>();
+            audioSource.playOnAwake = false;
+            player.playOnAwake = false;
+            player.isLooping = false;
+            player.clip = _introVideo;
+            player.renderMode = VideoRenderMode.RenderTexture;
+            player.targetTexture = _introVideoTexture;
+            player.audioOutputMode = VideoAudioOutputMode.AudioSource;
+            player.SetTargetAudioSource(0, audioSource);
+            bool isDone = false;
+            player.loopPointReached += _ => isDone = true;
+            player.errorReceived += (_, message) =>
+            {
+                Debug.LogError($"TutorialStartSequence: 시나리오 영상 '{_introVideo.name}' 재생 실패 - {message}", this);
+                isDone = true;
+            };
+            player.Prepare();
+            float deadline = Time.unscaledTime + (float)_introVideo.length + IntroVideoTimeoutPadding;
+            while (!player.isPrepared && !isDone && Time.unscaledTime < deadline)
+            {
+                yield return null;
+            }
+            player.Play();
+            while (!isDone && Time.unscaledTime < deadline)
+            {
+                yield return null;
+            }
+            screen.SetActive(false);
+            yield return ShowVideoEndCaptions();
+            DestroyIntroVideo();
+        }
+
+        // 영상이 끝난 검은 화면 위에 시스템 문구를 한 줄씩 띄운다.
+        private IEnumerator ShowVideoEndCaptions()
+        {
+            if (_videoEndCaptions == null || _videoEndCaptions.Length == 0)
+            {
+                yield break;
+            }
+            var label = new GameObject("Caption", typeof(RectTransform), typeof(TextMeshProUGUI));
+            var rect = (RectTransform)label.transform;
+            rect.SetParent(_introVideoRoot.transform, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            var text = label.GetComponent<TextMeshProUGUI>();
+            TMP_FontAsset font = _progress.HudFont;
+            if (font != null)
+            {
+                text.font = font;
+            }
+            text.fontSize = 36f;
+            text.alignment = TextAlignmentOptions.Center;
+            text.color = CaptionColor;
+            text.raycastTarget = false;
+            foreach (string caption in _videoEndCaptions)
+            {
+                text.text = caption;
+                yield return new WaitForSeconds(_captionSeconds);
+            }
+        }
+
+        // 검은 화면을 불규칙하게 깜빡이고 1인칭 시점을 흔들어 영상 끝의 글리치를 게임 화면으로 이어받는다.
+        private IEnumerator GlitchOverlay(float seconds)
+        {
+            if (_fadeOverlay == null || seconds <= 0f)
+            {
+                yield break;
+            }
+            _fadeOverlay.gameObject.SetActive(true);
+            for (float elapsed = 0f; elapsed < seconds; elapsed += Time.deltaTime)
+            {
+                _fadeOverlay.alpha = Random.Range(GlitchEndAlpha * 0.5f, 1f);
+                _cameraShake = GlitchShakeDegrees;
+                yield return null;
+            }
+            _cameraShake = 0f;
+        }
+
+        private void DestroyIntroVideo()
+        {
+            if (_introVideoRoot != null)
+            {
+                Destroy(_introVideoRoot);
+                _introVideoRoot = null;
+            }
+            if (_introVideoTexture != null)
+            {
+                _introVideoTexture.Release();
+                Destroy(_introVideoTexture);
+                _introVideoTexture = null;
+            }
         }
 
         private IEnumerator FadeOverlay(float from, float to, float seconds)
@@ -588,14 +862,12 @@ namespace CK.SemesterProject.LevelDesign
             {
                 return;
             }
-            Animator animator = player.GetComponentInChildren<Animator>();
-            _playerVisual = animator != null ? animator.transform : null;
-            if (_playerVisual == null)
+            _playerAnimator = player.GetComponentInChildren<Animator>();
+            if (_playerAnimator == null)
             {
                 return;
             }
-            _visualRestPosition = _playerVisual.localPosition;
-            _visualRestRotation = _playerVisual.localRotation;
+            _escapePose = new PodEscapePose(_playerAnimator.transform);
             var controller = player.GetComponent<CharacterController>();
             if (controller != null)
             {
@@ -603,76 +875,101 @@ namespace CK.SemesterProject.LevelDesign
             }
             // 플레이어 -Z가 머리 쪽이 되도록 앵커 방향을 그대로 쓴다.
             player.SetPositionAndRotation(_podLyingAnchor.position, _podLyingAnchor.rotation);
-            SetVisualPose(LyingPose);
+            _escapePose.Apply(LyingPose, player);
         }
 
-        /// <summary>0 = 등을 대고 누움, 1 = 섰음. 엉덩이를 축으로 몸을 일으킨다(전용 애니메이션이 생기면 교체).</summary>
-        private void SetVisualPose(float stand)
+        // 등을 대고 누운 자세. 상체를 _lyingReclineAngle만큼 들고, 곧게 편 다리가 캡슐 바닥을 뚫지 않게 골반을 올린다.
+        private PodEscapePose.Pose LyingPose
         {
-            if (_playerVisual == null)
+            get
             {
-                return;
+                float tilt = 90f - _lyingReclineAngle;
+                float lift = Mathf.Lerp(0.18f, PodEscapePose.StandingPelvisHeight, _lyingReclineAngle / 90f);
+                float legClearance = PodEscapePose.StandingPelvisHeight * Mathf.Cos(tilt * Mathf.Deg2Rad) + 0.02f;
+                return new PodEscapePose.Pose { Tilt = tilt, PelvisHeight = Mathf.Max(lift, legClearance) };
             }
-            float tilt = Mathf.Lerp(90f, 0f, stand);
-            Quaternion bend = Quaternion.Euler(-tilt, 0f, 0f);
-            Vector3 hip = Vector3.up * HipHeight;
-            // 다리가 캡슐 바닥을 뚫지 않도록, 기울어진 다리 길이만큼은 엉덩이를 올린다.
-            float hipY = Mathf.Max(Mathf.Lerp(0.18f, HipHeight, stand), HipHeight * Mathf.Cos(tilt * Mathf.Deg2Rad) + 0.02f);
-            Vector3 hipTarget = Vector3.up * hipY;
-            _playerVisual.localRotation = bend * _visualRestRotation;
-            _playerVisual.localPosition = _visualRestPosition + hipTarget - bend * hip;
         }
 
-        private float LyingPose => Mathf.Clamp01(_lyingReclineAngle / 90f);
-
-        private IEnumerator RiseFromPod()
+        // 일어나 앉기 → 몸을 돌려 다리를 캡슐 밖으로 내리기 → 뛰어내려 착지 → 일어서기. 동작마다 카메라 컷을 바꾼다.
+        private IEnumerator ClimbOutOfPod()
         {
-            if (_playerVisual == null)
+            Transform player = _progress.Player;
+            if (player == null || _escapePose == null || _podExitPoint == null)
             {
+                PlacePlayerAtExit();
                 yield break;
             }
-            // 먼저 상체를 반쯤 일으켜 주변을 살피고, 이어서 일어선다.
+            // 굽힘이 매 프레임 같은 기준 자세에 더해지도록 Animator를 멈추고 지금 자세를 기준으로 쓴다.
+            _playerAnimator.enabled = false;
+            _escapePose.CaptureBones();
+
+            // 일어나 앉기: 다리는 캡슐 바닥에 나란히 둔 채 상체를 일으킨다. 힘을 주며 잠깐 더 숙였다 펴고, 끝에 출구 쪽을 본다.
+            PodEscapePose.Pose lying = LyingPose;
+            var seated = new PodEscapePose.Pose { PelvisHeight = SeatedPelvisHeight, HipFlex = 85f, KneeFlex = 25f, SpineCurl = 10f };
+            ShowShot(_sitUpShot);
             for (float elapsed = 0f; elapsed < _riseSeconds; elapsed += Time.deltaTime)
             {
                 float t = elapsed / _riseSeconds;
-                float stand = t < 0.45f ? Mathf.SmoothStep(LyingPose, 0.55f, t / 0.45f)
-                    : t < 0.6f ? 0.55f
-                    : Mathf.SmoothStep(0.55f, 1f, (t - 0.6f) / 0.4f);
-                SetVisualPose(stand);
+                PodEscapePose.Pose pose = PodEscapePose.Pose.Lerp(lying, seated, Mathf.SmoothStep(0f, 1f, t));
+                pose.SpineCurl += SitUpEffortCurl * Mathf.Sin(t * Mathf.PI);
+                pose.HeadYaw = Mathf.SmoothStep(0f, LookAtExitYaw, (t - 0.6f) / 0.4f);
+                _escapePose.Apply(pose, player);
                 yield return null;
             }
-            SetVisualPose(1f);
-        }
 
-        private IEnumerator StepOutOfPod()
-        {
-            Transform player = _progress.Player;
-            if (player == null || _podExitPoint == null)
+            // 다리 내리기: 앉은 채 출구 쪽으로 돌며 캡슐 가장자리로 옮겨 앉고, 무릎을 굽혀 다리를 밖으로 늘어뜨린다.
+            seated.HeadYaw = LookAtExitYaw;
+            var onEdge = new PodEscapePose.Pose { PelvisHeight = SeatedPelvisHeight, HipFlex = 85f, KneeFlex = 90f, SpineCurl = 18f };
+            Vector3 seatPosition = player.position;
+            Quaternion seatRotation = player.rotation;
+            Vector3 toExit = Vector3.ProjectOnPlane(_podExitPoint.position - seatPosition, Vector3.up);
+            Vector3 edgePosition = seatPosition + toExit.normalized * SeatEdgeDistance;
+            Quaternion exitRotation = _podExitPoint.rotation;
+            ShowShot(_stepOutShot);
+            for (float elapsed = 0f; elapsed < _swingSeconds; elapsed += Time.deltaTime)
             {
-                yield break;
+                float eased = Mathf.SmoothStep(0f, 1f, elapsed / _swingSeconds);
+                player.SetPositionAndRotation(Vector3.Lerp(seatPosition, edgePosition, eased), Quaternion.Slerp(seatRotation, exitRotation, eased));
+                _escapePose.Apply(PodEscapePose.Pose.Lerp(seated, onEdge, eased), player);
+                yield return null;
             }
-            Vector3 start = player.position;
-            Quaternion startRotation = player.rotation;
+
+            // 뛰어내리기: 가장자리를 밀고 내려오며 다리를 펴서 무릎을 굽힌 채 바닥에 닿는다.
+            var landing = new PodEscapePose.Pose { HipFlex = 30f, KneeFlex = 45f, SpineCurl = 20f };
+            landing.PelvisHeight = PodEscapePose.StandingPelvisHeight - PodEscapePose.LegDip(landing.HipFlex, landing.KneeFlex);
+            Vector3 exitPosition = _podExitPoint.position;
+            float seatPelvisY = edgePosition.y + SeatedPelvisHeight;
+            float landPelvisY = exitPosition.y + landing.PelvisHeight;
             for (float elapsed = 0f; elapsed < _stepOutSeconds; elapsed += Time.deltaTime)
             {
-                float t = Mathf.SmoothStep(0f, 1f, elapsed / _stepOutSeconds);
-                Vector3 position = Vector3.Lerp(start, _podExitPoint.position, t);
-                position.y += Mathf.Sin(t * Mathf.PI) * 0.45f;
-                player.SetPositionAndRotation(position, Quaternion.Slerp(startRotation, _podExitPoint.rotation, t));
+                float t = elapsed / _stepOutSeconds;
+                float eased = Mathf.SmoothStep(0f, 1f, t);
+                Vector3 root = Vector3.Lerp(edgePosition, exitPosition, eased);
+                PodEscapePose.Pose pose = PodEscapePose.Pose.Lerp(onEdge, landing, eased);
+                pose.PelvisHeight = Mathf.Lerp(seatPelvisY, landPelvisY, eased) + Mathf.Sin(t * Mathf.PI) * HopArcHeight - root.y;
+                player.SetPositionAndRotation(root, exitRotation);
+                _escapePose.Apply(pose, player);
                 yield return null;
             }
-            player.SetPositionAndRotation(_podExitPoint.position, _podExitPoint.rotation);
-            if (_playerVisual != null)
+
+            // 착지: 무릎을 깊게 굽혀 충격을 받은 뒤 일어선다. 경보가 꺼진다.
+            PlaySound(_landSound);
+            SetAlarm(false);
+            StartCoroutine(FadeOutAlarmSound());
+            var crouch = new PodEscapePose.Pose { HipFlex = 50f, KneeFlex = 85f, SpineCurl = 28f };
+            crouch.PelvisHeight = PodEscapePose.StandingPelvisHeight - PodEscapePose.LegDip(crouch.HipFlex, crouch.KneeFlex);
+            var standing = new PodEscapePose.Pose { PelvisHeight = PodEscapePose.StandingPelvisHeight };
+            player.SetPositionAndRotation(exitPosition, exitRotation);
+            for (float elapsed = 0f; elapsed < _landSeconds; elapsed += Time.deltaTime)
             {
-                _playerVisual.localPosition = _visualRestPosition;
-                _playerVisual.localRotation = _visualRestRotation;
+                float t = elapsed / _landSeconds;
+                PodEscapePose.Pose pose = t < LandCrouchShare
+                    ? PodEscapePose.Pose.Lerp(landing, crouch, Mathf.SmoothStep(0f, 1f, t / LandCrouchShare))
+                    : PodEscapePose.Pose.Lerp(crouch, standing, Mathf.SmoothStep(0f, 1f, (t - LandCrouchShare) / (1f - LandCrouchShare)));
+                _escapePose.Apply(pose, player);
+                yield return null;
             }
-            Physics.SyncTransforms();
-            var controller = player.GetComponent<CharacterController>();
-            if (controller != null)
-            {
-                controller.enabled = true;
-            }
+            PlacePlayerAtExit();
         }
 
         private IEnumerator ApproachPlayer()
@@ -748,7 +1045,7 @@ namespace CK.SemesterProject.LevelDesign
         private void UpdateSkipInput()
         {
             Keyboard keyboard = Keyboard.current;
-            bool isHeld = Application.isFocused && keyboard != null && keyboard[_skipKey].isPressed;
+            bool isHeld = GameInputFocus.HasFocus && keyboard != null && keyboard[_skipKey].isPressed;
             // 메뉴로 일시정지(timeScale 0)된 동안에는 진행되지 않도록 deltaTime을 쓴다.
             _skipHeldSeconds = isHeld ? _skipHeldSeconds + Time.deltaTime : 0f;
             if (_skipHintFill != null)
@@ -773,6 +1070,9 @@ namespace CK.SemesterProject.LevelDesign
             }
             // 연출 중에는 시작 연출 코루틴(및 그 안의 페이드·이동)만 돌고 있다.
             StopAllCoroutines();
+            DestroyIntroVideo();
+            DestroyShotCamera();
+            StopAlarmSound();
             _cameraShake = 0f;
             if (_hasGuardSequence)
             {
@@ -843,10 +1143,10 @@ namespace CK.SemesterProject.LevelDesign
             {
                 player.SetPositionAndRotation(_podExitPoint.position, _podExitPoint.rotation);
             }
-            if (_playerVisual != null)
+            _escapePose?.ResetVisual();
+            if (_playerAnimator != null)
             {
-                _playerVisual.localPosition = _visualRestPosition;
-                _playerVisual.localRotation = _visualRestRotation;
+                _playerAnimator.enabled = true;
             }
             Physics.SyncTransforms();
             var controller = player.GetComponent<CharacterController>();
@@ -932,6 +1232,71 @@ namespace CK.SemesterProject.LevelDesign
             }
             Keyboard keyboard = Keyboard.current;
             return keyboard != null ? keyboard[_skipKey].displayName : _skipKey.ToString();
+        }
+
+        private void PlaySound(AudioClip clip)
+        {
+            if (clip == null)
+            {
+                return;
+            }
+            if (_sfxSource == null)
+            {
+                _sfxSource = CreateSoundSource("Intro_Sfx");
+            }
+            _sfxSource.PlayOneShot(clip);
+        }
+
+        private void StartAlarmSound()
+        {
+            if (_alarmLoopSound == null)
+            {
+                return;
+            }
+            if (_alarmSource == null)
+            {
+                _alarmSource = CreateSoundSource("Intro_Alarm");
+                // 볼륨 설정이 바뀌어도 유지되도록 GameAudioSource 기준 볼륨으로 넣는다.
+                _alarmSource.GetComponent<GameAudioSource>().BaseVolume = AlarmVolume;
+            }
+            _alarmSource.clip = _alarmLoopSound;
+            _alarmSource.loop = true;
+            _alarmSource.Play();
+        }
+
+        private IEnumerator FadeOutAlarmSound()
+        {
+            if (_alarmSource == null)
+            {
+                yield break;
+            }
+            float startVolume = _alarmSource.volume;
+            for (float elapsed = 0f; elapsed < AlarmFadeSeconds; elapsed += Time.deltaTime)
+            {
+                _alarmSource.volume = Mathf.Lerp(startVolume, 0f, elapsed / AlarmFadeSeconds);
+                yield return null;
+            }
+            StopAlarmSound();
+        }
+
+        private void StopAlarmSound()
+        {
+            if (_alarmSource != null)
+            {
+                _alarmSource.Stop();
+            }
+        }
+
+        // 연출 효과음은 화면 소리(2D)로 SFX 볼륨 설정을 따른다. 씬을 수정하지 않도록 실행 중에 만든다.
+        private AudioSource CreateSoundSource(string objectName)
+        {
+            var soundObject = new GameObject(objectName, typeof(AudioSource));
+            soundObject.transform.SetParent(transform, false);
+            var source = soundObject.GetComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.spatialBlend = 0f;
+            soundObject.AddComponent<GameAudioSource>();
+            return source;
         }
 
         private void SetAlarm(bool isOn)
