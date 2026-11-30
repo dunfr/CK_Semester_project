@@ -13,10 +13,13 @@
         public int? ChainStep { get; }
         public int? ImprintDamage { get; }
         public bool? HasAfterimageRecovery { get; }
+        public int? ImprintTurns { get; }
+        public bool? HasCounterStance { get; }
 
         public BattleEffect(string targetId, int hpDelta = 0, int memoryDelta = 0, int? skippedTurns = null,
             bool? isDefending = null, int rageDelta = 0, int? chainStep = null, int? imprintDamage = null,
-            double? defenseDamageMultiplier = null, bool? hasAfterimageRecovery = null)
+            double? defenseDamageMultiplier = null, bool? hasAfterimageRecovery = null, int? imprintTurns = null,
+            bool? hasCounterStance = null)
         {
             TargetId = targetId;
             DefenseDamageMultiplier = defenseDamageMultiplier;
@@ -28,6 +31,8 @@
             ChainStep = chainStep;
             ImprintDamage = imprintDamage;
             HasAfterimageRecovery = hasAfterimageRecovery;
+            ImprintTurns = imprintTurns;
+            HasCounterStance = hasCounterStance;
         }
     }
 }

@@ -12,14 +12,16 @@ namespace CK.SemesterProject.Battle
         public bool IsTurnStartEffect { get; }
         public BattleHitResult Hit { get; }
         public IReadOnlyDictionary<string, BattleHitResult> TargetHits { get; }
-        public bool GrantsExtraAction => Outcome == BattleOutcome.None && Hit != null && Hit.GrantsExtraAction;
+        // 연쇄 4단계 또는 실험 규칙의 약점 처치로 같은 행동자가 바로 한 번 더 행동한다.
+        public bool GrantsExtraAction { get; }
         public BattleOutcome Outcome { get; }
         public IReadOnlyList<BattleStateChange> Changes { get; }
 
         internal BattleActionResult(long actionId, BattleActionRequest request, bool wasSkipped,
             BattleOutcome outcome, IEnumerable<BattleStateChange> changes, BattleHitResult hit = null, bool isTurnStartEffect = false,
-            IReadOnlyDictionary<string, BattleHitResult> targetHits = null)
+            IReadOnlyDictionary<string, BattleHitResult> targetHits = null, bool grantsExtraAction = false)
         {
+            GrantsExtraAction = grantsExtraAction;
             ActionId = actionId;
             Request = request;
             WasSkipped = wasSkipped;

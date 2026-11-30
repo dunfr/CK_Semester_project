@@ -18,7 +18,7 @@ namespace CK.SemesterProject.Data.Editor
         {
             "character_id", "character_name", "character_name_e", "character_hp", "character_speed",
             "base_movement_speed", "running_movement_speed", "max_overheat_energy",
-            "base_critical_chance", "character_critical_damage", "character_evasion_rate", "base_memory"
+            "base_critical_chance", "character_critical_damage", "base_memory"
         };
 
         public static CharacterData[] Parse(string path)
@@ -118,7 +118,7 @@ namespace CK.SemesterProject.Data.Editor
                     Unsigned("character_hp"), Unsigned("character_speed"), Unsigned("base_movement_speed"),
                     Unsigned("running_movement_speed"), Unsigned("max_overheat_energy"),
                     Number("base_critical_chance"), Number("character_critical_damage"),
-                    Number("character_evasion_rate"), Unsigned("base_memory")));
+                    Unsigned("base_memory")));
             }
 
             if (characters.Count == 0) throw new InvalidDataException(sheet + ": 캐릭터 데이터가 없습니다.");

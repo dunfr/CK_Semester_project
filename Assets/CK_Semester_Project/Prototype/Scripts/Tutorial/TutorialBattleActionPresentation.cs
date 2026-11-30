@@ -247,7 +247,7 @@ namespace CK.SemesterProject.Tutorial
                 : progress >= _impactTime && progress < _returnTime;
             HasReachedImpact = hasExternalImpact ? secondsSinceImpact >= 0f : !isCharging && progress >= _impactTime;
             BattleHitResult targetHit = result.TargetHits.TryGetValue(_targetId, out BattleHitResult foundHit) ? foundHit : result.Hit;
-            bool reacts = tookDamage && targetHit != null && targetHit.IsHit && isInReactionWindow;
+            bool reacts = tookDamage && targetHit != null && isInReactionWindow;
             TargetIsReacting = reacts;
             float strength = reacts ? 1f - reaction : 0f;
             Vector3 forward = Vector3.ProjectOnPlane(TargetHome - ActorHome, Vector3.up).normalized;

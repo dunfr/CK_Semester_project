@@ -24,10 +24,10 @@ namespace CK.SemesterProject.Battle
                 MemorySpent = investment + (skill?.MemoryCost ?? 0);
             }
             BattleHitResult hit = result.Hit;
-            if (hit != null && hit.IsHit)
+            if (hit != null)
             {
-                int undefended = BattleMath.RoundDamage(hit.BaseDamage * hit.ElementMultiplier * hit.ChainMultiplier
-                    * hit.RageMultiplier * hit.CriticalMultiplier * hit.InvestmentMultiplier);
+                int undefended = BattleMath.RoundDamage((hit.BaseDamage + hit.BaseDamage * hit.RageBonus)
+                    * hit.ElementMultiplier * hit.InvestmentMultiplier * hit.CriticalMultiplier);
                 PreventedDamage = Math.Max(0, undefended - hit.Damage);
             }
         }
@@ -41,15 +41,27 @@ namespace CK.SemesterProject.Battle
             text.Append(" · 메모리 사용 ").Append(MemorySpent).Append(" (투자 ").Append(Result.Request.InvestmentStage ?? 0).Append("단계)");
             if (Result.Hit != null)
             {
-                text.Append(Result.Hit.IsHit ? Result.Hit.IsCritical ? " · 치명타" : " · 명중" : " · 빗나감");
+                text.Append(Result.Hit.IsCritical ? " · 치명타" : " · 명중");
                 text.Append(" · 공격 피해 ").Append(Result.Hit.Damage).Append(" · 방어 감소 ").Append(PreventedDamage);
+                if (Result.Hit.CounterDamage > 0)
+                {
+                    text.Append(" · 반격 받음 ").Append(Result.Hit.CounterDamage);
+                }
+                if (Result.Hit.ProjectileDamage > 0)
+                {
+                    text.Append(" · 추가 사출 ").Append(Result.Hit.ProjectileDamage);
+                }
+                if (Result.GrantsExtraAction)
+                {
+                    text.Append(" · 추가 행동");
+                }
             }
             foreach (BattleStateChange change in Result.Changes)
             {
                 text.Append("\n  ").Append(change.After.Data.DisplayName).Append(" (").Append(change.After.InstanceId).Append(")");
                 if (Result.TargetHits.TryGetValue(change.After.InstanceId, out BattleHitResult targetHit))
                 {
-                    text.Append(targetHit.IsHit ? targetHit.IsCritical ? " 치명타" : " 명중" : " 회피");
+                    text.Append(targetHit.IsCritical ? " 치명타" : " 명중");
                 }
                 if (change.HpDelta < 0)
                 {

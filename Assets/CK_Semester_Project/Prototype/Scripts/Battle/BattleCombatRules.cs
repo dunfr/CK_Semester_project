@@ -10,7 +10,6 @@ namespace CK.SemesterProject.Battle
         public double CriticalMultiplier { get; }
         public double WeaknessMultiplier { get; }
         public double ResistanceMultiplier { get; }
-        public IReadOnlyList<double> ChainMultipliers { get; }
         public bool EnableElementEffects { get; }
         public bool EnableRage { get; }
         public int AfterimageRecovery { get; }
@@ -28,16 +27,14 @@ namespace CK.SemesterProject.Battle
 
         public BattleCombatRules(double criticalChance = 0.1, double criticalMultiplier = 1.2,
             double weaknessMultiplier = 1.25, double resistanceMultiplier = 0.75,
-            IEnumerable<double> chainMultipliers = null, bool enableElementEffects = true,
+            bool enableElementEffects = true,
             bool enableRage = true, int afterimageRecovery = 10, int oblivionSteal = 10, double imprintRatio = 0.2,
             int awakenedAfterimageRecovery = 30, int awakenedOblivionSteal = 20, double awakenedImprintRatio = 0.3)
         {
-            double[] chain = (chainMultipliers ?? new[] { 1.0, 1.0, 1.2, 1.3, 1.0 }).ToArray();
             if (!IsFinite(criticalChance) || criticalChance < 0 || criticalChance > 1
                 || !IsFinite(criticalMultiplier) || criticalMultiplier < 1
                 || !IsFinite(weaknessMultiplier) || weaknessMultiplier < 0
                 || !IsFinite(resistanceMultiplier) || resistanceMultiplier < 0
-                || chain.Length != 5 || chain.Any(value => !IsFinite(value) || value < 0)
                 || afterimageRecovery < 0 || oblivionSteal < 0
                 || !IsFinite(imprintRatio) || imprintRatio < 0 || imprintRatio > 1
                 || awakenedAfterimageRecovery < 0 || awakenedOblivionSteal < 0
@@ -49,7 +46,6 @@ namespace CK.SemesterProject.Battle
             CriticalMultiplier = criticalMultiplier;
             WeaknessMultiplier = weaknessMultiplier;
             ResistanceMultiplier = resistanceMultiplier;
-            ChainMultipliers = Array.AsReadOnly(chain);
             EnableElementEffects = enableElementEffects;
             EnableRage = enableRage;
             AfterimageRecovery = afterimageRecovery;

@@ -17,12 +17,11 @@ namespace CK.SemesterProject.Data
         [field: SerializeField] public uint MaxOverheatEnergy { get; private set; }
         [field: SerializeField] public float BaseCriticalChance { get; private set; }
         [field: SerializeField] public float CriticalDamage { get; private set; }
-        [field: SerializeField] public float EvasionRate { get; private set; }
         [field: SerializeField] public uint BaseMemory { get; private set; }
 
         public CharacterData(string id, string name, string englishName, uint hp, uint speed,
             uint baseMovementSpeed, uint runningMovementSpeed, uint maxOverheatEnergy,
-            float baseCriticalChance, float criticalDamage, float evasionRate, uint baseMemory)
+            float baseCriticalChance, float criticalDamage, uint baseMemory)
         {
             Id = id;
             Name = name;
@@ -34,7 +33,6 @@ namespace CK.SemesterProject.Data
             MaxOverheatEnergy = maxOverheatEnergy;
             BaseCriticalChance = baseCriticalChance;
             CriticalDamage = criticalDamage;
-            EvasionRate = evasionRate;
             BaseMemory = baseMemory;
         }
     }

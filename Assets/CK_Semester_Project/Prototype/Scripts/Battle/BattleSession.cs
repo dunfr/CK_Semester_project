@@ -166,7 +166,8 @@ namespace CK.SemesterProject.Battle
                         (entryCondition == BattleEntryCondition.MonsterCollision && participant.Data.Team == BattleTeam.Monster
                             ? _rules.MonsterCollisionMemoryBonus : 0)), participant.SkippedTurns,
                     rageEnergy: participant.InitialRageEnergy, isOverheated: _rules.Mechanics.EnableRage
-                        && participant.InitialRageEnergy >= BattleCombatRules.OverheatThreshold));
+                        && participant.InitialRageEnergy >= BattleCombatRules.OverheatThreshold,
+                    elementOverride: GetPhaseElement(participant.Data, participant.InitialHp, null)));
                 _combatants[participant.InstanceId] = ApplyUnlimitedResources(_combatants[participant.InstanceId]);
             }
             _entryCondition = entryCondition;
@@ -256,6 +257,7 @@ namespace CK.SemesterProject.Battle
             {
                 return false;
             }
+            BattleActionResult presented = PendingResult;
             PendingResult = null;
             if (_outcome != BattleOutcome.None)
             {
@@ -271,6 +273,10 @@ namespace CK.SemesterProject.Battle
                 _resumeActorAfterPresentation = false;
                 _turnId++;
                 _phase = BattlePhase.AwaitingAction;
+                return true;
+            }
+            if (TryApplyImprintAfterAction(presented))
+            {
                 return true;
             }
             _currentActorId = null;
@@ -293,7 +299,8 @@ namespace CK.SemesterProject.Battle
             int value = Math.Max(0, Math.Min(rageEnergy, BattleCombatRules.OverheatThreshold - 1));
             _combatants[instanceId] = new CombatantState(before.InstanceId, before.Data, before.Hp, before.Memory,
                 before.SkippedTurns, before.IsDefending, value, before.ChainStep, before.ImprintDamage,
-                before.IsOverheated, before.HasMemoryLoss, before.DefenseDamageMultiplier, before.HasAfterimageRecovery);
+                before.IsOverheated, before.HasMemoryLoss, before.DefenseDamageMultiplier, before.HasAfterimageRecovery,
+                before.ImprintTurns, before.HasCounterStance, before.ElementOverride);
             return true;
         }
 
@@ -313,7 +320,8 @@ namespace CK.SemesterProject.Battle
                 }
                 _combatants[id] = new CombatantState(before.InstanceId, before.Data, 0, before.Memory,
                     before.SkippedTurns, before.IsDefending, before.RageEnergy, before.ChainStep, before.ImprintDamage,
-                    before.IsOverheated, before.HasMemoryLoss, before.DefenseDamageMultiplier, before.HasAfterimageRecovery);
+                    before.IsOverheated, before.HasMemoryLoss, before.DefenseDamageMultiplier, before.HasAfterimageRecovery,
+                before.ImprintTurns, before.HasCounterStance, before.ElementOverride);
             }
             _outcome = EvaluateOutcome();
             _phase = BattlePhase.Finished;
@@ -334,7 +342,8 @@ namespace CK.SemesterProject.Battle
             }
             _combatants[instanceId] = new CombatantState(before.InstanceId, before.Data, before.Data.MaxHp, before.Data.MaxMemory,
                 before.SkippedTurns, before.IsDefending, before.RageEnergy, before.ChainStep, before.ImprintDamage,
-                before.IsOverheated, before.HasMemoryLoss, before.DefenseDamageMultiplier, before.HasAfterimageRecovery);
+                before.IsOverheated, before.HasMemoryLoss, before.DefenseDamageMultiplier, before.HasAfterimageRecovery,
+                before.ImprintTurns, before.HasCounterStance, before.ElementOverride);
             return true;
         }
 
@@ -446,7 +455,7 @@ namespace CK.SemesterProject.Battle
                 if (effect == null || effect.TargetId == null || !seen.Add(effect.TargetId)
                     || !_combatants.TryGetValue(effect.TargetId, out CombatantState before)
                     || before.IsDead || effect.SkippedTurns < 0
-                    || effect.ChainStep < 0 || effect.ChainStep > 3 || effect.ImprintDamage < 0
+                    || effect.ChainStep < 0 || effect.ChainStep > 3 || effect.ImprintDamage < 0 || effect.ImprintTurns < 0
                     || (effect.DefenseDamageMultiplier.HasValue && (double.IsNaN(effect.DefenseDamageMultiplier.Value)
                         || effect.DefenseDamageMultiplier < 0 || effect.DefenseDamageMultiplier > 1)))
                 {
@@ -461,7 +470,10 @@ namespace CK.SemesterProject.Battle
                     effect.ChainStep ?? before.ChainStep, effect.ImprintDamage ?? before.ImprintDamage,
                     _rules.Mechanics.EnableRage && (long)before.RageEnergy + effect.RageDelta >= BattleCombatRules.OverheatThreshold, before.HasMemoryLoss,
                     effect.DefenseDamageMultiplier ?? before.DefenseDamageMultiplier,
-                    effect.HasAfterimageRecovery ?? before.HasAfterimageRecovery);
+                    effect.HasAfterimageRecovery ?? before.HasAfterimageRecovery,
+                    effect.ImprintTurns ?? (effect.ImprintDamage.HasValue ? 1 : before.ImprintTurns),
+                    effect.HasCounterStance ?? before.HasCounterStance,
+                    GetPhaseElement(before.Data, hp, before.ElementOverride));
                 changes.Add(new BattleStateChange(before, ApplyUnlimitedResources(after)));
             }
             return changes;
@@ -476,7 +488,19 @@ namespace CK.SemesterProject.Battle
             return new CombatantState(state.InstanceId, state.Data, state.Hp, state.Data.MaxMemory, state.SkippedTurns,
                 state.IsDefending, BattleCombatRules.OverheatThreshold - 1, state.ChainStep, state.ImprintDamage,
                 isOverheated: false, hasMemoryLoss: false, defenseDamageMultiplier: state.DefenseDamageMultiplier,
-                hasAfterimageRecovery: state.HasAfterimageRecovery);
+                hasAfterimageRecovery: state.HasAfterimageRecovery, imprintTurns: state.ImprintTurns,
+                hasCounterStance: state.HasCounterStance, elementOverride: state.ElementOverride);
+        }
+
+        // 실험 규칙: 보스는 남은 HP 비율에 따라 속성이 바뀐다. 실험 규칙이 없으면 현재 값을 유지한다.
+        private BattleElement? GetPhaseElement(CombatantData data, int hp, BattleElement? current)
+        {
+            if (_rules.Experiment == null || data.BossProfile == null || hp == 0)
+            {
+                return current;
+            }
+            BattleElement element = _rules.Experiment.GetBossPhaseElement(hp, data.MaxHp);
+            return element == data.Element ? (BattleElement?)null : element;
         }
 
         private static int Clamp(long value, int maximum)
@@ -504,7 +528,8 @@ namespace CK.SemesterProject.Battle
                         _combatants[id] = new CombatantState(id, unit.Data, unit.Hp, unit.Memory,
                             unit.SkippedTurns, unit.IsDefending, unit.RageEnergy, unit.ChainStep,
                             unit.ImprintDamage, unit.IsOverheated, hasMemoryLoss: true, defenseDamageMultiplier: unit.DefenseDamageMultiplier,
-                            hasAfterimageRecovery: unit.HasAfterimageRecovery);
+                            hasAfterimageRecovery: unit.HasAfterimageRecovery, imprintTurns: unit.ImprintTurns,
+                            hasCounterStance: unit.HasCounterStance, elementOverride: unit.ElementOverride);
                     }
                     _remaining.Add(id);
                 }
@@ -551,18 +576,26 @@ namespace CK.SemesterProject.Battle
             bool memoryDepleted = actor.HasMemoryLoss
                 || (_rules.EnableMemoryLoss && actor.Memory == 0 && actor.Data.InitialMemory > 0);
             bool skipped = actor.SkippedTurns > 0 || overheated || memoryDepleted;
-            int hp = Math.Max(0, actor.Hp - actor.ImprintDamage);
+            // 실험 규칙에서는 각인 도트가 행동이 끝난 뒤 들어가므로(TryApplyImprintAfterAction) 여기서는 각인을 그대로 둔다.
+            bool ticksAfterAction = _rules.Experiment != null;
+            int startImprint = ticksAfterAction ? 0 : actor.ImprintDamage;
+            int hp = Math.Max(0, actor.Hp - startImprint);
+            // 잔상 태세는 다음 자기 행동 기회에서 끝나지만, 약점 처치 등 추가 행동에서는 유지한다.
+            bool clearsStance = actor.HasCounterStance && !_isBonusAction;
             var after = new CombatantState(actor.InstanceId, actor.Data, hp,
                 memoryDepleted && hp > 0 ? Clamp((long)actor.Memory + actor.Data.InitialMemory, actor.Data.MaxMemory) : actor.Memory,
                 hp == 0 ? 0 : Math.Max(0, actor.SkippedTurns - 1), false,
-                overheated ? 0 : actor.RageEnergy, actor.ChainStep, 0,
-                hasAfterimageRecovery: !skipped && actor.HasAfterimageRecovery);
-            if (!actor.IsDefending && actor.ImprintDamage == 0 && !skipped)
+                overheated ? 0 : actor.RageEnergy, actor.ChainStep, ticksAfterAction ? actor.ImprintDamage : 0,
+                hasAfterimageRecovery: !skipped && actor.HasAfterimageRecovery,
+                imprintTurns: ticksAfterAction ? actor.ImprintTurns : 0,
+                hasCounterStance: actor.HasCounterStance && !clearsStance,
+                elementOverride: GetPhaseElement(actor.Data, hp, actor.ElementOverride));
+            if (!actor.IsDefending && startImprint == 0 && !skipped && !clearsStance)
             {
                 return;
             }
             _combatants[actor.InstanceId] = after;
-            if (actor.ImprintDamage == 0 && !skipped)
+            if (startImprint == 0 && !skipped)
             {
                 return;
             }
@@ -572,6 +605,36 @@ namespace CK.SemesterProject.Battle
             var request = new BattleActionRequest(_turnId, actor.InstanceId, BattleActionKind.Wait);
             CompleteAction(request, consumesTurn, new[] { new BattleStateChange(actor, after) },
                 isTurnStartEffect: true, consumesTurn: consumesTurn);
+        }
+
+        // 실험 규칙: 각인 도트는 대상의 행동(행동 불능 포함) 연출이 끝난 뒤 별도 결과로 들어간다.
+        private bool TryApplyImprintAfterAction(BattleActionResult presented)
+        {
+            bool isOwnAction = presented.Request.ActorId == _currentActorId
+                && (!presented.IsTurnStartEffect || presented.WasSkipped);
+            if (_rules.Experiment == null || !isOwnAction)
+            {
+                return false;
+            }
+            CombatantState actor = _combatants[_currentActorId];
+            if (actor.IsDead || actor.ImprintDamage == 0)
+            {
+                return false;
+            }
+            int hp = Math.Max(0, actor.Hp - actor.ImprintDamage);
+            bool keepsImprint = actor.ImprintTurns > 1;
+            var after = new CombatantState(actor.InstanceId, actor.Data, hp, actor.Memory, actor.SkippedTurns,
+                actor.IsDefending, actor.RageEnergy, actor.ChainStep, keepsImprint ? actor.ImprintDamage : 0,
+                actor.IsOverheated, actor.HasMemoryLoss, actor.DefenseDamageMultiplier, actor.HasAfterimageRecovery,
+                keepsImprint ? actor.ImprintTurns - 1 : 0, actor.HasCounterStance,
+                GetPhaseElement(actor.Data, hp, actor.ElementOverride));
+            _combatants[actor.InstanceId] = after;
+            // 연출이 새 결과로 알아보도록 행동 번호를 새로 받는다.
+            _turnId++;
+            var request = new BattleActionRequest(_turnId, actor.InstanceId, BattleActionKind.Wait);
+            CompleteAction(request, false, new[] { new BattleStateChange(actor, after) },
+                isTurnStartEffect: true, consumesTurn: after.IsDead);
+            return true;
         }
 
         private void CompleteAction(BattleActionRequest request, bool wasSkipped,
@@ -588,8 +651,8 @@ namespace CK.SemesterProject.Battle
                 _remaining.Remove(_currentActorId);
             }
             _outcome = EvaluateOutcome();
-            if (hit != null && hit.GrantsExtraAction && !_combatants[_currentActorId].IsDead
-                && _outcome == BattleOutcome.None)
+            bool grantsExtraAction = (hit != null && hit.GrantsExtraAction) || IsWeaknessKillBonus(request, wasSkipped, isTurnStartEffect, hit);
+            if (grantsExtraAction && !_combatants[_currentActorId].IsDead && _outcome == BattleOutcome.None)
             {
                 _extraActorId = _currentActorId;
             }
@@ -605,8 +668,21 @@ namespace CK.SemesterProject.Battle
             }
             PendingResult = new BattleActionResult(_turnId, request, wasSkipped, _outcome, changes,
                 hit, isTurnStartEffect, !wasSkipped && !isTurnStartEffect && request.Kind == BattleActionKind.Skill
-                    ? (_resolver as BattleActionResolver)?.TargetHits : null);
+                    ? (_resolver as BattleActionResolver)?.TargetHits : null, _extraActorId != null);
             _history.Add(new BattleHistoryEntry(PendingResult, _combatants[request.ActorId], _rules, GetSnapshot()));
+        }
+
+        // 실험 규칙: 플레이어가 자기 기본 행동에서 약점으로 적을 쓰러뜨리면 한 번 더 행동한다. 추가 행동에서는 다시 주지 않는다.
+        private bool IsWeaknessKillBonus(BattleActionRequest request, bool wasSkipped, bool isTurnStartEffect, BattleHitResult hit)
+        {
+            if (_rules.Experiment == null || !_rules.Experiment.WeaknessKillGrantsExtraAction || _isBonusAction
+                || wasSkipped || isTurnStartEffect || request.Kind != BattleActionKind.Skill
+                || _combatants[request.ActorId].Data.Team != BattleTeam.Player)
+            {
+                return false;
+            }
+            IReadOnlyDictionary<string, BattleHitResult> hits = (_resolver as BattleActionResolver)?.TargetHits;
+            return (hit != null && hit.IsWeaknessKill) || (hits != null && hits.Values.Any(value => value.IsWeaknessKill));
         }
 
         private BattleOutcome EvaluateOutcome()

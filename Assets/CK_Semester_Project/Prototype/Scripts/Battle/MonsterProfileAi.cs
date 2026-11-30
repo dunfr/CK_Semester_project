@@ -172,11 +172,10 @@ namespace CK.SemesterProject.Battle
                     {
                         continue;
                     }
-                    estimator.ResolveOutcome(snapshot, candidate, true, false, out _, out BattleHitResult normal);
-                    estimator.ResolveOutcome(snapshot, candidate, true, true, out _, out BattleHitResult critical);
+                    estimator.ResolveOutcome(snapshot, candidate, false, out _, out BattleHitResult normal);
+                    estimator.ResolveOutcome(snapshot, candidate, true, out _, out BattleHitResult critical);
                     double chance = estimator.GetCriticalChance(actor, skill);
-                    double score = BattleActionResolver.GetHitChance(target, skill)
-                        * (normal.Damage * (1 - chance) + critical.Damage * chance);
+                    double score = normal.Damage * (1 - chance) + critical.Damage * chance;
                     if (score > bestScore)
                     {
                         best = candidate;

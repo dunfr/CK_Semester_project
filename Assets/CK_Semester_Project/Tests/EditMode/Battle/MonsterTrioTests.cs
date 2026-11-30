@@ -15,8 +15,7 @@ namespace CK.SemesterProject.Battle.Tests
         {
             var player = new CombatantData("p", "Player", BattleTeam.Player, 10000, 1000, 1000,
                 new[] { new SkillData("hit", "Hit", 400, criticalChance: 0),
-                    new SkillData("kill", "Kill", 20000, criticalChance: 0),
-                    new SkillData("miss", "Miss", 100, accuracy: 0) });
+                    new SkillData("kill", "Kill", 20000, criticalChance: 0) });
             var roster = new System.Collections.Generic.List<BattleParticipant>
             {
                 new BattleParticipant("p", player, initialHp: playerHp, initialRageEnergy: playerRage, initialMemory: playerMemory)
@@ -96,11 +95,9 @@ namespace CK.SemesterProject.Battle.Tests
         }
 
         [Test]
-        public void ThreeImprintsWaitForActualHitAndReassignAfterDeath()
+        public void ThreeImprintsAssignOnFirstHitAndReassignAfterDeath()
         {
             BattleSession session = Create(new[] { I, I, I });
-            Assert.That(session.GetSnapshot().AttackImprintId, Is.Null);
-            Hit(session, "m0", "miss");
             Assert.That(session.GetSnapshot().AttackImprintId, Is.Null);
             Hit(session, "m1");
             Assert.That(session.GetSnapshot().AttackImprintId, Is.EqualTo("m1"));

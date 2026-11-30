@@ -13,12 +13,16 @@ namespace CK.SemesterProject.Battle
         public bool UsesInvestmentStages { get; }
         public bool EnableMemoryLoss { get; }
         public int MonsterCollisionMemoryBonus { get; }
+        // TODO: 테스트 버전 실험 규칙. null이면 끈다.
+        public BattleExperimentRules Experiment { get; }
 
         // 기본값은 초기 메모리 기준 5단계다. 명시적인 배열은 이전 수량별 표 호환용이다.
         public BattleRules(IEnumerable<double> investmentMultipliers = null,
             int defenseRageReductionPerMemory = 0, double defenseDamageMultiplier = 0.5,
-            BattleCombatRules mechanics = null, bool? enableMemoryLoss = null, int monsterCollisionMemoryBonus = 0)
+            BattleCombatRules mechanics = null, bool? enableMemoryLoss = null, int monsterCollisionMemoryBonus = 0,
+            BattleExperimentRules experiment = null)
         {
+            Experiment = experiment;
             if (monsterCollisionMemoryBonus < 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(monsterCollisionMemoryBonus));

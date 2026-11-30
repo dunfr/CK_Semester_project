@@ -23,31 +23,26 @@ namespace CK.SemesterProject.Battle.Tests
             Assert.That(result.Changes.Single(change => change.After.InstanceId == "actor").MemoryDelta, Is.EqualTo(-10));
         }
 
-        [TestCase(0, true)]
-        [TestCase(0, false)]
-        [TestCase(8, true)]
-        [TestCase(8, false)]
-        public void LowMemoryMinimumRecoveryDoesNotApplyOnMissOrWhenEffectsDisabled(int targetMemory, bool enableEffects)
+        [TestCase(0)]
+        [TestCase(8)]
+        public void LowMemoryMinimumRecoveryDoesNotApplyWhenEffectsDisabled(int targetMemory)
         {
-            var skill = new SkillData("steal", "망각", 0, BattleElement.Oblivion, memoryCost: 20,
-                accuracy: enableEffects ? 0 : 1);
-            BattleSession session = CreateTransferScenario(BattleTeam.Player, 100, targetMemory, skill, enableEffects);
+            var skill = new SkillData("steal", "망각", 0, BattleElement.Oblivion, memoryCost: 20);
+            BattleSession session = CreateTransferScenario(BattleTeam.Player, 100, targetMemory, skill, false);
             Assert.That(session.TrySubmit(new BattleActionRequest(session.GetSnapshot().TurnId,
                 "actor", BattleActionKind.Skill, "steal", "target"), out _, out _), Is.True);
             Assert.That(session.GetSnapshot().Combatants.Single(unit => unit.InstanceId == "actor").Memory, Is.EqualTo(80));
             Assert.That(session.GetSnapshot().Combatants.Single(unit => unit.InstanceId == "target").Memory, Is.EqualTo(targetMemory));
         }
 
-        [TestCase(false, 200, 0)]
-        [TestCase(true, 190, 1)]
-        public void AreaOblivionAppliesMinimumToEachHitAndPaysCostsOnce(bool dodgeSecond, int memory, int secondMemory)
+        [Test]
+        public void AreaOblivionAppliesMinimumToEachHitAndPaysCostsOnce()
         {
             var skill = new SkillData("area", "광역 망각", 0, BattleElement.Oblivion, memoryCost: 30,
                 rageCost: 50, isAreaOfEffect: true, criticalChance: 0);
             var player = new CombatantData("p", "플레이어", BattleTeam.Player, 1000, 200, 200, new[] { skill });
             var monster = new CombatantData("m", "몬스터", BattleTeam.Monster, 1000, 100, 100, Array.Empty<SkillData>());
-            var second = new CombatantData("second", "두번째", BattleTeam.Monster, 1000, 100, 100,
-                Array.Empty<SkillData>(), evasion: dodgeSecond ? 1 : 0);
+            var second = new CombatantData("second", "두번째", BattleTeam.Monster, 1000, 100, 100, Array.Empty<SkillData>());
             var session = new BattleSession(rules: new BattleRules(enableMemoryLoss: false));
             session.Start(new[]
             {
@@ -59,12 +54,12 @@ namespace CK.SemesterProject.Battle.Tests
             Assert.That(session.TrySubmit(new BattleActionRequest(session.GetSnapshot().TurnId,
                 "p", BattleActionKind.Skill, "area", "a"), out BattleActionResult result, out _), Is.True);
             var snapshot = session.GetSnapshot();
-            Assert.That(snapshot.Combatants.Single(unit => unit.InstanceId == "p").Memory, Is.EqualTo(memory));
+            Assert.That(snapshot.Combatants.Single(unit => unit.InstanceId == "p").Memory, Is.EqualTo(200));
             Assert.That(snapshot.Combatants.Single(unit => unit.InstanceId == "p").RageEnergy, Is.EqualTo(30));
             Assert.That(snapshot.Combatants.Single(unit => unit.InstanceId == "a").Memory, Is.Zero);
-            Assert.That(snapshot.Combatants.Single(unit => unit.InstanceId == "b").Memory, Is.EqualTo(secondMemory));
+            Assert.That(snapshot.Combatants.Single(unit => unit.InstanceId == "b").Memory, Is.Zero);
             Assert.That(snapshot.Combatants.Single(unit => unit.InstanceId == "c").Memory, Is.Zero);
-            Assert.That(result.TargetHits["b"].IsHit, Is.EqualTo(!dodgeSecond));
+            Assert.That(result.TargetHits.Count, Is.EqualTo(3));
         }
 
         private static BattleSession CreateTransferScenario(BattleTeam actorTeam, int actorMemory,
@@ -113,16 +108,12 @@ namespace CK.SemesterProject.Battle.Tests
                 Is.EqualTo(-stolen));
         }
 
-        [TestCase(BattleElement.Oblivion, true, 0)]
-        [TestCase(BattleElement.Oblivion, false, 1)]
-        [TestCase(BattleElement.Imprint, true, 0)]
-        [TestCase(BattleElement.Imprint, false, 1)]
-        public void MissOrDisabledElementEffectsDoesNotApplyUpdatedEffect(BattleElement element,
-            bool enableEffects, double accuracy)
+        [TestCase(BattleElement.Oblivion)]
+        [TestCase(BattleElement.Imprint)]
+        public void DisabledElementEffectsDoesNotApplyUpdatedEffect(BattleElement element)
         {
-            var skill = new SkillData("hit", "공격", 100, element, memoryCost: 5,
-                accuracy: accuracy, criticalChance: 0);
-            BattleSession session = CreateTransferScenario(BattleTeam.Player, 50, 20, skill, enableEffects);
+            var skill = new SkillData("hit", "공격", 100, element, memoryCost: 5, criticalChance: 0);
+            BattleSession session = CreateTransferScenario(BattleTeam.Player, 50, 20, skill, false);
             Assert.That(session.TrySubmit(new BattleActionRequest(session.GetSnapshot().TurnId,
                 "actor", BattleActionKind.Skill, "hit", "target"), out _, out BattleActionError error),
                 Is.True, error.ToString());

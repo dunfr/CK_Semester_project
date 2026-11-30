@@ -180,11 +180,11 @@ namespace CK.SemesterProject.Editor
             SetArray(hudSettings, "_skillImages", images);
             Set(hudSettings, "_normalSkill", AssetDatabase.LoadAssetAtPath<Sprite>(SpriteFolder + "Turn_SkillButton_Default.png"));
             Set(hudSettings, "_selectedSkillSprite", AssetDatabase.LoadAssetAtPath<Sprite>(SpriteFolder + "Turn_SkillButton_Selected.png"));
-            foreach (string detail in new[] { "SkillName", "SkillType", "Description", "PowerValue", "AccuracyValue", "AttributeValue", "RangeValue" })
+            foreach (string detail in new[] { "SkillName", "SkillType", "Description", "PowerValue", "AttributeValue", "RangeValue" })
             {
                 string fieldName = detail == "SkillName" ? "_skillName" : detail == "SkillType" ? "_skillType"
                     : detail == "Description" ? "_skillDescription" : detail == "PowerValue" ? "_skillPower"
-                    : detail == "AccuracyValue" ? "_skillAccuracy" : detail == "AttributeValue" ? "_skillElement" : "_skillTarget";
+                    : detail == "AttributeValue" ? "_skillElement" : "_skillTarget";
                 Set(hudSettings, fieldName, Find<TMP_Text>(combat, detail + "Text"));
             }
             Find<TMP_Text>(combat, "PowerValueText").text = "";

@@ -17,7 +17,6 @@ namespace CK.SemesterProject.Battle
         public int MaxMemory { get; }
         public int InitialMemory { get; }
         public IReadOnlyList<SkillData> Skills { get; }
-        public double Evasion { get; }
         public double? BaseCriticalChance { get; }
         public double? CriticalDamageMultiplier { get; }
         public int? MinMemoryInvestment { get; }
@@ -26,7 +25,7 @@ namespace CK.SemesterProject.Battle
 
         public CombatantData(string id, string displayName, BattleTeam team, int maxHp,
             int maxMemory, int initialMemory, IEnumerable<SkillData> skills,
-            BattleElement element = BattleElement.None, double evasion = 0,
+            BattleElement element = BattleElement.None,
             IEnumerable<BattleElement> weaknessChain = null, double? baseCriticalChance = null,
             double? criticalDamageMultiplier = null, int? minMemoryInvestment = null, int? maxMemoryInvestment = null,
             MonsterBehaviorProfile monsterProfile = null, BossBehaviorProfile bossProfile = null)
@@ -51,11 +50,10 @@ namespace CK.SemesterProject.Battle
             }
 
             BattleElement[] chain = (weaknessChain ?? Array.Empty<BattleElement>()).ToArray();
-            if (double.IsNaN(evasion) || evasion < 0 || evasion > 1
-                || (chain.Length != 0 && chain.Length != 4)
+            if ((chain.Length != 0 && chain.Length != 4)
                 || chain.Any(value => value == BattleElement.None || !Enum.IsDefined(typeof(BattleElement), value)))
             {
-                throw new ArgumentOutOfRangeException(nameof(evasion));
+                throw new ArgumentOutOfRangeException(nameof(weaknessChain));
             }
             if ((baseCriticalChance.HasValue && (double.IsNaN(baseCriticalChance.Value) || baseCriticalChance < 0 || baseCriticalChance > 1))
                 || (criticalDamageMultiplier.HasValue && (double.IsNaN(criticalDamageMultiplier.Value)
@@ -81,7 +79,6 @@ namespace CK.SemesterProject.Battle
             CriticalDamageMultiplier = criticalDamageMultiplier;
             MinMemoryInvestment = minMemoryInvestment;
             MaxMemoryInvestment = maxMemoryInvestment;
-            Evasion = evasion;
             WeaknessChain = Array.AsReadOnly(chain);
             Id = id;
             DisplayName = displayName;

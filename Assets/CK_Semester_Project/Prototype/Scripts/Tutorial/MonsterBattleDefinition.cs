@@ -89,10 +89,6 @@ namespace CK.SemesterProject.Tutorial
         private int _memory = 180;
         [SerializeField, Min(0), Tooltip("Monster_DT의 기본 공격력")]
         private int _power = 90;
-        [SerializeField, Range(0f, 1f), Tooltip("기본 공격 명중률")]
-        private float _accuracy = 1;
-        [SerializeField, Range(0f, 1f), Tooltip("Monster_DT의 회피율. 0.1이면 10%")]
-        private float _evasion;
         [SerializeField, Tooltip("망각 기본 AI에 보스 전용 스킬 선택표를 적용합니다")]
         private bool _isBoss;
         [SerializeField, Min(0), Tooltip("보스 스킬_1의 기본 공격력 추가 피해")]
@@ -167,21 +163,20 @@ namespace CK.SemesterProject.Tutorial
                     _trioAttackWeights, _trioWaitingAttack.Select(row => row.Create()).ToArray(),
                     _trioDefenseForward.Select(row => row.Create()).ToArray(), _trioDefenseReverse.Select(row => row.Create()).ToArray(),
                     _trioSurvivorDefense.Select(row => row.Create()).ToArray()));
-            var attack = new SkillData(_id + "_attack", "공격", _power, _element, accuracy: _accuracy);
+            var attack = new SkillData(_id + "_attack", "공격", _power, _element);
             if (_isBoss)
             {
                 var first = new SkillData(_id + "_skill_1", "스킬_1", checked(_power + _bossSkillOneBonus),
-                    BattleElement.Oblivion, memoryCost: _bossSkillOneCost, accuracy: _accuracy, englishName: "skill_1");
+                    BattleElement.Oblivion, memoryCost: _bossSkillOneCost, englishName: "skill_1");
                 var second = new SkillData(_id + "_skill_2", "스킬_2", checked(_power + _bossSkillTwoBonus),
-                    BattleElement.Oblivion, memoryCost: _bossSkillTwoCost, accuracy: _accuracy, englishName: "skill_2");
+                    BattleElement.Oblivion, memoryCost: _bossSkillTwoCost, englishName: "skill_2");
                 var boss = new BossBehaviorProfile(first.Id, second.Id,
                     _bossSkillRules != null && _bossSkillRules.Length > 0 ? _bossSkillRules.Select(rule => rule.Create()) : null);
                 return new CombatantData(_id, _displayName, BattleTeam.Monster, _maxHp, _memory, _memory,
-                    new[] { first, second }, _element, evasion: _evasion,
-                    monsterProfile: profile, bossProfile: boss);
+                    new[] { first, second }, _element, monsterProfile: profile, bossProfile: boss);
             }
             return new CombatantData(_id, _displayName, BattleTeam.Monster, _maxHp, _memory, _memory,
-                new[] { attack }, _element, evasion: _evasion, monsterProfile: profile);
+                new[] { attack }, _element, monsterProfile: profile);
         }
     }
 }
