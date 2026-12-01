@@ -317,12 +317,15 @@ namespace CK.SemesterProject.Tutorial
                     && pending.Request.Kind == BattleActionKind.Skill && !pending.WasSkipped
                     && !pending.IsTurnStartEffect && _basicSkillEnhancement != null;
                 _timedPresentation = pending;
-                _presentationSeconds = isPlayerSkill ? _basicSkillEnhancement.GetPresentationSeconds(pending.Request.SkillId,
-                    _basicSkillEnhancement.GetStage(pending.Request.SkillId), _actionSeconds) : _actionSeconds;
-                // 스킬 시퀀스는 자체 타임라인 길이를 따르므로 빠르게 돌리지 않는다.
-                if (isPlayerSkill && pending.ActionId != _sequenceActionId)
+                _presentationSeconds = _actionSeconds;
+                if (isPlayerSkill)
                 {
-                    _presentationSeconds /= _attackTempo;
+                    string skillId = pending.Request.SkillId;
+                    int stage = _basicSkillEnhancement.GetStage(skillId);
+                    // 스킬 시퀀스는 자체 타임라인 길이를 따르므로 빠르게 돌리지 않는다.
+                    _presentationSeconds = pending.ActionId == _sequenceActionId
+                        ? _basicSkillEnhancement.GetPresentationSeconds(skillId, stage, _actionSeconds)
+                        : _basicSkillEnhancement.GetPlayerPresentationSeconds(skillId, stage, _actionSeconds, _attackTempo);
                 }
                 return GetMotionAwareSeconds(pending, _presentationSeconds);
             }

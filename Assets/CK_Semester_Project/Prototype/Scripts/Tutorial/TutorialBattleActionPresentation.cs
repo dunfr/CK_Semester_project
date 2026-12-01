@@ -157,8 +157,10 @@ namespace CK.SemesterProject.Tutorial
                     BeginAnimation();
                 }
                 GameObject chargePrefab = _enhancement != null ? _enhancement.GetChargeEffect(result.Request.SkillId) : null;
-                _chargeFraction = chargePrefab != null
-                    ? _enhancement.GetChargeProgressFraction(result.Request.SkillId, _skillStage, presentationSeconds) : 0f;
+                _chargeFraction = chargePrefab == null ? 0f
+                    : _actorId == "player" && playAnimation
+                        ? _enhancement.GetPlayerChargeProgressFraction(result.Request.SkillId, _skillStage, presentationSeconds)
+                        : _enhancement.GetChargeProgressFraction(result.Request.SkillId, _skillStage, presentationSeconds);
                 _impactTime = _enhancement != null ? _enhancement.GetImpactFraction(result.Request.SkillId, _skillStage) : .35f;
                 _returnTime = Mathf.Min(.98f, Mathf.Max(.55f, _impactTime + .15f));
                 _slashStartTime = Mathf.Max(0f, _impactTime - DefaultSlashLeadFraction);
@@ -178,7 +180,7 @@ namespace CK.SemesterProject.Tutorial
                     {
                         chargePlacement.Initialize(Camera.main);
                     }
-                    _chargeInstance.AddComponent<SkillVfxPlayback>().Initialize(manualCharge, _enhancement.ChargePlaybackSpeed);
+                    _chargeInstance.AddComponent<SkillVfxPlayback>().Initialize(manualCharge, _enhancement.ChargeEffectSpeed);
                 }
             }
             bool isCharging = progress < _chargeFraction;

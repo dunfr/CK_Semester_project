@@ -113,9 +113,14 @@ namespace CK.SemesterProject.Tutorial
         private float _chargeFraction = .25f;
         [SerializeField, Range(.1f, 2f), Tooltip("차징 이펙트 재생 속도(배). 0.5는 절반 속도이며 차징 시간은 두 배가 됩니다")]
         private float _chargePlaybackSpeed = .5f;
+        [SerializeField, Min(0f), Tooltip("차징 이펙트의 파티클만 재생하는 속도(배). 0이면 위의 차징 속도를 씁니다")]
+        private float _chargeEffectSpeed;
+        [SerializeField, Min(0f), Tooltip("플레이어가 차징 이펙트를 보여주는 시간(초). 0이면 차징 비율과 속도로 계산합니다")]
+        private float _playerChargeSeconds;
 
         public float ChargeFraction => _chargeFraction;
         public float ChargePlaybackSpeed => _chargePlaybackSpeed;
+        public float ChargeEffectSpeed => _chargeEffectSpeed > 0f ? _chargeEffectSpeed : _chargePlaybackSpeed;
         public float ChargeDurationScale => 1f + _chargeFraction * (1f / _chargePlaybackSpeed - 1f);
         public float ScaledChargeFraction => _chargeFraction / _chargePlaybackSpeed / ChargeDurationScale;
 
@@ -223,6 +228,34 @@ namespace CK.SemesterProject.Tutorial
             float chargePart = ChargeFraction / (ChargePlaybackSpeed * charge.EffectivePlaybackSpeed);
             float originalSeconds = Mathf.Max(0f, presentationSeconds - delay) / (1f - ChargeFraction + chargePart);
             return Mathf.Clamp01((originalSeconds * chargePart + delay) / Mathf.Max(.001f, presentationSeconds));
+        }
+
+        // 플레이어 차징 시간을 고정하면 공격 속도 배율은 차징 뒤의 공격 구간에만 적용한다.
+        public float GetPlayerPresentationSeconds(string skillId, int stage, float baseSeconds, float tempo)
+        {
+            if (!HasFixedPlayerCharge(skillId))
+            {
+                return GetPresentationSeconds(skillId, stage, baseSeconds) / tempo;
+            }
+            float attack = baseSeconds / GetActionSpeed(skillId, stage) * (1f - ChargeFraction) / tempo;
+            return attack + GetPlayerChargeEnd(skillId, stage);
+        }
+
+        public float GetPlayerChargeProgressFraction(string skillId, int stage, float presentationSeconds)
+        {
+            return HasFixedPlayerCharge(skillId)
+                ? Mathf.Clamp01(GetPlayerChargeEnd(skillId, stage) / Mathf.Max(.001f, presentationSeconds))
+                : GetChargeProgressFraction(skillId, stage, presentationSeconds);
+        }
+
+        private bool HasFixedPlayerCharge(string skillId)
+        {
+            return _playerChargeSeconds > 0f && GetChargeEffect(skillId) != null;
+        }
+
+        private float GetPlayerChargeEnd(string skillId, int stage)
+        {
+            return Mathf.Max(0f, GetPlacement(skillId, stage, true).StartDelay) + _playerChargeSeconds;
         }
 
         // 기본 스킬을 먼저 찾고, 없으면 강화 없는 연출 전용 스킬(특수·궁극기)에서 찾는다.
