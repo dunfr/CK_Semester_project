@@ -147,7 +147,11 @@ namespace CK.SemesterProject.Tutorial
                 _effectPrefab = _enhancement != null ? _enhancement.GetEffect(result.Request.SkillId, _skillStage) : null;
                 _hasSpawnedEffect = false;
                 // TODO: 슬래시 이펙트 재제작 후 SocketSlashEffect 기반 칼날 궤적·타격 분리 연출을 다시 연결한다.
-                _isSocketSlash = _effectPrefab != null && _effectPrefab.GetComponent<TutorialSlashVfxPlacement>() != null;
+                // 칼날 소켓에 배치한 이펙트도 소켓 경로를 써야 소켓이 없는 캐릭터에서 예외 없이 건너뛴다.
+                SkillVfxPlacement slashPlacement = _effectPrefab != null
+                    ? _enhancement.GetPlacement(result.Request.SkillId, _skillStage, false) : default;
+                _isSocketSlash = _effectPrefab != null && (_effectPrefab.GetComponent<TutorialSlashVfxPlacement>() != null
+                    || (slashPlacement.Enabled && slashPlacement.Anchor == SkillVfxAnchor.BladeSocket));
                 if (_movesActor && playAnimation)
                 {
                     BeginAnimation();
