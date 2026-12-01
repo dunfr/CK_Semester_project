@@ -19,11 +19,6 @@ namespace CK.SemesterProject.Battle
             _random = randomSeed.HasValue ? new Random(randomSeed.Value) : new Random();
         }
 
-        public static double GetHitChance(CombatantState target, SkillData skill)
-        {
-            return skill.Target == SkillTarget.Enemy ? Math.Max(0, Math.Min(1, skill.Accuracy - target.Data.Evasion)) : 1;
-        }
-
         public BattleActionError Resolve(BattleSnapshot snapshot, BattleActionRequest request,
             out IReadOnlyList<BattleEffect> effects)
         {
@@ -37,20 +32,16 @@ namespace CK.SemesterProject.Battle
                 .First(state => state.InstanceId == request.ActorId).Data.Skills
                 .First(skill => skill.Id == request.SkillId).IsAreaOfEffect)
             {
-                return ResolveArea(snapshot, request, null, false, out effects, out hit);
+                return ResolveArea(snapshot, request, null, out effects, out hit);
             }
-            bool isHit = true;
             bool isCritical = false;
             if (request.Kind == BattleActionKind.Skill)
             {
                 CombatantState actor = snapshot.Combatants.First(state => state.InstanceId == request.ActorId);
                 SkillData skill = actor.Data.Skills.First(data => data.Id == request.SkillId);
-                CombatantState target = snapshot.Combatants.First(state => state.InstanceId == request.TargetId);
-                isHit = Roll(GetHitChance(target, skill));
-                isCritical = isHit && skill.Target == SkillTarget.Enemy && skill.Power > 0
-                    && Roll(GetCriticalChance(actor, skill));
+                isCritical = skill.Target == SkillTarget.Enemy && skill.Power > 0 && Roll(GetCriticalChance(actor, skill));
             }
-            return ResolveOutcome(snapshot, request, isHit, isCritical, out effects, out hit);
+            return ResolveOutcome(snapshot, request, isCritical, out effects, out hit);
         }
 
         public double GetCriticalChance(CombatantState actor, SkillData skill)
@@ -64,18 +55,18 @@ namespace CK.SemesterProject.Battle
             return probability >= 1 || (probability > 0 && _random.NextDouble() < probability);
         }
 
-        // AI는 빗나감·일반 명중·치명타의 결과를 확률 가중해 평가한다.
+        // 회피가 없어 스킬은 항상 맞는다. AI와 예상 피해는 일반·치명타 결과를 확률 가중해 평가한다.
         public BattleActionError ResolveOutcome(BattleSnapshot snapshot, BattleActionRequest request,
-            bool isHit, bool isCritical, out IReadOnlyList<BattleEffect> effects, out BattleHitResult hit)
+            bool isCritical, out IReadOnlyList<BattleEffect> effects, out BattleHitResult hit)
         {
             TargetHits = new Dictionary<string, BattleHitResult>();
             if (request.Kind == BattleActionKind.Skill && snapshot.Combatants
                 .First(state => state.InstanceId == request.ActorId).Data.Skills
                 .First(skill => skill.Id == request.SkillId).IsAreaOfEffect)
             {
-                return ResolveArea(snapshot, request, isHit, isCritical, out effects, out hit);
+                return ResolveArea(snapshot, request, isCritical, out effects, out hit);
             }
-            BattleActionError error = ResolveSingle(snapshot, request, isHit, isCritical, out effects, out hit);
+            BattleActionError error = ResolveSingle(snapshot, request, isCritical, out effects, out hit);
             if (hit != null)
             {
                 TargetHits = new Dictionary<string, BattleHitResult> { [request.TargetId] = hit };
@@ -84,7 +75,7 @@ namespace CK.SemesterProject.Battle
         }
 
         private BattleActionError ResolveArea(BattleSnapshot snapshot, BattleActionRequest request,
-            bool? fixedHit, bool fixedCritical, out IReadOnlyList<BattleEffect> effects, out BattleHitResult hit)
+            bool? fixedCritical, out IReadOnlyList<BattleEffect> effects, out BattleHitResult hit)
         {
             effects = Array.Empty<BattleEffect>();
             hit = null;
@@ -99,18 +90,17 @@ namespace CK.SemesterProject.Battle
             bool first = true;
             foreach (CombatantState target in snapshot.Combatants.Where(unit => !unit.IsDead && unit.Data.Team != actor.Data.Team))
             {
-                bool isHit = fixedHit ?? Roll(GetHitChance(target, skill));
-                bool critical = isHit && (fixedHit.HasValue ? fixedCritical : skill.Power > 0 && Roll(GetCriticalChance(actor, skill)));
+                bool critical = fixedCritical ?? (skill.Power > 0 && Roll(GetCriticalChance(actor, skill)));
                 var single = new BattleActionRequest(request.TurnId, request.ActorId, request.Kind, request.SkillId,
                     target.InstanceId, request.MemoryInvestment, request.InvestmentStage);
-                BattleActionError error = ResolveSingle(snapshot, single, isHit, critical, out IReadOnlyList<BattleEffect> part,
+                BattleActionError error = ResolveSingle(snapshot, single, critical, out IReadOnlyList<BattleEffect> part,
                     out BattleHitResult targetHit);
                 if (error != BattleActionError.None)
                 {
                     return error;
                 }
                 hits.Add(target.InstanceId, targetHit);
-                if (hit == null || targetHit.GrantsExtraAction || (!hit.IsHit && targetHit.IsHit))
+                if (hit == null || targetHit.GrantsExtraAction)
                 {
                     hit = targetHit;
                 }
@@ -125,7 +115,8 @@ namespace CK.SemesterProject.Battle
                 int stolen = Math.Min(-targetEffect.MemoryDelta, capacity - recovered);
                 changes.Add(new BattleEffect(target.InstanceId, targetEffect.HpDelta, -stolen,
                     targetEffect.SkippedTurns, isDefending: targetEffect.IsDefending,
-                    chainStep: targetEffect.ChainStep, imprintDamage: targetEffect.ImprintDamage));
+                    chainStep: targetEffect.ChainStep, imprintDamage: targetEffect.ImprintDamage,
+                    imprintTurns: targetEffect.ImprintTurns));
                 memoryDelta += recovered + stolen - (first ? paid : 0);
                 if (first)
                 {
@@ -141,7 +132,7 @@ namespace CK.SemesterProject.Battle
         }
 
         private BattleActionError ResolveSingle(BattleSnapshot snapshot, BattleActionRequest request,
-            bool isHit, bool isCritical, out IReadOnlyList<BattleEffect> effects, out BattleHitResult hit)
+            bool isCritical, out IReadOnlyList<BattleEffect> effects, out BattleHitResult hit)
         {
             effects = Array.Empty<BattleEffect>();
             hit = null;
@@ -192,36 +183,43 @@ namespace CK.SemesterProject.Battle
             CombatantState target = snapshot.Combatants.First(state => state.InstanceId == request.TargetId);
             BattleCombatRules mechanics = _rules.Mechanics;
             bool hostile = actor.Data.Team != target.Data.Team;
-            bool elementEffects = isHit && hostile && mechanics.EnableElementEffects && skill.HasElementEffect;
+            bool elementEffects = hostile && mechanics.EnableElementEffects && skill.HasElementEffect;
             int oblivionSteal = skill.IsAwakened ? mechanics.AwakenedOblivionSteal : mechanics.OblivionSteal;
             double imprintRatio = skill.IsAwakened ? mechanics.AwakenedImprintRatio : mechanics.ImprintRatio;
             int chain = 0;
             bool hasChain = hostile && target.Data.Team == BattleTeam.Monster && target.Data.WeaknessChain.Count == 4;
-            if (isHit && hasChain)
+            if (hasChain)
             {
                 chain = skill.Element == target.Data.WeaknessChain[target.ChainStep]
                     ? target.ChainStep + 1 : skill.Element == target.Data.WeaknessChain[0] ? 1 : 0;
             }
+            BattleExperimentRules experiment = _rules.Experiment;
             double element = chain > 0 ? mechanics.WeaknessMultiplier
-                : BattleMath.ElementMultiplier(skill.Element, target.Data.Element, mechanics);
-            double chainMultiplier = mechanics.ChainMultipliers[chain];
-            double rage = mechanics.EnableRage ? BattleMath.RageMultiplier(actor.RageEnergy) : 1;
-            double critical = isHit && isCritical ? actor.Data.CriticalDamageMultiplier ?? mechanics.CriticalMultiplier : 1;
+                : BattleMath.ElementMultiplier(skill.Element, target.CurrentElement, mechanics);
+            double rageBonus = mechanics.EnableRage ? BattleMath.RageBonus(actor.RageEnergy) : 0;
+            double critical = isCritical ? actor.Data.CriticalDamageMultiplier ?? mechanics.CriticalMultiplier : 1;
             double investment = investmentMultiplier;
             double defense = target.IsDefending ? target.DefenseDamageMultiplier ?? _rules.DefenseDamageMultiplier : 1;
-            double damage = skill.Power;
+            // 11-24 개편안: (기본 스킬 데미지 + 폭주) × 약점 여부 × 메모리 투자 × 치명타. 폭주는 기본 데미지의 %를 더한다.
+            double damage = skill.Power + skill.Power * rageBonus;
             // 0 배율과 큰 수의 곱도 NaN이 되지 않게 0 피해를 먼저 확정한다.
-            int roundedDamage = !isHit || damage == 0 || element == 0 || chainMultiplier == 0 || defense == 0 ? 0
-                : BattleMath.RoundDamage(damage * rage * element * chainMultiplier * critical * investment * defense);
-            hit = new BattleHitResult(isHit, isHit && isCritical, GetHitChance(target, skill), skill.Power,
-                roundedDamage, element, chainMultiplier, rage, critical, investment, defense, chain);
+            int roundedDamage = damage == 0 || element == 0 || defense == 0 ? 0
+                : BattleMath.RoundDamage(damage * element * investment * critical * defense);
+            bool isWeaknessKill = hostile && element > 1 && roundedDamage >= target.Hp;
+            int counter = GetCounterDamage(experiment, actor, target, roundedDamage);
+            CombatantState projectileTarget = GetProjectileTarget(experiment, snapshot, skill, target);
+            int projectile = projectileTarget == null ? 0 : BattleMath.RoundDamage(damage * experiment.OblivionProjectileRatio
+                * BattleMath.ElementMultiplier(skill.Element, projectileTarget.CurrentElement, mechanics)
+                * (projectileTarget.IsDefending ? projectileTarget.DefenseDamageMultiplier ?? _rules.DefenseDamageMultiplier : 1));
+            hit = new BattleHitResult(isCritical, skill.Power, roundedDamage, element, rageBonus, critical,
+                investment, defense, chain, isWeaknessKill, counter, projectileTarget?.InstanceId, projectile);
 
             int remaining = actor.Memory - (int)cost;
-            long recovery = isHit ? skill.MemoryRecovery : 0;
+            long recovery = skill.MemoryRecovery;
             bool afterimage = elementEffects && skill.Element == BattleElement.Afterimage;
             int recovered = (int)Math.Min(recovery, Math.Max(0L, (long)actor.Data.MaxMemory - remaining));
             remaining += recovered;
-            long steal = isHit ? skill.MemorySteal : 0;
+            long steal = skill.MemorySteal;
             if (elementEffects && skill.Element == BattleElement.Oblivion)
             {
                 steal += oblivionSteal;
@@ -232,7 +230,7 @@ namespace CK.SemesterProject.Battle
             if (elementEffects && skill.Element == BattleElement.Oblivion
                 && actor.Data.Team == BattleTeam.Player && target.Data.Team == BattleTeam.Monster)
             {
-                // 10-23 확정: 적 메모리가 강탈량보다 적어도 명중 시 강탈량만큼 회복. 최대 메모리는 넘지 않는다.
+                // 10-23 확정: 적 메모리가 강탈량보다 적어도 강탈량만큼 회복. 최대 메모리는 넘지 않는다.
                 received = Math.Max(stolen, Math.Min(oblivionSteal,
                     Math.Max(0, actor.Data.MaxMemory - remaining)));
             }
@@ -240,28 +238,68 @@ namespace CK.SemesterProject.Battle
             int rageGain = mechanics.EnableRage && actor.Data.Team == BattleTeam.Player ? skill.RageGain - skill.RageCost : 0;
             int? imprint = elementEffects && skill.Element == BattleElement.Imprint
                 ? BattleMath.RoundDamage(roundedDamage * imprintRatio) : (int?)null;
-            int? skipped = isHit && skill.InflictedSkippedTurns > 0
+            int? imprintTurns = imprint.HasValue ? 1 : (int?)null;
+            if (imprint.HasValue && experiment != null && skill.IsAwakened)
+            {
+                // 실험 규칙: 각성 각인은 1회 대신 상대 행동마다 나눠서 여러 번 피해를 준다.
+                imprint = BattleMath.RoundDamage(roundedDamage * experiment.ImprintTickRatio);
+                imprintTurns = experiment.ImprintTicks;
+            }
+            bool counterStance = experiment != null && hostile && skill.IsAwakened && skill.Element == BattleElement.Afterimage;
+            int? skipped = skill.InflictedSkippedTurns > 0
                 ? Math.Max(target.SkippedTurns, skill.InflictedSkippedTurns) : (int?)null;
             int? nextChain = hasChain ? (chain == 4 ? 0 : chain) : (int?)null;
             if (actor.InstanceId == target.InstanceId)
             {
                 effects = new[] { new BattleEffect(actor.InstanceId, -roundedDamage, actorDelta,
                     skipped, rageDelta: rageGain, chainStep: nextChain, imprintDamage: imprint,
-                    hasAfterimageRecovery: afterimage) };
+                    hasAfterimageRecovery: afterimage, imprintTurns: imprintTurns) };
             }
             else
             {
                 var changes = new List<BattleEffect>();
-                if (actorDelta != 0 || rageGain != 0 || afterimage || actor.HasAfterimageRecovery)
+                if (actorDelta != 0 || rageGain != 0 || afterimage || actor.HasAfterimageRecovery || counter > 0 || counterStance)
                 {
-                    changes.Add(new BattleEffect(actor.InstanceId, memoryDelta: actorDelta, rageDelta: rageGain,
-                        hasAfterimageRecovery: afterimage));
+                    changes.Add(new BattleEffect(actor.InstanceId, -counter, actorDelta, rageDelta: rageGain,
+                        hasAfterimageRecovery: afterimage, hasCounterStance: counterStance ? true : (bool?)null));
                 }
-                changes.Add(new BattleEffect(target.InstanceId, -roundedDamage, -stolen,
-                    skipped, isDefending: hostile ? false : (bool?)null, chainStep: nextChain, imprintDamage: imprint));
+                bool projectileOnTarget = projectileTarget != null && projectileTarget.InstanceId == target.InstanceId;
+                changes.Add(new BattleEffect(target.InstanceId, -roundedDamage - (projectileOnTarget ? projectile : 0), -stolen,
+                    skipped, isDefending: hostile ? false : (bool?)null, chainStep: nextChain, imprintDamage: imprint,
+                    imprintTurns: imprintTurns));
+                if (projectileTarget != null && !projectileOnTarget)
+                {
+                    changes.Add(new BattleEffect(projectileTarget.InstanceId, -projectile));
+                }
                 effects = changes.AsReadOnly();
             }
             return BattleActionError.None;
+        }
+
+        // 실험 규칙: 잔상 태세인 대상이 맞고도 살아 있으면 각성 잔상 위력의 일부로 공격자에게 반격한다.
+        private int GetCounterDamage(BattleExperimentRules experiment, CombatantState actor, CombatantState target, int damage)
+        {
+            if (experiment == null || !target.HasCounterStance || actor.Data.Team == target.Data.Team
+                || damage <= 0 || damage >= target.Hp)
+            {
+                return 0;
+            }
+            SkillData afterimage = target.Data.Skills.FirstOrDefault(data => data.IsAwakened && data.Element == BattleElement.Afterimage);
+            return afterimage == null ? 0 : BattleMath.RoundDamage(afterimage.Power * experiment.AfterimageCounterRatio
+                * BattleMath.ElementMultiplier(BattleElement.Afterimage, actor.CurrentElement, _rules.Mechanics));
+        }
+
+        // 실험 규칙: 각성 망각은 주 대상 말고 HP가 가장 낮은 다른 적에게 한 번 더 사출한다. 적이 하나면 주 대상.
+        private static CombatantState GetProjectileTarget(BattleExperimentRules experiment, BattleSnapshot snapshot,
+            SkillData skill, CombatantState target)
+        {
+            if (experiment == null || !skill.IsAwakened || skill.Element != BattleElement.Oblivion || skill.IsAreaOfEffect)
+            {
+                return null;
+            }
+            return snapshot.Combatants
+                .Where(unit => !unit.IsDead && unit.Data.Team == target.Data.Team && unit.InstanceId != target.InstanceId)
+                .OrderBy(unit => unit.Hp).FirstOrDefault() ?? target;
         }
     }
 }

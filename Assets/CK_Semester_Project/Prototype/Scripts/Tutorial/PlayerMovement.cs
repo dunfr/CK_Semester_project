@@ -314,7 +314,7 @@ namespace CK.SemesterProject.Tutorial
         private static Vector2 ReadMovement()
         {
             Keyboard keyboard = Keyboard.current;
-            if (!Application.isFocused || Cursor.lockState != CursorLockMode.Locked || keyboard == null)
+            if (!GameInputFocus.HasFocus || !GameInputFocus.IsCursorLocked || keyboard == null)
             {
                 return Vector2.zero;
             }
@@ -328,7 +328,7 @@ namespace CK.SemesterProject.Tutorial
         private static bool ReadJumpPressed()
         {
             Keyboard keyboard = Keyboard.current;
-            return Application.isFocused && Cursor.lockState == CursorLockMode.Locked
+            return GameInputFocus.HasFocus && GameInputFocus.IsCursorLocked
                 && keyboard != null && keyboard.spaceKey.wasPressedThisFrame;
         }
 

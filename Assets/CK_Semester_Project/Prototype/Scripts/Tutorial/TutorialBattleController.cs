@@ -20,7 +20,7 @@ namespace CK.SemesterProject.Tutorial
         [SerializeField, Min(0.1f), Tooltip("행동 결과를 표시한 뒤 다음 행동으로 넘어가는 시간(초)")]
         private float _actionSeconds = 1.2f;
         private const float MinimumBattleSpacing = 4f;
-        private const float ArenaMemberSpacing = 2.5f;
+        private const float ArenaMemberSpacing = 2f;
         private static readonly float[] FallbackSpacingScales = { 1f, 0.75f, 0.55f };
 
         [SerializeField, Min(2f), Tooltip("전투 진입 시 플레이어와 몬스터 사이의 목표 간격(m)")]
@@ -104,8 +104,6 @@ namespace CK.SemesterProject.Tutorial
         private TextAsset _skillTable;
         [SerializeField, Tooltip("기본 스킬의 각성 전·후 데이터와 연출, 각성 BP 비용")]
         private BasicSkillEnhancementAsset _basicSkillEnhancement;
-        [SerializeField, Tooltip("필드: 스킬 각성 창을 열고 닫습니다. 창이 열린 동안 1·2·3으로 기본 스킬을 각성합니다")]
-        private Key _awakeningKey = Key.K;
         [SerializeField, Tooltip("원본 필드 UI. 전투 중 표시만 잠시 숨깁니다.")]
         private GameObject _fieldUI;
         [SerializeField, Tooltip("필드 UI와 별개인 전투 조작 패널")]
@@ -145,6 +143,9 @@ namespace CK.SemesterProject.Tutorial
         }
 
         [Header("Skill Cinematics")]
+        // TODO: 스킬 연출 재정비 후 다시 켠다(2026-11-30 임시로 끔).
+        [SerializeField, Tooltip("끄면 플레이어 스킬의 시퀀스·궁극기 컷신·스킬 모션·공격 클로즈업(줌인) 카메라를 모두 건너뜁니다. 몬스터 공격 연출은 그대로입니다")]
+        private bool _isSkillPresentationEnabled;
         [SerializeField, Tooltip("스킬별 타임라인 연출(이펙터 시네머신 연출). 지정하면 사용 시 연출 카메라로 넘겨 재생합니다")]
         private SkillCinematicBinding[] _skillCinematics = Array.Empty<SkillCinematicBinding>();
 
@@ -177,6 +178,8 @@ namespace CK.SemesterProject.Tutorial
         private int _rageCheatValue = 90;
         [SerializeField, Tooltip("켜면 전투에서 플레이어 메모리가 늘 최대이고, 폭주는 과열 직전(90)으로 유지되며, 과열·메모리 고갈로 턴을 잃지 않습니다. 빌드에서도 적용됩니다.")]
         private bool _unlimitedPlayerResources = true;
+        [SerializeField, Tooltip("TODO 테스트 버전: 보스 페이즈 약점 변경, 약점 처치 추가 행동, 각성 잔상 반격·각인 도트·망각 추가 사출을 켭니다. 다음 전투부터 적용됩니다")]
+        private bool _useBattleExperiment;
         [SerializeField, Tooltip("전투 중: 몬스터를 모두 쓰러뜨려 바로 승리합니다(행동 입력 차례일 때)")]
         private Key _winCheatKey = Key.F10;
         [SerializeField, Tooltip("필드·전투: 플레이어 HP·메모리를 최대로 채웁니다")]
@@ -216,8 +219,6 @@ namespace CK.SemesterProject.Tutorial
         private TMP_Text[] _skillLabels;
         private BattleActionResolver _damagePredictor;
         private bool _isTestAwakeningAll;
-        private bool _isAwakeningPanelOpen;
-        private GUIStyle _awakeningStyle;
         private bool _hasRecordedBattleResult;
         private EnemyStateMachine _encounter;
         private TutorialBattleFormation _formation;
@@ -360,6 +361,13 @@ namespace CK.SemesterProject.Tutorial
 
         private bool IsSkillCutscenePlaying => _skillCutscene != null && _skillCutscene.IsPlaying;
         public bool IsTestAwakeningAll => _isTestAwakeningAll;
+        public bool IsBattleExperimentOn => _useBattleExperiment;
+        // BattleExperimentPresenter가 실험 규칙 결과를 연출하기 위한 최소한의 접근.
+        public BattleActionResult PendingResult => _session?.PendingResult;
+        public bool HasMonsterHitLanded => _hasMonsterHitLanded;
+        public PlayerRuntimeState PlayerState => _playerState;
+        public IReadOnlyList<SkillData> BaseSkills => _baseSkills;
+        public BasicSkillEnhancementAsset SkillEnhancement => _basicSkillEnhancement;
 
         public bool IsAwakened(SkillData skill)
         {
@@ -375,6 +383,23 @@ namespace CK.SemesterProject.Tutorial
             // 테스트 편의를 위한 전체 각성 전환이다. 실제 BP·각성 기록은 변경하지 않는다.
             _isTestAwakeningAll = !_isTestAwakeningAll;
             RefreshPlayerData();
+        }
+
+        // TODO 테스트 버전: 실험 전투 규칙 전환. 전투 중에는 바꾸지 않는다.
+        public void ToggleBattleExperiment()
+        {
+            if (!IsInBattle)
+            {
+                _useBattleExperiment = !_useBattleExperiment;
+            }
+        }
+
+        public void AppendNotice(string text)
+        {
+            if (_notice != null && !string.IsNullOrEmpty(text))
+            {
+                _notice.text += " · " + text;
+            }
         }
         private IReadOnlyList<BattleHistoryEntry> _lastHistory = Array.Empty<BattleHistoryEntry>();
         public IReadOnlyList<BattleHistoryEntry> History => _session?.History ?? _lastHistory;
@@ -500,7 +525,6 @@ namespace CK.SemesterProject.Tutorial
             }
             if (!IsInBattle)
             {
-                UpdateAwakeningInput();
                 UpdateCameraPreview();
                 if (_cameraPreview != null)
                 {
@@ -512,7 +536,7 @@ namespace CK.SemesterProject.Tutorial
                 }
                 return;
             }
-            if (_enableCheats && Application.isFocused && Keyboard.current != null
+            if (_enableCheats && GameInputFocus.HasFocus && Keyboard.current != null
                 && Keyboard.current[_rageCheatKey].wasPressedThisFrame)
             {
                 DebugFillRage();
@@ -522,7 +546,7 @@ namespace CK.SemesterProject.Tutorial
                 return;
             }
             Mouse targetingMouse = Mouse.current;
-            if (CanInput(Snapshot) && Application.isFocused && targetingMouse != null
+            if (CanInput(Snapshot) && GameInputFocus.HasFocus && targetingMouse != null
                 && targetingMouse.leftButton.wasPressedThisFrame
                 && (UnityEngine.EventSystems.EventSystem.current == null
                     || !UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()))
@@ -659,7 +683,7 @@ namespace CK.SemesterProject.Tutorial
             bool isSlashTimelineAttack = _sequenceRunner != null && _sequenceRunner.IsSlashTimelineAttack;
             bool isAttack = result != null && !result.WasSkipped && !result.IsTurnStartEffect
                 && result.Request.Kind == BattleActionKind.Skill && result.Request.ActorId == "player"
-                && !isSlashTimelineAttack;
+                && !isSlashTimelineAttack && _isSkillPresentationEnabled;
             float progress = isAttack ? Mathf.Clamp01(_elapsed / PresentationSeconds) : 0f;
             float direction = isAttack && result.Request.ActorId != "player" ? -1f : 1f;
             float opening = 1f - Mathf.SmoothStep(0f, 1f, _cameraTime / _cameraEntrySeconds);
@@ -947,7 +971,7 @@ namespace CK.SemesterProject.Tutorial
             }
             _playerData = new CombatantData(character.Id, character.Name, BattleTeam.Player,
                 checked((int)character.Hp), checked((int)character.BaseMemory), checked((int)character.BaseMemory),
-                _skills, evasion: character.EvasionRate, baseCriticalChance: character.BaseCriticalChance,
+                _skills, baseCriticalChance: character.BaseCriticalChance,
                 criticalDamageMultiplier: character.CriticalDamage);
         }
 
@@ -961,7 +985,7 @@ namespace CK.SemesterProject.Tutorial
                 _nextFootstep = Time.time + 0.4f;
             }
             Keyboard keyboard = Keyboard.current;
-            if (!Application.isFocused || Cursor.lockState != CursorLockMode.Locked)
+            if (!GameInputFocus.HasFocus || !GameInputFocus.IsCursorLocked)
             {
                 return;
             }
@@ -1073,7 +1097,8 @@ namespace CK.SemesterProject.Tutorial
                 _encounterMembers = Array.Empty<EnemyStateMachine>();
                 return false;
             }
-            var session = new BattleSession(rules: new BattleRules(monsterCollisionMemoryBonus: _collisionMemoryBonus))
+            var session = new BattleSession(rules: new BattleRules(monsterCollisionMemoryBonus: _collisionMemoryBonus,
+                experiment: _useBattleExperiment ? new BattleExperimentRules() : null))
             {
                 PlayerHasUnlimitedResources = _unlimitedPlayerResources
             };
@@ -1083,7 +1108,7 @@ namespace CK.SemesterProject.Tutorial
             bool hasTransitionCapture = _transitionPlayer != null && _transitionPlayer.CaptureCameraView(_camera);
             MoveToBattleArena();
             var formation = new TutorialBattleFormation(_characterController,
-                _encounterMembers.Select(member => member.GetComponent<NavMeshAgent>()).ToArray());
+                _encounterMembers.Select(member => member.GetComponent<NavMeshAgent>()).ToArray(), _battleCameraAngles.y);
             _encounter = enemy;
             SetBackgroundEnemiesHidden(true);
             if (!TryPlaceFormation(formation, out Pose battlePose))
@@ -1262,7 +1287,7 @@ namespace CK.SemesterProject.Tutorial
         private bool HandleCheatKeys()
         {
             Keyboard keyboard = Keyboard.current;
-            if (!_enableCheats || keyboard == null || !Application.isFocused)
+            if (!_enableCheats || keyboard == null || !GameInputFocus.HasFocus)
             {
                 return false;
             }
@@ -1450,11 +1475,15 @@ namespace CK.SemesterProject.Tutorial
             Vector3 forward = Vector3.ProjectOnPlane(_battleArena.forward, Vector3.up).normalized;
             Vector3 right = Vector3.Cross(Vector3.up, forward);
             Vector3 center = _battleArena.position;
-            SetPlayerPose(center - forward * (_battleSpacing * 0.5f), Quaternion.LookRotation(forward));
+            Vector3 playerPosition = center - forward * (_battleSpacing * 0.5f);
+            SetPlayerPose(playerPosition, Quaternion.LookRotation(forward));
+            // 적 줄을 카메라 yaw만큼 돌려 화면과 나란히 세운다. 옆으로만 벌리면 오른쪽 적이 카메라에 붙어 크게 잘린다.
+            Vector3 row = Quaternion.AngleAxis(_battleCameraAngles.y, Vector3.up) * right;
             for (int i = 0; i < _encounterMembers.Length; i++)
             {
                 float sideOffset = (i - (_encounterMembers.Length - 1) * 0.5f) * ArenaMemberSpacing;
-                WarpEnemy(_encounterMembers[i], center + forward * (_battleSpacing * 0.5f) + right * sideOffset, Quaternion.LookRotation(-forward));
+                Vector3 position = center + forward * (_battleSpacing * 0.5f) + row * sideOffset;
+                WarpEnemy(_encounterMembers[i], position, Quaternion.LookRotation(Vector3.ProjectOnPlane(playerPosition - position, Vector3.up)));
             }
             Physics.SyncTransforms();
             _isInBattleArena = true;
@@ -1609,12 +1638,13 @@ namespace CK.SemesterProject.Tutorial
                 && !result.WasSkipped && !result.IsTurnStartEffect && TryPlaySkillSequence(request, result);
             startedCutscene |= startedSequence;
             if (!startedCutscene && request.ActorId == "player" && request.Kind == BattleActionKind.Skill && !result.WasSkipped
-                && _battleAnimation != null)
+                && _battleAnimation != null && _isSkillPresentationEnabled)
             {
                 _playerMotionSeconds = _battleAnimation.PlaySkill(request.SkillId, out _playerMotionApproaches);
                 _playerMotionActionId = _playerMotionSeconds > 0f ? result.ActionId : -1;
             }
-            if (!startedCutscene && request.ActorId == "player" && request.Kind == BattleActionKind.Skill && !result.WasSkipped)
+            if (!startedCutscene && request.ActorId == "player" && request.Kind == BattleActionKind.Skill && !result.WasSkipped
+                && _isSkillPresentationEnabled)
             {
                 foreach (SkillCinematicBinding binding in _skillCinematics)
                 {
@@ -1629,7 +1659,7 @@ namespace CK.SemesterProject.Tutorial
             }
             string actor = Snapshot.Combatants.First(unit => unit.InstanceId == request.ActorId).Data.DisplayName;
             _notice.text = result.WasSkipped ? actor + " 행동 불능" : request.Kind == BattleActionKind.Defend ? actor + " 방어"
-                : result.Hit != null && !result.Hit.IsHit ? actor + " 공격 빗나감" : actor + " 행동 완료";
+                : actor + " 행동 완료";
             foreach (BattleStateChange change in result.Changes)
             {
                 if (change.HpDelta < 0)
@@ -1752,7 +1782,7 @@ namespace CK.SemesterProject.Tutorial
         private static bool IsWeakHit(BattleActionResult result, string targetId)
         {
             BattleHitResult hit = result.TargetHits.TryGetValue(targetId, out BattleHitResult found) ? found : result.Hit;
-            return hit != null && hit.IsHit && hit.ElementMultiplier > 1.0001;
+            return hit != null && hit.ElementMultiplier > 1.0001;
         }
 
         // 컷신(궁극기) 타임라인의 타격 시점마다 피해 숫자를 나눠 띄운다. 전투 UI가 꺼져 있는 동안이라 HP 바는 컷신이 끝난 뒤 기존대로 줄어든다.
@@ -1879,7 +1909,7 @@ namespace CK.SemesterProject.Tutorial
         // 스킬에 완성 컷신이 지정돼 있으면 컷신 컴포넌트가 재생한다. 컷신이 카메라·플레이어를 쥐므로 기존 접근·모션은 쓰지 않는다.
         private bool TryPlaySkillCutscene(BattleActionRequest request, BattleActionResult result)
         {
-            if (_skillCutscene == null)
+            if (_skillCutscene == null || !_isSkillPresentationEnabled)
             {
                 return false;
             }
@@ -1908,7 +1938,7 @@ namespace CK.SemesterProject.Tutorial
             int selected = 0;
             if (request.ActorId == "player")
             {
-                sequence = _sequenceRunner.FindPlayerSequence(request.SkillId);
+                sequence = _isSkillPresentationEnabled ? _sequenceRunner.FindPlayerSequence(request.SkillId) : null;
                 if (sequence == null)
                 {
                     return false;
@@ -1984,7 +2014,7 @@ namespace CK.SemesterProject.Tutorial
                 if (label != null)
                 {
                     label.text = (_targetId == monsters[i].InstanceId ? "▶ " : "") + (i + 1) + ". "
-                        + monsters[i].Data.DisplayName + " [" + TutorialMonster.GetElementName(monsters[i].Data.Element) + "]"
+                        + monsters[i].Data.DisplayName + " [" + TutorialMonster.GetElementName(monsters[i].CurrentElement) + "]"
                         + (monsters[i].Hp <= 0 ? " (사망)" : "");
                 }
             }
@@ -2006,7 +2036,7 @@ namespace CK.SemesterProject.Tutorial
                 + (player.HasAfterimageRecovery ? "  다음 방어 회복" : "") + (player.HasMemoryLoss ? "  메모리 고갈" : "");
             _enemyStatus.text = string.Join("\n", monsters.Select((monster, index) =>
                 (monster.InstanceId == _targetId ? "▶ " : "") + (index + 1) + ". " + monster.Data.DisplayName
-                + " [" + TutorialMonster.GetElementName(monster.Data.Element) + "]  HP " + monster.Hp + "/" + monster.Data.MaxHp
+                + " [" + TutorialMonster.GetElementName(monster.CurrentElement) + "]  HP " + monster.Hp + "/" + monster.Data.MaxHp
                 + "  메모리 " + monster.Memory
                 + (monster.ImprintDamage > 0 ? "  각인 " + monster.ImprintDamage : "")
                 + (monster.HasAfterimageRecovery ? "  다음 방어 회복" : "")))
@@ -2102,21 +2132,19 @@ namespace CK.SemesterProject.Tutorial
             }
             var request = new BattleActionRequest(state.TurnId, "player", BattleActionKind.Skill,
                 skill.Id, _targetId, investmentStage: _investment);
-            BattleActionError error = _damagePredictor.ResolveOutcome(state, request, true, false, out _, out _);
+            BattleActionError error = _damagePredictor.ResolveOutcome(state, request, false, out _, out _);
             if (error != BattleActionError.None)
             {
                 return error == BattleActionError.InsufficientRage ? "폭주 부족" : "메모리 부족";
             }
             BattleHitResult[] normal = _damagePredictor.TargetHits.Values.ToArray();
-            _damagePredictor.ResolveOutcome(state, request, true, true, out _, out _);
+            _damagePredictor.ResolveOutcome(state, request, true, out _, out _);
             BattleHitResult[] critical = _damagePredictor.TargetHits.Values.ToArray();
             CombatantState player = state.Combatants.First(unit => unit.InstanceId == "player");
-            CombatantState target = state.Combatants.First(unit => unit.InstanceId == _targetId);
             string normalText = DamageRange(normal);
             string criticalText = DamageRange(critical);
-            return (skill.IsAreaOfEffect ? "적별 " : "") + "명중 " + normalText + " / 치명 " + criticalText
-                + "\n명중 " + (BattleActionResolver.GetHitChance(target, skill) * 100).ToString("0")
-                + "% · 치명 " + (_damagePredictor.GetCriticalChance(player, skill) * 100).ToString("0") + "%";
+            return (skill.IsAreaOfEffect ? "적별 " : "") + "일반 " + normalText + " / 치명 " + criticalText
+                + "\n치명 확률 " + (_damagePredictor.GetCriticalChance(player, skill) * 100).ToString("0") + "%";
         }
 
         private static string DamageRange(BattleHitResult[] hits)
@@ -2382,58 +2410,16 @@ namespace CK.SemesterProject.Tutorial
             }
         }
 
-        // 필드 우측 상단 BP 표시와 스킬 각성 창. 마우스가 잠긴 필드에서도 쓰도록 키보드로만 조작한다.
-        private void OnGUI()
+        // 스킬 강화 창에서 부른다. 필드에서만 BP를 소모해 기본 스킬을 각성한다.
+        public bool TryAwakenSkill(string skillId)
         {
-            if (IsInBattle || _playerState?.CharacterId == null || _baseSkills == null)
+            if (IsInBattle || !enabled || _playerState == null
+                || !_playerState.TryAwaken(skillId, _basicSkillEnhancement.AwakeningCost))
             {
-                return;
+                return false;
             }
-            if (_awakeningStyle == null)
-            {
-                _awakeningStyle = new GUIStyle(GUI.skin.box) { fontSize = 18, alignment = TextAnchor.UpperLeft };
-            }
-            string text = "BP " + _playerState.BattlePoints + "    [" + _awakeningKey + "] 스킬 각성";
-            if (_isAwakeningPanelOpen)
-            {
-                string[] ids = _basicSkillEnhancement.BasicSkillIds.ToArray();
-                for (int i = 0; i < ids.Length; i++)
-                {
-                    SkillData skill = _baseSkills.First(data => data.Id == ids[i]);
-                    bool isAwakened = _playerState.AwakenedSkillIds.Contains(ids[i]);
-                    text += "\n[" + (i + 1) + "] " + TutorialMonster.GetElementName(skill.Element) + " · "
-                        + (isAwakened ? "각성 완료" : "BP " + _basicSkillEnhancement.AwakeningCost + " 소모");
-                }
-            }
-            Vector2 size = _awakeningStyle.CalcSize(new GUIContent(text)) + new Vector2(16f, 8f);
-            // 우측 상단 설정 버튼을 가리지 않도록 왼쪽으로 비켜 둔다.
-            GUI.Box(new Rect(Screen.width - size.x - 80f, 16f, size.x, size.y), text, _awakeningStyle);
-        }
-
-        private void UpdateAwakeningInput()
-        {
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard == null || !Application.isFocused)
-            {
-                return;
-            }
-            if (keyboard[_awakeningKey].wasPressedThisFrame)
-            {
-                _isAwakeningPanelOpen = !_isAwakeningPanelOpen;
-            }
-            if (!_isAwakeningPanelOpen)
-            {
-                return;
-            }
-            string[] ids = _basicSkillEnhancement.BasicSkillIds.ToArray();
-            for (int i = 0; i < ids.Length; i++)
-            {
-                bool isPressed = keyboard[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame;
-                if (isPressed && _playerState.TryAwaken(ids[i], _basicSkillEnhancement.AwakeningCost))
-                {
-                    RefreshPlayerData();
-                }
-            }
+            RefreshPlayerData();
+            return true;
         }
 
         private void OnDisable()

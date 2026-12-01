@@ -113,7 +113,7 @@ namespace CK.SemesterProject.Tutorial
             }
 
             Mouse mouse = Mouse.current;
-            if (!Application.isFocused || mouse == null)
+            if (!GameInputFocus.HasFocus || mouse == null)
             {
                 return;
             }

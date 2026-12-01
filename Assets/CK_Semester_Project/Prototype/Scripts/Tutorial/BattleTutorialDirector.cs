@@ -478,7 +478,7 @@ namespace CK.SemesterProject.Tutorial
         private void ReadPopupInput()
         {
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null || !Application.isFocused)
+            if (keyboard == null || !GameInputFocus.HasFocus)
             {
                 return;
             }
@@ -849,7 +849,7 @@ namespace CK.SemesterProject.Tutorial
             BattleSnapshot state = _battle.Snapshot;
             CombatantState target = state == null ? null
                 : state.Combatants.FirstOrDefault(unit => unit.InstanceId == _battle.TargetId);
-            BattleElement weakness = target == null ? BattleElement.None : BattleMath.WeaknessOf(target.Data.Element);
+            BattleElement weakness = target == null ? BattleElement.None : BattleMath.WeaknessOf(target.CurrentElement);
             if (target == null || target.IsDead || weakness == BattleElement.None)
             {
                 HideWeaknessGuide();

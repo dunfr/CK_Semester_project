@@ -60,28 +60,23 @@ namespace CK.SemesterProject.Battle.Tests
         }
 
         [Test]
-        public void AreaOblivionConservesMemoryAndHasIndependentMisses()
+        public void AreaOblivionConservesMemory()
         {
             var skill = new SkillData("area", "광역 망각", 50, BattleElement.Oblivion,
                 memoryCost: 15, rageCost: 50, isAreaOfEffect: true, criticalChance: 0);
             var player = new CombatantData("player", "플레이어", BattleTeam.Player, 1000, 200, 200, new[] { skill });
             var monster = new CombatantData("monster", "몬스터", BattleTeam.Monster, 1000, 20, 20, Array.Empty<SkillData>());
-            var dodger = new CombatantData("dodge", "회피", BattleTeam.Monster, 1000, 20, 20,
-                Array.Empty<SkillData>(), evasion: 1);
             var session = new BattleSession();
             BattleSnapshot before = session.Start(new[]
             {
                 new BattleParticipant("p", player, initialRageEnergy: 80),
-                new BattleParticipant("m0", monster), new BattleParticipant("m1", monster), new BattleParticipant("m2", dodger)
+                new BattleParticipant("m0", monster), new BattleParticipant("m1", monster), new BattleParticipant("m2", monster)
             });
             Assert.That(session.TrySubmit(new BattleActionRequest(before.TurnId, "p", BattleActionKind.Skill,
                 "area", "m0"), out BattleActionResult result, out _), Is.True);
             Assert.That(result.Changes.Sum(change => change.MemoryDelta), Is.EqualTo(-15));
             Assert.That(result.Changes.Single(change => change.After.InstanceId == "p").After.Memory, Is.EqualTo(200));
-            Assert.That(result.TargetHits["m0"].IsHit, Is.True);
-            Assert.That(result.TargetHits["m1"].IsHit, Is.True);
-            Assert.That(result.TargetHits["m2"].IsHit, Is.False);
-            Assert.That(result.Changes.Single(change => change.After.InstanceId == "m2").HpDelta, Is.Zero);
+            Assert.That(result.TargetHits.Count, Is.EqualTo(3));
         }
 
         [Test]
@@ -112,9 +107,8 @@ namespace CK.SemesterProject.Battle.Tests
             };
         }
 
-        [TestCase(true)]
-        [TestCase(false)]
-        public void AreaPredictionChargesOnceEvenWhenEveryTargetMisses(bool isHit)
+        [Test]
+        public void AreaPredictionChargesOnce()
         {
             var skill = new SkillData("area", "광역", 50, BattleElement.Oblivion,
                 memoryCost: 30, rageCost: 50, isAreaOfEffect: true);
@@ -128,12 +122,11 @@ namespace CK.SemesterProject.Battle.Tests
             });
             var resolver = new BattleActionResolver();
             Assert.That(resolver.ResolveOutcome(before, new BattleActionRequest(before.TurnId, "p", BattleActionKind.Skill,
-                "area", "m0"), isHit, false, out var effects, out _), Is.EqualTo(BattleActionError.None));
+                "area", "m0"), false, out var effects, out _), Is.EqualTo(BattleActionError.None));
             Assert.That(effects.Single(effect => effect.TargetId == "p").RageDelta, Is.EqualTo(-50));
-            Assert.That(effects.Single(effect => effect.TargetId == "p").MemoryDelta, Is.EqualTo(isHit ? 0 : -30));
+            Assert.That(effects.Single(effect => effect.TargetId == "p").MemoryDelta, Is.EqualTo(0));
             Assert.That(effects.Sum(effect => effect.MemoryDelta), Is.EqualTo(-30));
             Assert.That(resolver.TargetHits.Count, Is.EqualTo(3));
-            Assert.That(resolver.TargetHits.Values.All(hit => hit.IsHit == isHit), Is.True);
             Assert.That(before.Combatants.Single(unit => unit.InstanceId == "p").RageEnergy, Is.EqualTo(80));
         }
 
@@ -295,7 +288,7 @@ namespace CK.SemesterProject.Battle.Tests
         public void WithPowerPreservesAllOtherSkillValuesAndOriginalData()
         {
             var original = new SkillData("skill", "각인", 100, BattleElement.Imprint, SkillTarget.Self,
-                memoryCost: 17, memoryRecovery: 9, memorySteal: 6, accuracy: 0.73,
+                memoryCost: 17, memoryRecovery: 9, memorySteal: 6,
                 criticalChance: 0.21, rageGain: 42, inflictedSkippedTurns: 2,
                 bonusCriticalChance: 0.15, englishName: "Imprint");
             SkillData enhanced = original.WithPower(150);
@@ -311,7 +304,6 @@ namespace CK.SemesterProject.Battle.Tests
             Assert.That(enhanced.MemoryCost, Is.EqualTo(original.MemoryCost));
             Assert.That(enhanced.MemoryRecovery, Is.EqualTo(original.MemoryRecovery));
             Assert.That(enhanced.MemorySteal, Is.EqualTo(original.MemorySteal));
-            Assert.That(enhanced.Accuracy, Is.EqualTo(original.Accuracy));
             Assert.That(enhanced.CriticalChance, Is.EqualTo(original.CriticalChance));
             Assert.That(enhanced.BonusCriticalChance, Is.EqualTo(original.BonusCriticalChance));
             Assert.That(enhanced.RageGain, Is.EqualTo(original.RageGain));

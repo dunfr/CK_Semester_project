@@ -72,7 +72,7 @@ namespace CK.SemesterProject.Battle.Tests
             Assert.That(before.Phase, Is.EqualTo(BattlePhase.AwaitingAction));
             Assert.That(session.TrySubmit(new BattleActionRequest(before.TurnId, "m", BattleActionKind.Skill,
                 "attack", "p"), out BattleActionResult result, out _), Is.True);
-            Assert.That(result.Hit.RageMultiplier, Is.EqualTo(1));
+            Assert.That(result.Hit.RageBonus, Is.EqualTo(0));
             Assert.That(session.GetSnapshot().Combatants.First(unit => unit.InstanceId == "m").RageEnergy, Is.Zero);
             session.CompletePresentation(result.ActionId);
             BattleSnapshot next = session.GetSnapshot();

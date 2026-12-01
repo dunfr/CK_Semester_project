@@ -430,7 +430,10 @@ MonoBehaviour:
   sightBlockingLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  _maximumSightHeightDifference: 0
+  _stationaryGuard: 0
   patrolCenter: {fileID: 0}
+  patrolPoints: []
   patrolHalfExtents: {x: 0, y: 0}
   minimumPatrolDistance: 1
   patrolSpeed: 0
@@ -1286,7 +1289,10 @@ MonoBehaviour:
   sightBlockingLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  _maximumSightHeightDifference: 0
+  _stationaryGuard: 0
   patrolCenter: {fileID: 0}
+  patrolPoints: []
   patrolHalfExtents: {x: 0, y: 0}
   minimumPatrolDistance: 1
   patrolSpeed: 0
@@ -3132,7 +3138,10 @@ MonoBehaviour:
   sightBlockingLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  _maximumSightHeightDifference: 0
+  _stationaryGuard: 0
   patrolCenter: {fileID: 0}
+  patrolPoints: []
   patrolHalfExtents: {x: 0, y: 0}
   minimumPatrolDistance: 1
   patrolSpeed: 0
@@ -3481,7 +3490,10 @@ MonoBehaviour:
   sightBlockingLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  _maximumSightHeightDifference: 0
+  _stationaryGuard: 0
   patrolCenter: {fileID: 0}
+  patrolPoints: []
   patrolHalfExtents: {x: 0, y: 0}
   minimumPatrolDistance: 1
   patrolSpeed: 0
@@ -4160,7 +4172,10 @@ MonoBehaviour:
   sightBlockingLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  _maximumSightHeightDifference: 0
+  _stationaryGuard: 0
   patrolCenter: {fileID: 0}
+  patrolPoints: []
   patrolHalfExtents: {x: 0, y: 0}
   minimumPatrolDistance: 1
   patrolSpeed: 0
@@ -5161,7 +5176,10 @@ MonoBehaviour:
   sightBlockingLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  _maximumSightHeightDifference: 0
+  _stationaryGuard: 0
   patrolCenter: {fileID: 0}
+  patrolPoints: []
   patrolHalfExtents: {x: 0, y: 0}
   minimumPatrolDistance: 1
   patrolSpeed: 0
@@ -6945,7 +6963,10 @@ MonoBehaviour:
   sightBlockingLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  _maximumSightHeightDifference: 0
+  _stationaryGuard: 0
   patrolCenter: {fileID: 0}
+  patrolPoints: []
   patrolHalfExtents: {x: 0, y: 0}
   minimumPatrolDistance: 1
   patrolSpeed: 0
@@ -7350,6 +7371,11 @@ MonoBehaviour:
   _moveSpeed: 4.5
   _rotationSpeed: 540
   _gravity: 20
+  _animator: {fileID: 0}
+  _normalizeAnimationSpeed: 0
+  _sprintMultiplier: 1.8
+  _jumpHeight: 0.5
+  _jumpTakeoffDelay: 0.1
 --- !u!143 &893854611
 CharacterController:
   m_ObjectHideFlags: 0
@@ -7520,6 +7546,20 @@ MonoBehaviour:
   _minPitch: -35
   _maxPitch: 70
   _pitch: 20
+  _horizontalDamping: 0.2
+  _verticalDamping: 0.35
+  _obstacleReturnDamping: 0.3
+  _autoAlignDelay: 1.5
+  _autoAlignSpeed: 1.5
+  _autoAlignMinSpeed: 0.5
+  _autoAlignMaxAngle: 135
+  _lookUpDistance: 2
+  _minDistance: 2.5
+  _maxDistance: 8
+  _zoomStep: 0.6
+  _zoomSmoothing: 10
+  _idleReturnDelay: 4
+  _idleReturnSpeed: 1.2
 --- !u!114 &964235278
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11333,15 +11373,33 @@ MonoBehaviour:
   _actionSeconds: 1.2
   _battleSpacing: 7.5
   _battleCameraOffset: {x: 2.5, y: 1.25, z: -1.75}
+  _cameraSettingsMigrated: 1
+  _battleCameraOffsetXY: {x: 2.5, y: 1.25}
+  _battleCameraDistance: 1.75
+  _battleCameraAngles: {x: 7.91, y: -27.14, z: 0.1}
+  _debugBattleCamera: 0
+  _debugCameraTarget: {fileID: 0}
   _battleFieldOfView: 56
   _cameraEntrySeconds: 0.85
   _cameraDrift: 0.18
   _cameraActionTravel: 0.45
+  _lockOnWeight: 0.65
+  _lockOnFollowSpeed: 5
+  _attackTempo: 1.25
+  _hitStopSeconds: 0.07
+  _hitShake: 0.08
+  _hitPunch: 0.32
+  _attackCameraOffset: {x: 3.2, y: 1.1, z: -3.95}
+  _attackCameraFovDrop: 2.5
+  _attackCameraEnterSpeed: 16
+  _attackCameraReturnSpeed: 11
+  _finishDelaySeconds: 1.15
   _monsterHp: 600
   _monsterMemory: 100
   _collisionMemoryBonus: 1
   _encounterSize: 3
   _automaticEncounters: 0
+  _battleArena: {fileID: 0}
   _movement: {fileID: 893854610}
   _orbit: {fileID: 964235277}
   _camera: {fileID: 254295224}
@@ -11380,7 +11438,24 @@ MonoBehaviour:
   - {fileID: 810352830}
   - {fileID: 606409232}
   - {fileID: 833494843}
-  _battleMouseSensitivity: 0.15
+  _skillCinematics: []
+  _skillCutscene: {fileID: 0}
+  _transitionPlayer: {fileID: 0}
+  _cinematicPullback: 1.5
+  _cinematicFieldOfViewScale: 1.25
+  _enableCheats: 1
+  _rageCheatKey: 102
+  _rageCheatValue: 90
+  _unlimitedPlayerResources: 1
+  _useBattleExperiment: 0
+  _winCheatKey: 103
+  _healCheatKey: 104
+  _restartCheatKey: 105
+  _bossWarpCheatKey: 101
+  _bossWarpPoint: {fileID: 0}
+  _checkpointCheatKey: 100
+  _walkNoiseRadius: 3
+  _sprintNoiseRadius: 8
 --- !u!4 &1880028618
 Transform:
   m_ObjectHideFlags: 0
@@ -11563,7 +11638,10 @@ MonoBehaviour:
   sightBlockingLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  _maximumSightHeightDifference: 0
+  _stationaryGuard: 0
   patrolCenter: {fileID: 0}
+  patrolPoints: []
   patrolHalfExtents: {x: 0, y: 0}
   minimumPatrolDistance: 1
   patrolSpeed: 0
@@ -12227,7 +12305,10 @@ MonoBehaviour:
   sightBlockingLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  _maximumSightHeightDifference: 0
+  _stationaryGuard: 0
   patrolCenter: {fileID: 0}
+  patrolPoints: []
   patrolHalfExtents: {x: 0, y: 0}
   minimumPatrolDistance: 1
   patrolSpeed: 0
@@ -12819,6 +12900,23 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &2049880812
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 893854602}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 711ad8a89ca14c9683f2f7a671f63c29, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.Tutorial.PlayerCameraFade
+  _camera: {fileID: 0}
+  _fadeStartDistance: 1.2
+  _fadeEndDistance: 0.4
+  _minOpacity: 0.25
+  _fadeSpeed: 6
 --- !u!1 &2055262169
 GameObject:
   m_ObjectHideFlags: 0
@@ -15877,7 +15975,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.18, g: 0.18, b: 0.18, a: 0.95}
@@ -15915,7 +16013,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
     m_Mode: 3
@@ -15996,7 +16094,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -16033,7 +16131,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 18
+  m_fontSize: 22
   m_fontSizeBase: 18
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -16109,20 +16207,3 @@ SceneRoots:
   - {fileID: 51578648}
   - {fileID: 155926760}
   - {fileID: 379691198}
---- !u!114 &2049880812
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 893854602}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 711ad8a89ca14c9683f2f7a671f63c29, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.Tutorial.PlayerCameraFade
-  _camera: {fileID: 0}
-  _fadeStartDistance: 1.2
-  _fadeEndDistance: 0.4
-  _minOpacity: 0.25
-  _fadeSpeed: 6

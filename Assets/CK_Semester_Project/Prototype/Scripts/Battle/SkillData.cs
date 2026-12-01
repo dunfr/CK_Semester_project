@@ -12,7 +12,6 @@ namespace CK.SemesterProject.Battle
         public int MemoryCost { get; }
         public int MemoryRecovery { get; }
         public int MemorySteal { get; }
-        public double Accuracy { get; }
         public double? CriticalChance { get; }
         public double BonusCriticalChance { get; }
         public string EnglishName { get; }
@@ -28,7 +27,7 @@ namespace CK.SemesterProject.Battle
         public SkillData(string id, string displayName, int power,
             BattleElement element = BattleElement.None, SkillTarget target = SkillTarget.Enemy,
             int memoryCost = 0, int memoryRecovery = 0, int memorySteal = 0,
-            double accuracy = 1, double? criticalChance = null, int rageGain = 0, int inflictedSkippedTurns = 0,
+            double? criticalChance = null, int rageGain = 0, int inflictedSkippedTurns = 0,
             double bonusCriticalChance = 0, string englishName = null, int rageCost = 0, bool isAreaOfEffect = false,
             bool hasElementEffect = true, bool isAwakened = false)
         {
@@ -42,12 +41,11 @@ namespace CK.SemesterProject.Battle
                 throw new ArgumentOutOfRangeException(nameof(power), "스킬 수치 또는 분류가 잘못되었습니다.");
             }
 
-            if (double.IsNaN(accuracy) || accuracy < 0 || accuracy > 1
-                || (criticalChance.HasValue && (double.IsNaN(criticalChance.Value) || criticalChance < 0 || criticalChance > 1))
+            if ((criticalChance.HasValue && (double.IsNaN(criticalChance.Value) || criticalChance < 0 || criticalChance > 1))
                 || rageGain < 0 || rageGain > 100 || rageCost < 0 || rageCost > 100
                 || (isAreaOfEffect && target != SkillTarget.Enemy) || inflictedSkippedTurns < 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(accuracy));
+                throw new ArgumentOutOfRangeException(nameof(criticalChance));
             }
             if (double.IsNaN(bonusCriticalChance) || bonusCriticalChance < 0 || bonusCriticalChance > 1)
             {
@@ -55,7 +53,6 @@ namespace CK.SemesterProject.Battle
             }
             BonusCriticalChance = bonusCriticalChance;
             EnglishName = englishName ?? displayName;
-            Accuracy = accuracy;
             CriticalChance = criticalChance;
             RageGain = rageGain;
             RageCost = rageCost;
@@ -91,7 +88,7 @@ namespace CK.SemesterProject.Battle
         private SkillData Copy(int power, bool hasElementEffect, bool isAwakened)
         {
             return new SkillData(Id, DisplayName, power, Element, Target,
-                MemoryCost, MemoryRecovery, MemorySteal, Accuracy, CriticalChance,
+                MemoryCost, MemoryRecovery, MemorySteal, CriticalChance,
                 RageGain, InflictedSkippedTurns, BonusCriticalChance, EnglishName, RageCost, IsAreaOfEffect,
                 hasElementEffect, isAwakened);
         }

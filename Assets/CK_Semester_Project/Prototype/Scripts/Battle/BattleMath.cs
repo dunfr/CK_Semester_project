@@ -28,9 +28,10 @@ namespace CK.SemesterProject.Battle
             return IsWeakness(attack, target) ? rules.WeaknessMultiplier : rules.ResistanceMultiplier;
         }
 
-        public static double RageMultiplier(int energy)
+        // 폭주 단계별 추가 데미지 비율(기본 데미지 대비). 91 이상은 행동 불능이라 75 구간 값을 그대로 쓴다.
+        public static double RageBonus(int energy)
         {
-            return energy >= 75 ? 1.35 : energy >= 45 ? 1.2 : energy >= 20 ? 1.08 : 1;
+            return energy >= 75 ? 0.35 : energy >= 45 ? 0.2 : energy >= 20 ? 0.08 : 0;
         }
 
         public static int RoundDamage(double value)

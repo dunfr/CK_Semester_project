@@ -144,22 +144,17 @@ namespace CK.SemesterProject.Battle
         private double EvaluateCandidate(BattleSnapshot snapshot, BattleTeam team, SkillData skill,
             BattleActionRequest request, BattleActionResolver estimator)
         {
-            CombatantState target = snapshot.Combatants.First(state => state.InstanceId == request.TargetId);
-            double hitChance = BattleActionResolver.GetHitChance(target, skill);
             double criticalChance = skill.Target == SkillTarget.Enemy && skill.Power > 0
                 ? estimator.GetCriticalChance(snapshot.Combatants.First(state => state.InstanceId == request.ActorId), skill) : 0;
             double score = 0;
-            for (int branch = 0; branch < 3; branch++)
+            foreach (bool isCritical in new[] { false, true })
             {
-                bool isHit = branch != 0;
-                bool isCritical = branch == 2;
-                double probability = !isHit ? 1 - hitChance
-                    : hitChance * (isCritical ? criticalChance : 1 - criticalChance);
+                double probability = isCritical ? criticalChance : 1 - criticalChance;
                 if (probability <= 0)
                 {
                     continue;
                 }
-                if (estimator.ResolveOutcome(snapshot, request, isHit, isCritical,
+                if (estimator.ResolveOutcome(snapshot, request, isCritical,
                     out IReadOnlyList<BattleEffect> effects, out BattleHitResult hit) != BattleActionError.None)
                 {
                     continue;

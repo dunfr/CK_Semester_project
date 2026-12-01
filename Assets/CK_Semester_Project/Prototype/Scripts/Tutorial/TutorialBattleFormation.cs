@@ -8,11 +8,13 @@ namespace CK.SemesterProject.Tutorial
     {
         private const float SampleDistance = 0.6f;
         private const float GroundClearance = 0.08f;
+        private const float MemberSpacing = 2f;
         private readonly CharacterController _player;
         private readonly NavMeshAgent _enemy;
         private readonly NavMeshAgent[] _members;
         private readonly Pose[] _originalPoses;
         private readonly bool[] _agentEnabled;
+        private readonly float _rowYaw;
         public Vector3[] EnemySlots { get; private set; }
         private Vector3 _playerPosition;
         private Quaternion _playerRotation;
@@ -24,9 +26,11 @@ namespace CK.SemesterProject.Tutorial
         {
         }
 
-        public TutorialBattleFormation(CharacterController player, NavMeshAgent[] enemies)
+        // rowYaw: 적 여러 명을 세울 줄의 방향(전투 방향 기준 Y 회전, 도). 카메라 yaw와 맞추면 화면에서 같은 깊이로 나란히 선다.
+        public TutorialBattleFormation(CharacterController player, NavMeshAgent[] enemies, float rowYaw = 0f)
         {
             _player = player;
+            _rowYaw = rowYaw;
             _members = enemies;
             _enemy = enemies != null && enemies.Length > 0 ? enemies[0] : null;
             _originalPoses = new Pose[enemies == null ? 0 : enemies.Length];
@@ -189,7 +193,8 @@ namespace CK.SemesterProject.Tutorial
                 return false;
             }
             var slots = new Vector3[_members.Length];
-            Vector3 sideways = Vector3.Cross(Vector3.up, (center - playerSlot).normalized);
+            Vector3 sideways = Quaternion.AngleAxis(_rowYaw, Vector3.up)
+                * Vector3.Cross(Vector3.up, (center - playerSlot).normalized);
             for (int i = 0; i < _members.Length; i++)
             {
                 NavMeshAgent member = _members[i];
@@ -198,7 +203,7 @@ namespace CK.SemesterProject.Tutorial
                     return false;
                 }
                 var filter = new NavMeshQueryFilter { agentTypeID = member.agentTypeID, areaMask = member.areaMask };
-                float offset = _members.Length == 2 ? (i - 0.5f) * 2.5f : i == 0 ? 0f : i == 1 ? -2.5f : 2.5f;
+                float offset = _members.Length == 2 ? (i - 0.5f) * MemberSpacing : i == 0 ? 0f : i == 1 ? -MemberSpacing : MemberSpacing;
                 if (!NavMesh.SamplePosition(center + sideways * offset, out NavMeshHit hit, SampleDistance, filter)
                     || Mathf.Abs(hit.position.y - playerSlot.y) > 0.5f
                     || !HasSpace(hit.position, Mathf.Max(0.55f, member.radius), member.height)

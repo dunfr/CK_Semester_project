@@ -149,7 +149,7 @@ namespace CK.SemesterProject.Battle.Tests
             session.Start(new[] { new BattleParticipant("p", actor), new BattleParticipant("m", target) });
             var resolver = new BattleActionResolver(session.Rules);
             Assert.That(resolver.GetCriticalChance(session.GetSnapshot().Combatants[0], skill), Is.EqualTo(0.25).Within(0.00001));
-            resolver.ResolveOutcome(session.GetSnapshot(), Request(session, BattleActionKind.Skill), true, true, out _, out BattleHitResult hit);
+            resolver.ResolveOutcome(session.GetSnapshot(), Request(session, BattleActionKind.Skill), true, out _, out BattleHitResult hit);
             Assert.That(hit.Damage, Is.EqualTo(200));
             Assert.That(resolver.GetCriticalChance(session.GetSnapshot().Combatants[0],
                 new SkillData("cap", "Cap", 1, bonusCriticalChance: 1)), Is.EqualTo(1));
@@ -173,9 +173,8 @@ namespace CK.SemesterProject.Battle.Tests
             Assert.Throws<FormatException>(() => SkillTable.LoadCsv("wrong"));
         }
 
-        [TestCase(true, -10)]
-        [TestCase(false, -10)]
-        public void AfterimageCsvSkillCostsTenAndOnlyHitArmsRecovery(bool hit, int expectedDelta)
+        [Test]
+        public void AfterimageCsvSkillCostsTenAndArmsRecovery()
         {
             SkillData skill = SkillTable.LoadCsv(File.ReadAllText(
                 "Assets/CK_Semester_Project/Prototype/Data/Battle/Skill_DT.csv"))[0];
@@ -185,10 +184,10 @@ namespace CK.SemesterProject.Battle.Tests
             var session = new BattleSession();
             BattleSnapshot snapshot = session.Start(new[] { new BattleParticipant("p", player), new BattleParticipant("m", monster) });
             var request = new BattleActionRequest(snapshot.TurnId, "p", BattleActionKind.Skill, skill.Id, "m");
-            Assert.That(new BattleActionResolver().ResolveOutcome(snapshot, request, hit, false,
+            Assert.That(new BattleActionResolver().ResolveOutcome(snapshot, request, false,
                 out IReadOnlyList<BattleEffect> effects, out _), Is.EqualTo(BattleActionError.None));
-            Assert.That(effects.Single(effect => effect.TargetId == "p").MemoryDelta, Is.EqualTo(expectedDelta));
-            Assert.That(effects.Single(effect => effect.TargetId == "p").HasAfterimageRecovery, Is.EqualTo(hit));
+            Assert.That(effects.Single(effect => effect.TargetId == "p").MemoryDelta, Is.EqualTo(-10));
+            Assert.That(effects.Single(effect => effect.TargetId == "p").HasAfterimageRecovery, Is.True);
         }
 
         [Test]

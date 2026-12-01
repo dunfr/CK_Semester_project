@@ -10,12 +10,12 @@ namespace CK.SemesterProject.Battle.Tests
             BattleElement.Oblivion, BattleElement.Oblivion };
 
         private static BattleSession Start(SkillData[] skills, BattleElement element = BattleElement.None,
-            BattleElement[] chain = null, int rage = 0, double evasion = 0, int monsterHp = 1000,
+            BattleElement[] chain = null, int rage = 0, int monsterHp = 1000,
             BattleCombatRules mechanics = null, int seed = 17, int monsterMemory = 10, SkillData enemySkill = null)
         {
             var player = new CombatantData("p", "Player", BattleTeam.Player, 1000, 100, 50, skills);
             var monster = new CombatantData("m", "Monster", BattleTeam.Monster, 1000, 100, monsterMemory,
-                new[] { enemySkill ?? new SkillData("enemy", "Enemy", 10) }, element, evasion, chain);
+                new[] { enemySkill ?? new SkillData("enemy", "Enemy", 10) }, element, chain);
             var rules = new BattleRules(new[] { 1.0, 1.1, 1.2, 1.35 }, 5,
                 mechanics: mechanics ?? new BattleCombatRules(criticalChance: 0));
             var session = new BattleSession(randomSeed: seed, rules: rules);
@@ -77,48 +77,16 @@ namespace CK.SemesterProject.Battle.Tests
         }
 
         [Test]
-        public void MissSpendsCostAndGainsRageWithoutDamageEffectsOrCritical()
-        {
-            BattleSession session = Start(new[] { new SkillData("hit", "Hit", 100, BattleElement.Imprint,
-                memoryCost: 2, accuracy: 1, criticalChance: 1, rageGain: 10, inflictedSkippedTurns: 2) },
-                evasion: 1, chain: Chain);
-            BattleActionResult result = Attack(session, investment: 3);
-            Assert.That(result.Hit.IsHit, Is.False);
-            Assert.That(result.Hit.IsCritical, Is.False);
-            Assert.That(result.Hit.Damage, Is.Zero);
-            CombatantState player = session.GetSnapshot().Combatants[0];
-            CombatantState monster = session.GetSnapshot().Combatants[1];
-            Assert.That(player.Memory, Is.EqualTo(45));
-            Assert.That(player.RageEnergy, Is.EqualTo(10));
-            Assert.That(monster.Hp, Is.EqualTo(1000));
-            Assert.That(monster.ImprintDamage, Is.Zero);
-            Assert.That(monster.SkippedTurns, Is.Zero);
-        }
-
-        [Test]
-        public void HitChanceSubtractsEvasionAndClampsAtZero()
-        {
-            BattleSession session = Start(new[] { new SkillData("hit", "Hit", 10, accuracy: 0.7) }, evasion: 0.2);
-            Assert.That(Attack(session).Hit.HitChance, Is.EqualTo(0.5).Within(0.00001));
-            session = Start(new[] { new SkillData("hit", "Hit", 10, accuracy: 0.2) }, evasion: 0.9);
-            Assert.That(Attack(session).Hit.IsHit, Is.False);
-        }
-
-        [Test]
-        public void FormulaMatchesDocumentExample292AndRoundsOnlyAtEnd()
+        public void FormulaMatchesRevisedDocumentAndRoundsOnlyAtEnd()
         {
             BattleSession session = Start(new[] { new SkillData("hit", "Hit", 100,
-                BattleElement.Afterimage, criticalChance: 1) }, element: BattleElement.Imprint,
-                chain: new[] { BattleElement.Afterimage, BattleElement.Afterimage, BattleElement.Oblivion, BattleElement.Oblivion }, rage: 45);
-            Attack(session);
-            ReturnToPlayer(session);
+                BattleElement.Afterimage, criticalChance: 1) }, element: BattleElement.Imprint, rage: 45);
             BattleHitResult hit = Attack(session, investment: 3).Hit;
-            Assert.That(hit.ChainStepReached, Is.EqualTo(2));
+            // 개편안: (100 + 폭주 3단계 20) × 약점 1.25 × 메모리 투자 1.35 × 치명타 1.2 = 243
             Assert.That(hit.IsCritical, Is.True);
-            Assert.That(hit.Damage, Is.EqualTo(292));
-            Assert.That(hit.RageMultiplier, Is.EqualTo(1.2));
+            Assert.That(hit.Damage, Is.EqualTo(243));
+            Assert.That(hit.RageBonus, Is.EqualTo(0.2));
             Assert.That(hit.ElementMultiplier, Is.EqualTo(1.25));
-            Assert.That(hit.ChainMultiplier, Is.EqualTo(1.2));
             Assert.That(hit.InvestmentMultiplier, Is.EqualTo(1.35));
         }
 
@@ -186,21 +154,16 @@ namespace CK.SemesterProject.Battle.Tests
         }
 
         [Test]
-        public void ChainFailureRestartsOnFirstElementAndMissResetsProgress()
+        public void ChainFailureRestartsOnFirstElement()
         {
             BattleSession session = Start(new[] { new SkillData("first", "First", 1, BattleElement.Afterimage),
-                new SkillData("wrong", "Wrong", 1, BattleElement.Oblivion),
-                new SkillData("miss", "Miss", 1, BattleElement.Afterimage, accuracy: 0) }, chain: Chain);
+                new SkillData("wrong", "Wrong", 1, BattleElement.Oblivion) }, chain: Chain);
             Attack(session, "first");
             ReturnToPlayer(session);
             Assert.That(Attack(session, "first").Hit.ChainStepReached, Is.EqualTo(1));
             ReturnToPlayer(session);
             Assert.That(Attack(session, "wrong").Hit.ChainStepReached, Is.Zero);
             ReturnToPlayer(session);
-            Attack(session, "first");
-            ReturnToPlayer(session);
-            Attack(session, "miss");
-            Assert.That(session.GetSnapshot().Combatants[1].ChainStep, Is.Zero);
         }
 
         [Test]
@@ -256,9 +219,9 @@ namespace CK.SemesterProject.Battle.Tests
         [Test]
         public void AiPredictionAndInvalidRequestsDoNotConsumeCombatRandomStream()
         {
-            SkillData[] skills = { new SkillData("hit", "Hit", 10, accuracy: 0.65, criticalChance: 0.5) };
-            BattleSession first = Start(skills, monsterMemory: 60, enemySkill: new SkillData("enemy", "Enemy", 10, accuracy: 0.65, criticalChance: 0.5));
-            BattleSession second = Start(skills, monsterMemory: 60, enemySkill: new SkillData("enemy", "Enemy", 10, accuracy: 0.65, criticalChance: 0.5));
+            SkillData[] skills = { new SkillData("hit", "Hit", 10, criticalChance: 0.5) };
+            BattleSession first = Start(skills, monsterMemory: 60, enemySkill: new SkillData("enemy", "Enemy", 10, criticalChance: 0.5));
+            BattleSession second = Start(skills, monsterMemory: 60, enemySkill: new SkillData("enemy", "Enemy", 10, criticalChance: 0.5));
             var ai = new MonsterAi();
             for (int i = 0; i < 20; i++)
             {
@@ -267,7 +230,6 @@ namespace CK.SemesterProject.Battle.Tests
             Assert.That(first.TrySubmit(new BattleActionRequest(-1, "m", BattleActionKind.Wait), out _, out _), Is.False);
             BattleActionResult a = Attack(first, "enemy");
             BattleActionResult b = Attack(second, "enemy");
-            Assert.That(a.Hit.IsHit, Is.EqualTo(b.Hit.IsHit));
             Assert.That(a.Hit.IsCritical, Is.EqualTo(b.Hit.IsCritical));
             Assert.That(a.Hit.Damage, Is.EqualTo(b.Hit.Damage));
         }
@@ -357,19 +319,6 @@ namespace CK.SemesterProject.Battle.Tests
         }
 
         [Test]
-        public void AiPrefersReliableDamageToGuaranteedMiss()
-        {
-            var player = new CombatantData("p", "P", BattleTeam.Player, 1000, 100, 10, Array.Empty<SkillData>());
-            var monster = new CombatantData("m", "M", BattleTeam.Monster, 1000, 100, 50,
-                new[] { new SkillData("miss", "Miss", 1000, accuracy: 0),
-                    new SkillData("reliable", "Reliable", 10, criticalChance: 0) });
-            var session = new BattleSession();
-            session.Start(new[] { new BattleParticipant("p", player), new BattleParticipant("m", monster) });
-            Assert.That(new MonsterAi().TryChooseAction(session, out BattleActionRequest request), Is.True);
-            Assert.That(request.SkillId, Is.EqualTo("reliable"));
-        }
-
-        [Test]
         public void NonlethalTurnStartEffectDoesNotRerollTiedActors()
         {
             var player = new CombatantData("p", "P", BattleTeam.Player, 1000, 100, 50,
@@ -402,12 +351,12 @@ namespace CK.SemesterProject.Battle.Tests
         public void FullBattleWithAllMechanicsTerminatesWithoutInvalidState(int seed)
         {
             SkillData[] skills = {
-                new SkillData("a", "A", 80, BattleElement.Afterimage, accuracy: 0.9, rageGain: 25),
-                new SkillData("i", "I", 80, BattleElement.Imprint, accuracy: 0.9, rageGain: 25),
-                new SkillData("o", "O", 80, BattleElement.Oblivion, accuracy: 0.9, rageGain: 25) };
+                new SkillData("a", "A", 80, BattleElement.Afterimage, rageGain: 25),
+                new SkillData("i", "I", 80, BattleElement.Imprint, rageGain: 25),
+                new SkillData("o", "O", 80, BattleElement.Oblivion, rageGain: 25) };
             BattleSession session = Start(skills, chain: Chain, seed: seed,
                 mechanics: new BattleCombatRules(), enemySkill: new SkillData("enemy", "Enemy", 90,
-                    BattleElement.Imprint, accuracy: 0.9, rageGain: 30, inflictedSkippedTurns: 1));
+                    BattleElement.Imprint, rageGain: 30, inflictedSkippedTurns: 1));
             var ai = new MonsterAi();
             for (int step = 0; step < 160 && session.GetSnapshot().Phase != BattlePhase.Finished; step++)
             {
@@ -443,10 +392,8 @@ namespace CK.SemesterProject.Battle.Tests
         [Test]
         public void SettingsAndDataRejectInvalidProbabilitiesAndChainLengths()
         {
-            Assert.Throws<ArgumentOutOfRangeException>(() => new SkillData("x", "X", 1, accuracy: double.NaN));
             Assert.Throws<ArgumentOutOfRangeException>(() => new SkillData("x", "X", 1, criticalChance: 2));
             Assert.Throws<ArgumentOutOfRangeException>(() => new SkillData("x", "X", 1, rageGain: 101));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new BattleCombatRules(chainMultipliers: new[] { 1.0 }));
             Assert.Throws<ArgumentOutOfRangeException>(() => new BattleCombatRules(imprintRatio: -1));
             Assert.Throws<ArgumentOutOfRangeException>(() => new CombatantData("x", "X", BattleTeam.Monster,
                 100, 10, 5, Array.Empty<SkillData>(), weaknessChain: new[] { BattleElement.Afterimage }));

@@ -187,6 +187,7 @@ namespace CK.SemesterProject.UI
         private bool CanOpen()
         {
             if (GameClearPanel.IsOpen || SceneFadeTransition.IsRunning) return false;
+            if (SkillAwakeningPanel.IsOpen) return false;
             if (_tutorial != null && _tutorial.IsOpen) return false;
             foreach (WindPuzzleTerminal puzzle in _puzzles)
                 if (puzzle != null && puzzle.IsActive) return false;
