@@ -29,6 +29,9 @@ namespace CK.SemesterProject.Tutorial
         [SerializeField, Tooltip("약점 스킬 안내. 분홍 테두리가 떠 있는 동안 선택 테두리를 숨겨 테두리가 두 개 보이지 않게 한다. 비워도 된다.")]
         private BattleTutorialDirector _tutorial;
 
+        [SerializeField, Tooltip("끄면 패널·버튼을 이 스크립트가 움직이지 않는다(어두운 막과 선택 테두리만 남는다). 패널에 UI 애니메이션(UIAnimationPlayer)을 붙여 쓰는 배치본에서 끈다.")]
+        private bool _animatesPanels = true;
+
         [Header("Dim")]
         [SerializeField, Range(0f, 1f), Tooltip("스킬 목록이 열린 동안 어두운 막의 불투명도")]
         private float _dimAlpha = 0.62f;
@@ -52,6 +55,10 @@ namespace CK.SemesterProject.Tutorial
         private float _glowPadding = 22f;
         [SerializeField, Min(0f), Tooltip("버튼 이미지 오른쪽의 투명한 부분만큼 테두리 오른쪽을 줄이는 양(px)")]
         private float _glowRightTrim = 150f;
+        [SerializeField, Tooltip("켜면 테두리를 버튼 크기가 아니라 버튼 아래 Selected 묶음(본체 + 메모리 투자 패널)이 차지하는 영역에 맞춘다. 버튼마다 크기가 다른 배치본에서 켠다.")]
+        private bool _glowFitsSelectedGroup;
+        [SerializeField, Tooltip("Selected 묶음에 맞출 때 테두리를 바깥으로 넓히는 여백(px). 왼쪽·아래, 오른쪽·위 순서.")]
+        private Vector4 _glowSelectedPadding = new Vector4(22f, 22f, 22f, 22f);
         [SerializeField, Tooltip("네온 테두리 색")]
         private Color _glowColor = new Color(1f, 0.3f, 0.68f, 1f);
         [SerializeField, Min(0.01f), Tooltip("스킬을 바꿨을 때 테두리가 튀어나왔다 돌아오는 시간(초)")]
@@ -156,12 +163,19 @@ namespace CK.SemesterProject.Tutorial
             UpdateDim(isSkillOpen);
             if (isSkillOpen)
             {
-                AnimateSkillPanel(now);
+                if (_animatesPanels)
+                {
+                    AnimateSkillPanel(now);
+                }
                 UpdateSelectionGlow(now);
             }
             else if (_selectionGlow != null && _selectionGlow.gameObject.activeSelf)
             {
                 _selectionGlow.gameObject.SetActive(false);
+            }
+            if (!_animatesPanels)
+            {
+                return;
             }
             if (isCommandOpen)
             {
@@ -231,6 +245,10 @@ namespace CK.SemesterProject.Tutorial
                 _selectionGlow.offsetMax = new Vector2(_glowPadding - _glowRightTrim, _glowPadding);
                 _selectionGlow.localRotation = Quaternion.identity;
             }
+            if (_glowFitsSelectedGroup)
+            {
+                FitGlowToSelectedGroup(_skillButtons[selected]);
+            }
             _selectionGlow.SetAsLastSibling();
             _selectionGlow.gameObject.SetActive(true);
             float pop = 1f - EaseOutCubic((now - _selectedAt) / _selectPopSeconds);
@@ -241,6 +259,33 @@ namespace CK.SemesterProject.Tutorial
             color.a = Mathf.Clamp01(strength * pulse + pop * 0.4f);
             _glowImage.color = color;
         }
+
+        // 버튼의 Selected 묶음에서 실제로 보이는 그림(본체, 메모리 투자 패널)을 모두 감싸도록 테두리 영역을 잡는다.
+        // 열림 애니메이션으로 그림이 움직이는 동안에도 따라가도록 매 프레임 다시 잰다.
+        private void FitGlowToSelectedGroup(RectTransform button)
+        {
+            Transform group = button.Find("Selected");
+            if (group == null || !group.gameObject.activeInHierarchy)
+            {
+                return;
+            }
+            // Selected 묶음의 사각형은 본체와 메모리 투자 패널을 함께 담는 크기로 배치되어 있다.
+            ((RectTransform)group).GetWorldCorners(_corners);
+            Vector2 min = button.InverseTransformPoint(_corners[0]);
+            Vector2 max = min;
+            for (int index = 1; index < 4; index++)
+            {
+                Vector2 point = button.InverseTransformPoint(_corners[index]);
+                min = Vector2.Min(min, point);
+                max = Vector2.Max(max, point);
+            }
+            Rect rect = button.rect;
+            // 부모(버튼)에 꽉 채운 앵커 기준으로, 버튼 사각형의 모서리에서 얼마나 떨어졌는지로 바꾼다.
+            _selectionGlow.offsetMin = new Vector2(min.x - rect.xMin - _glowSelectedPadding.x, min.y - rect.yMin - _glowSelectedPadding.y);
+            _selectionGlow.offsetMax = new Vector2(max.x - rect.xMax + _glowSelectedPadding.z, max.y - rect.yMax + _glowSelectedPadding.w);
+        }
+
+        private readonly Vector3[] _corners = new Vector3[4];
 
         private void AnimatePanel(RectTransform panel, CanvasGroup group, Vector2 basePosition, Vector2 offset, float elapsed)
         {

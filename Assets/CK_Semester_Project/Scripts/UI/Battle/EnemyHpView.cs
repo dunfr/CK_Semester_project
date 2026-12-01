@@ -39,6 +39,8 @@ namespace CK.SemesterProject.UI.Battle
 
         public EnemyHpElement Element => element;
         public float HpRatio => hpRatio;
+        /// <summary>HP 채움 이미지. 피해 잔상 연출이 이 이미지를 따라간다.</summary>
+        public Image HpFill => hpFill;
 
         public void SetElement(EnemyHpElement value)
         {

@@ -24,6 +24,8 @@ namespace CK.SemesterProject.Tutorial
         private float _diameter = 104f;
         [SerializeField, Min(0f), Tooltip("몬스터 기준점(발밑)에서 조준할 몸통 높이(m). 좌우·앞뒤는 몸통 메시 중심을 따른다.")]
         private float _aimHeight = 1.05f;
+        [SerializeField, Range(0f, 1f), Tooltip("머리 뼈가 있는 몬스터는 발밑에서 머리까지 높이의 이 비율 지점(배)을 조준한다. 키가 큰 보스도 같은 부위를 가리킨다. 머리 뼈가 없으면 위의 고정 높이를 쓴다.")]
+        private float _aimHeadRatio = 0.72f;
         [SerializeField, Tooltip("화면 좌우 보정(m). 음수면 화면 왼쪽으로 옮긴다.")]
         private float _aimSideOffset = -0.1f;
 
@@ -31,6 +33,7 @@ namespace CK.SemesterProject.Tutorial
         private Transform _target;
         private Vector3 _bodyOffset;
         private float _lockedAt;
+        private float _targetAimHeight;
         private bool _isShown;
 
         private void Awake()
@@ -69,6 +72,7 @@ namespace CK.SemesterProject.Tutorial
                 _target = target;
                 _bodyOffset = TutorialEnemyReticle.MeasureBodyOffset(target);
                 _lockedAt = Time.unscaledTime;
+                _targetAimHeight = MeasureAimHeight(target);
             }
             Camera camera = Camera.main;
             if (camera == null)
@@ -76,7 +80,7 @@ namespace CK.SemesterProject.Tutorial
                 Hide();
                 return;
             }
-            Vector3 screenPoint = camera.WorldToScreenPoint(TutorialEnemyReticle.GetAimPoint(target, _bodyOffset, _aimHeight)
+            Vector3 screenPoint = camera.WorldToScreenPoint(TutorialEnemyReticle.GetAimPoint(target, _bodyOffset, _targetAimHeight)
                 + camera.transform.right * _aimSideOffset);
             RectTransform parent = (RectTransform)_reticle.parent;
             if (screenPoint.z <= 0f
@@ -88,6 +92,24 @@ namespace CK.SemesterProject.Tutorial
             Show();
             _reticle.localPosition = new Vector3(local.x, local.y, 0f);
             _graphic.SetFrame(_diameter, _color, _glow, Time.unscaledTime - _lockedAt);
+        }
+
+        // 조준을 건 순간의 키로 한 번만 잰다(매 프레임 재면 애니메이션에 따라 표시가 흔들린다).
+        private float MeasureAimHeight(Transform target)
+        {
+            foreach (Transform bone in target.GetComponentsInChildren<Transform>(true))
+            {
+                if (bone.name.EndsWith("Head", System.StringComparison.OrdinalIgnoreCase))
+                {
+                    float headHeight = bone.position.y - target.position.y;
+                    if (headHeight > 0.5f && headHeight < 4f)
+                    {
+                        return headHeight * _aimHeadRatio;
+                    }
+                    break;
+                }
+            }
+            return _aimHeight;
         }
 
         private bool TryGetTarget(out Transform target)

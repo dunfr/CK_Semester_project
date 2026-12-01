@@ -182,6 +182,9 @@ namespace CK.SemesterProject.Tutorial
         private bool _firstBattle;
         private bool _guideWeakness;
         private bool _wasInBattle;
+        private float _detailWaitUntil = -1f;
+        // 대상 이름 패널이 열리는 데 걸리는 시간(열림 지연 0.5초 + 애니메이션)보다 조금 길게 기다린다.
+        private const float DetailDelaySeconds = 1.0f;
         private float _savedTimeScale = 1f;
         private bool[] _blockedStates = Array.Empty<bool>();
         private Coroutine _opening;
@@ -283,6 +286,7 @@ namespace CK.SemesterProject.Tutorial
 
         private void OnDisable()
         {
+            ReleaseGuideHold();
             if (_spotlightHud != null)
             {
                 _spotlightHud.SkillSelected -= OnGuideSkillSelected;
@@ -313,6 +317,11 @@ namespace CK.SemesterProject.Tutorial
                 OnBattleEnded();
             }
             _wasInBattle = inBattle;
+            // 안내를 기다리던 것이 끝났고 팝업도 닫혔으면 몬스터가 다시 움직인다.
+            if (_opening == null && !_isOpen && _battle != null && _battle.HoldsMonsterTurnsForGuide)
+            {
+                ReleaseGuideHold();
+            }
             if (_isOpen)
             {
                 ReadPopupInput();
@@ -324,7 +333,16 @@ namespace CK.SemesterProject.Tutorial
             }
             if (inBattle && _detailPending && _opening == null && _battle.HasSelectedBattleTarget)
             {
-                // 대상을 지정해 몬스터 정보 카드가 열린 순간 약점 연쇄 안내를 이어서 띄운다.
+                // 대상을 지정하면 대상 이름 패널이 먼저 열림 애니메이션으로 다 나온 뒤에 약점 연쇄 안내를 이어서 띄운다.
+                if (_detailWaitUntil < 0f)
+                {
+                    _detailWaitUntil = Time.unscaledTime + DetailDelaySeconds;
+                }
+                if (Time.unscaledTime < _detailWaitUntil || BattleHudPanels.IsEntryAnimating)
+                {
+                    return;
+                }
+                _detailWaitUntil = -1f;
                 _detailPending = false;
                 Open(_detailPage, _current.Texts.Length, true);
                 return;
@@ -352,6 +370,7 @@ namespace CK.SemesterProject.Tutorial
             _guideWeakness = false;
             _current = _entries.FirstOrDefault(entry => entry.Condition == index && !CompletedTutorials.Contains(entry.Id));
             _detailPending = false;
+            _detailWaitUntil = -1f;
             _spotlightStep = SpotlightStep.None;
             _spotlightTurnId = null;
             _openSpotlightSkillMenu = false;
@@ -374,6 +393,8 @@ namespace CK.SemesterProject.Tutorial
                 end = _detailPage;
                 _detailPending = true;
             }
+            // 안내가 뜨기 전에(전투 UI가 열리는 동안) 몬스터가 먼저 공격하지 않게 붙잡아 둔다.
+            _battle.HoldsMonsterTurnsForGuide = true;
             _opening = StartCoroutine(OpenAfterDelay(end));
         }
 
@@ -385,6 +406,21 @@ namespace CK.SemesterProject.Tutorial
                 if (_battle == null || !_battle.IsInBattle)
                 {
                     _opening = null;
+                    ReleaseGuideHold();
+                    yield break;
+                }
+                yield return null;
+            }
+            // 전투 UI가 열림 애니메이션으로 다 나온 뒤에 안내를 띄운다(보스전은 설명 화면을 닫은 뒤).
+            // 전투 UI가 그렇게 나오지 않는 씬에서는 바로 넘어간다.
+            float waitLimit = Time.unscaledTime + MaxEntryWaitSeconds;
+            yield return null;
+            while (BattleHudPanels.IsEntryAnimating && (Time.unscaledTime < waitLimit || BattleHudPanels.IsEntryAnimating && _battle != null && _battle.HoldsMonsterTurns))
+            {
+                if (_battle == null || !_battle.IsInBattle)
+                {
+                    _opening = null;
+                    ReleaseGuideHold();
                     yield break;
                 }
                 yield return null;
@@ -393,8 +429,20 @@ namespace CK.SemesterProject.Tutorial
             Open(0, end, false);
         }
 
+        private void ReleaseGuideHold()
+        {
+            if (_battle != null)
+            {
+                _battle.HoldsMonsterTurnsForGuide = false;
+            }
+        }
+
+
+        private const float MaxEntryWaitSeconds = 8f;
+
         private void OnBattleEnded()
         {
+            ReleaseGuideHold();
             if (_opening != null)
             {
                 StopCoroutine(_opening);
