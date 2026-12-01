@@ -1,8 +1,10 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using CK.SemesterProject.SkillSequence;
 using CK.SemesterProject.Tutorial;
 using Unity.Cinemachine;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEditor.Timeline;
 using UnityEngine;
 using UnityEngine.Playables;
@@ -14,10 +16,22 @@ namespace CK.SemesterProject.Editor
     internal static class TutorialSlashTimelineEditor
     {
         private const string PlayerAnimationTrackName = "Player Animation (Skill Sequence)";
+        private const string PreviewName = "Slash Follow Edit Preview";
+        private const double RefreshDelay = 0.2d;
+        private const HideFlags PreviewFlags = HideFlags.DontSaveInEditor | HideFlags.DontSaveInBuild;
         internal const string PrefabPath =
             "Assets/CK_Semester_Project/Cinematics/Timelines/PF_Battle_SlashFollow.prefab";
         private static PlayableDirector _director;
         internal static PlayableDirector PreviewDirector => _director;
+        /// <summary>스크립트 재컴파일 뒤에는 저장 대기 중인 오브젝트만 남고 카메라 추적은 멈춘다.</summary>
+        internal static bool IsLive => _director != null && _movementSampler != null;
+        private static List<string> _pending;
+        private static double _refreshAt;
+        private static double _lastTime;
+        private static double? _restoreTime;
+        internal static IReadOnlyList<string> PendingChanges => _pending ??= _director != null
+            ? TutorialSlashPreviewChanges.Describe(_director.gameObject, PrefabPath)
+            : new List<string>();
         private static TutorialSlashFramingReceiver _framing;
         private static Camera _camera;
         private static CinemachineCamera _shot;
@@ -48,7 +62,10 @@ namespace CK.SemesterProject.Editor
                 return;
             }
 
-            Close();
+            if (!TryClose())
+            {
+                return;
+            }
             using var battleSettings = new SerializedObject(battle);
             var arena = battleSettings.FindProperty("_battleArena").objectReferenceValue as Transform;
             if (arena == null)
@@ -79,8 +96,8 @@ namespace CK.SemesterProject.Editor
             _lens.FieldOfView = battleSettings.FindProperty("_battleFieldOfView").floatValue;
 
             var rig = (GameObject)PrefabUtility.InstantiatePrefab(prefab, battle.gameObject.scene);
-            rig.name = "Slash Follow Edit Preview";
-            rig.hideFlags = HideFlags.DontSaveInEditor | HideFlags.DontSaveInBuild;
+            rig.name = PreviewName;
+            rig.hideFlags = PreviewFlags;
             _director = rig.GetComponent<PlayableDirector>();
             _director.timeUpdateMode = DirectorUpdateMode.UnscaledGameTime;
             _director.extrapolationMode = DirectorWrapMode.None;
@@ -125,24 +142,164 @@ namespace CK.SemesterProject.Editor
             _previewPlayer.position = playerPosition;
             enemyMarker.position = enemyPosition;
 
-            _timelineWindow = TimelineEditor.GetOrCreateWindow();
-            _timelineWasLocked = _timelineWindow.locked;
-            _timelineWindow.SetTimeline(_director);
-            _timelineWindow.locked = true;
+            ConnectTimelineWindow();
             _director.Evaluate();
             UpdatePreview();
             EditorApplication.update += UpdatePreview;
-            EditorApplication.playModeStateChanged += OnPlayModeChanged;
-            AssemblyReloadEvents.beforeAssemblyReload += Close;
+            Subscribe();
             TutorialSlashVfxOverridesWindow.Open();
         }
 
+        internal static void ConnectTimelineWindow()
+        {
+            if (_director == null)
+            {
+                return;
+            }
+            if (_timelineWindow == null)
+            {
+                _timelineWindow = TimelineEditor.GetOrCreateWindow();
+                _timelineWasLocked = _timelineWindow.locked;
+            }
+            _timelineWindow.locked = false;
+            _timelineWindow.SetTimeline(_director);
+            _timelineWindow.locked = true;
+        }
+
         [MenuItem("CK/Close Slash Follow Preview")]
-        private static void Close()
+        private static void CloseFromMenu()
+        {
+            TryClose();
+        }
+
+        /// <summary>저장하지 않은 변경이 있으면 먼저 묻는다. 사용자가 취소하면 false.</summary>
+        internal static bool TryClose()
+        {
+            if (!ConfirmClose(true))
+            {
+                return false;
+            }
+            Close();
+            return true;
+        }
+
+        internal static void SaveToPrefab()
+        {
+            if (_director == null)
+            {
+                return;
+            }
+            TutorialSlashPreviewChanges.Apply(_director.gameObject, PrefabPath);
+            _pending = null;
+            if (IsLive)
+            {
+                ScheduleRefresh();
+            }
+            else if (PendingChanges.Count == 0)
+            {
+                Close();
+            }
+        }
+
+        /// <summary>프리뷰의 변경을 버리고 저장된 프리팹으로 다시 만든다.</summary>
+        internal static void DiscardAndReopen()
+        {
+            double time = _director != null ? _director.time : 0d;
+            Close();
+            Open();
+            Seek(time);
+        }
+
+        internal static void Seek(double time)
+        {
+            if (_director != null && _timelineWindow != null && TimelineEditor.inspectedDirector == _director)
+            {
+                _timelineWindow.playbackControls.SetCurrentTime(time);
+            }
+        }
+
+        /// <summary>파티클과 Control Track은 그래프를 만들 때의 대상을 기억하므로 편집 뒤 다시 만든다.</summary>
+        internal static void RefreshPreview()
+        {
+            _refreshAt = 0d;
+            _pending = null;
+            if (_director == null)
+            {
+                return;
+            }
+            foreach (var particle in _director.GetComponentsInChildren<ParticleSystem>(true))
+            {
+                particle.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+            }
+            TimelineEditor.Refresh(RefreshReason.ContentsAddedOrRemoved | RefreshReason.SceneNeedsUpdate);
+            SceneView.RepaintAll();
+        }
+
+        private static void ScheduleRefresh()
+        {
+            _refreshAt = EditorApplication.timeSinceStartup + RefreshDelay;
+            if (!IsLive)
+            {
+                _pending = null;
+            }
+        }
+
+        private static bool ConfirmClose(bool cancelable)
+        {
+            _pending = null;
+            if (_director == null || Application.isBatchMode || PendingChanges.Count == 0)
+            {
+                return true;
+            }
+            const string title = "Slash Follow Preview";
+            int count = PendingChanges.Count;
+            string message = $"프리뷰에 저장하지 않은 변경이 {count}개 있습니다.\n\n"
+                + string.Join("\n", PendingChanges.Take(12)) + (count > 12 ? "\n…" : string.Empty);
+            if (!cancelable)
+            {
+                if (EditorUtility.DisplayDialog(title, message, "프리팹에 저장", "버리기"))
+                {
+                    SaveToPrefab();
+                }
+                return true;
+            }
+            int choice = EditorUtility.DisplayDialogComplex(title, message, "프리팹에 저장", "취소", "버리기");
+            if (choice == 0)
+            {
+                SaveToPrefab();
+            }
+            return choice != 1;
+        }
+
+        private static void Subscribe()
+        {
+            EditorApplication.playModeStateChanged += OnPlayModeChanged;
+            EditorApplication.wantsToQuit += TryClose;
+            EditorSceneManager.sceneClosing += OnSceneClosing;
+            AssemblyReloadEvents.beforeAssemblyReload += OnBeforeReload;
+            ObjectChangeEvents.changesPublished += OnObjectsChanged;
+            Undo.postprocessModifications += OnPropertiesEdited;
+            Undo.undoRedoPerformed += OnUndoRedo;
+        }
+
+        private static void OnUndoRedo()
+        {
+            // 되돌리기를 하면 Timeline 창의 시간이 처음으로 돌아가므로 보던 위치를 복원한다.
+            _restoreTime = _lastTime;
+            ScheduleRefresh();
+        }
+
+        /// <summary>프리뷰 오브젝트는 남긴 채 에디터 연결만 해제한다.</summary>
+        private static void Detach()
         {
             EditorApplication.update -= UpdatePreview;
             EditorApplication.playModeStateChanged -= OnPlayModeChanged;
-            AssemblyReloadEvents.beforeAssemblyReload -= Close;
+            EditorApplication.wantsToQuit -= TryClose;
+            EditorSceneManager.sceneClosing -= OnSceneClosing;
+            AssemblyReloadEvents.beforeAssemblyReload -= OnBeforeReload;
+            ObjectChangeEvents.changesPublished -= OnObjectsChanged;
+            Undo.postprocessModifications -= OnPropertiesEdited;
+            Undo.undoRedoPerformed -= OnUndoRedo;
             _movementSampler?.Dispose();
             _movementSampler = null;
             if (_timelineWindow != null)
@@ -150,12 +307,141 @@ namespace CK.SemesterProject.Editor
                 _timelineWindow.locked = _timelineWasLocked;
                 _timelineWindow = null;
             }
+        }
+
+        private static void Close()
+        {
+            Detach();
+            _pending = null;
+            _refreshAt = 0d;
             if (_director != null)
             {
                 _director.Stop();
                 Object.DestroyImmediate(_director.gameObject);
                 _director = null;
                 SceneView.RepaintAll();
+            }
+        }
+
+        private static void OnBeforeReload()
+        {
+            _pending = null;
+            if (PendingChanges.Count == 0)
+            {
+                Close();
+                return;
+            }
+            // 컴파일 때문에 편집 내용이 사라지지 않도록 오브젝트를 남기고 카메라만 끈다.
+            Detach();
+            if (_camera != null)
+            {
+                _camera.enabled = false;
+            }
+        }
+
+        [InitializeOnLoadMethod]
+        private static void RestorePendingPreview()
+        {
+            // delayCall은 에디터가 비활성 상태면 미뤄지므로 첫 update에서 다시 연결한다.
+            EditorApplication.update += ReattachPreview;
+        }
+
+        private static void ReattachPreview()
+        {
+            EditorApplication.update -= ReattachPreview;
+            if (_director != null)
+            {
+                return;
+            }
+            _director = Resources.FindObjectsOfTypeAll<PlayableDirector>().FirstOrDefault(item =>
+                item.name == PreviewName && !EditorUtility.IsPersistent(item)
+                && (item.gameObject.hideFlags & HideFlags.DontSaveInEditor) != 0);
+            if (_director != null)
+            {
+                Subscribe();
+            }
+        }
+
+        private static void OnSceneClosing(UnityEngine.SceneManagement.Scene scene, bool removingScene)
+        {
+            if (_director != null && _director.gameObject.scene == scene)
+            {
+                ConfirmClose(false);
+                Close();
+            }
+        }
+
+        // 값 수정은 Undo 기록으로만 감지한다. 변경 알림에는 타임라인 재생이 쓴 값도 섞여
+        // 다시 그리기가 자신을 계속 호출하게 된다.
+        private static UndoPropertyModification[] OnPropertiesEdited(UndoPropertyModification[] modifications)
+        {
+            if (_director != null && modifications.Any(item => IsInPreview(item.currentValue?.target)))
+            {
+                ScheduleRefresh();
+            }
+            return modifications;
+        }
+
+        private static bool IsInPreview(Object target)
+        {
+            Transform transform = target is Component component ? component.transform
+                : target is GameObject gameObject ? gameObject.transform : null;
+            return transform != null && transform.IsChildOf(_director.transform);
+        }
+
+        private static void OnObjectsChanged(ref ObjectChangeEventStream stream)
+        {
+            if (_director == null)
+            {
+                return;
+            }
+            var scene = _director.gameObject.scene;
+            for (int i = 0; i < stream.length; i++)
+            {
+                bool changed = false;
+                switch (stream.GetEventType(i))
+                {
+                    case ObjectChangeKind.ChangeGameObjectStructure:
+                        stream.GetChangeGameObjectStructureEvent(i, out var structure);
+                        changed = structure.scene == scene;
+                        break;
+                    case ObjectChangeKind.ChangeGameObjectStructureHierarchy:
+                        stream.GetChangeGameObjectStructureHierarchyEvent(i, out var hierarchy);
+                        changed = hierarchy.scene == scene;
+                        break;
+                    case ObjectChangeKind.CreateGameObjectHierarchy:
+                        stream.GetCreateGameObjectHierarchyEvent(i, out var created);
+                        changed = created.scene == scene;
+                        break;
+                    case ObjectChangeKind.DestroyGameObjectHierarchy:
+                        stream.GetDestroyGameObjectHierarchyEvent(i, out var destroyed);
+                        changed = destroyed.scene == scene;
+                        break;
+                    case ObjectChangeKind.ChangeGameObjectParent:
+                        stream.GetChangeGameObjectParentEvent(i, out var moved);
+                        changed = moved.newScene == scene || moved.previousScene == scene;
+                        break;
+                    case ObjectChangeKind.UpdatePrefabInstances:
+                        changed = true;
+                        break;
+                }
+                if (changed)
+                {
+                    ScheduleRefresh();
+                    return;
+                }
+            }
+        }
+
+        /// <summary>프리팹 모드나 원본 이펙트 프리팹에서 저장한 내용도 프리뷰에 다시 그린다.</summary>
+        private sealed class PrefabImportWatcher : AssetPostprocessor
+        {
+            private static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] movedFrom)
+            {
+                if (_director != null && imported.Any(path => path.EndsWith(".prefab")))
+                {
+                    ScheduleRefresh();
+                }
             }
         }
 
@@ -169,6 +455,7 @@ namespace CK.SemesterProject.Editor
         {
             if (change == PlayModeStateChange.ExitingEditMode)
             {
+                ConfirmClose(false);
                 Close();
             }
         }
@@ -256,10 +543,38 @@ namespace CK.SemesterProject.Editor
 
         private static void UpdatePreview()
         {
-            if (_director == null || TimelineEditor.inspectedDirector != _director)
+            if (_director == null)
             {
                 Close();
                 return;
+            }
+            // 프리팹 모드에서 저장하면 플래그가 풀리므로 계속 유지해 씬에 저장되지 않게 한다.
+            _director.gameObject.hideFlags = PreviewFlags;
+            if (TimelineEditor.inspectedDirector != _director)
+            {
+                // 저장하지 않은 변경이 있으면 지우지 않고 타임라인이 다시 연결되기를 기다린다.
+                if (PendingChanges.Count == 0)
+                {
+                    _pending = null;
+                    if (PendingChanges.Count == 0)
+                    {
+                        Close();
+                    }
+                }
+                return;
+            }
+            if (_refreshAt > 0d && EditorApplication.timeSinceStartup >= _refreshAt)
+            {
+                RefreshPreview();
+                if (_restoreTime.HasValue)
+                {
+                    Seek(_restoreTime.Value);
+                    _restoreTime = null;
+                }
+            }
+            if (!_restoreTime.HasValue)
+            {
+                _lastTime = _director.time;
             }
             var frame = _framing.Frame;
             float skillTime = _sequence.ApproachStart + (float)_director.time;
