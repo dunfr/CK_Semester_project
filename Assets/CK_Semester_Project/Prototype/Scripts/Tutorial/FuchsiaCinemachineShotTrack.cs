@@ -23,6 +23,13 @@ namespace CK.SemesterProject.Tutorial
                 var animator = camera != null ? camera.GetComponentInParent<Animator>() : null;
                 if (animator != null && asset.Motion != null) driver.AddFromClip(animator.gameObject, asset.Motion);
                 if (camera != null) driver.AddFromName<CinemachineCamera>(camera.gameObject, "Lens.FieldOfView");
+                var pivot = asset.ImpactCharacterPivot.Resolve(director);
+                if (pivot != null)
+                {
+                    foreach (string property in new[] { "m_LocalPosition.x", "m_LocalPosition.y", "m_LocalPosition.z",
+                                 "m_LocalRotation.x", "m_LocalRotation.y", "m_LocalRotation.z", "m_LocalRotation.w" })
+                        driver.AddFromName<Transform>(pivot.gameObject, property);
+                }
             }
             var brain = director.GetGenericBinding(this) as CinemachineBrain;
             if (brain == null) return;
@@ -36,9 +43,11 @@ namespace CK.SemesterProject.Tutorial
         {
             private CinemachineBrain _brain;
             private int _override = -1;
+            private Transform _impactPivot;
 
             public override void ProcessFrame(Playable playable, FrameData info, object playerData)
             {
+                ResetImpactPivot();
                 var brain = playerData as CinemachineBrain;
                 if (brain != _brain)
                 {
@@ -56,6 +65,8 @@ namespace CK.SemesterProject.Tutorial
                     var frame = input.GetBehaviour();
                     if (frame.Camera == null) continue;
                     frame.Sample(input.GetTime(), input.GetDuration());
+                    frame.ApplyImpactShake(input.GetTime());
+                    if (frame.ImpactCharacterPivot) _impactPivot = frame.ImpactCharacterPivot;
                     if (frame.HorizontalFieldOfView > 0f && _brain.OutputCamera != null)
                     {
                         var lens = frame.Camera.Lens;
@@ -70,10 +81,18 @@ namespace CK.SemesterProject.Tutorial
                 _override = _brain.SetCameraOverride(_override, 100, first, second, blend, Application.isPlaying ? info.deltaTime : -1f);
             }
 
+            public override void OnGraphStop(Playable playable) => Release();
             public override void OnPlayableDestroy(Playable playable) => Release();
+
+            private void ResetImpactPivot()
+            {
+                if (_impactPivot) _impactPivot.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                _impactPivot = null;
+            }
 
             private void Release()
             {
+                ResetImpactPivot();
                 if (_brain != null && _override >= 0) _brain.ReleaseCameraOverride(_override);
                 _override = -1;
             }

@@ -19,6 +19,9 @@ namespace CK.SemesterProject.Tutorial
         public double SourceOut = 1d;
         [Tooltip("가로 시야각. 0이면 Cinemachine Camera의 Lens 설정을 사용합니다.")]
         [Range(0f, 179f)] public float HorizontalFieldOfView = 45f;
+        public ExposedReference<Transform> ImpactCharacterPivot;
+        [Min(0f)] public float ImpactShakeStart;
+        [Min(0f)] public float ImpactShakeDuration;
 
         public override double duration => Math.Max(.001d, SourceOut - SourceIn);
         public ClipCaps clipCaps => ClipCaps.Blending;
@@ -31,6 +34,9 @@ namespace CK.SemesterProject.Tutorial
             frame.SourceIn = SourceIn;
             frame.SourceOut = SourceOut;
             frame.HorizontalFieldOfView = HorizontalFieldOfView;
+            frame.ImpactCharacterPivot = ImpactCharacterPivot.Resolve(graph.GetResolver());
+            frame.ImpactShakeStart = ImpactShakeStart;
+            frame.ImpactShakeDuration = ImpactShakeDuration;
             Animator animator = frame.Camera != null ? frame.Camera.GetComponentInParent<Animator>() : null;
             if (animator != null && Motion != null)
             {
@@ -47,6 +53,8 @@ namespace CK.SemesterProject.Tutorial
             public AnimationClip Motion;
             public double SourceIn, SourceOut;
             public float HorizontalFieldOfView;
+            public Transform ImpactCharacterPivot;
+            public float ImpactShakeStart, ImpactShakeDuration;
 
             public void Sample(double localTime, double duration)
             {
@@ -54,6 +62,29 @@ namespace CK.SemesterProject.Tutorial
                 double progress = Math.Clamp(localTime / Math.Max(.000001d, duration), 0d, 1d);
                 double sourceTime = Math.Clamp(SourceIn + progress * (SourceOut - SourceIn), 0d, Motion.length);
                 Motion.SampleAnimation(Root, (float)sourceTime);
+            }
+
+            public void ApplyImpactShake(double localTime)
+            {
+                float elapsed = (float)localTime - ImpactShakeStart;
+                if (ImpactShakeDuration <= 0f || elapsed < 0f || elapsed >= ImpactShakeDuration) return;
+
+                float envelope = Mathf.Exp(-elapsed * 1.25f)
+                    * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.75f, 1f, elapsed / ImpactShakeDuration)));
+                float x = (Mathf.Cos(elapsed * 53f) + .36f * Mathf.Sin(elapsed * 137f)) * envelope;
+                float y = (Mathf.Sin(elapsed * 66f + .75f) + .25f * Mathf.Sin(elapsed * 122f)) * envelope;
+                if (Root)
+                {
+                    Transform rig = Root.transform;
+                    Transform camera = Camera.transform;
+                    rig.position += camera.right * (.065f * x) + camera.up * (.043f * y);
+                    rig.rotation *= Quaternion.Euler(y * 1.15f, x * .85f, x * 1.7f);
+                }
+                if (ImpactCharacterPivot)
+                {
+                    ImpactCharacterPivot.localPosition = new Vector3(-.027f * x, .012f * y, .015f * y);
+                    ImpactCharacterPivot.localRotation = Quaternion.Euler(-1.1f * y, -.8f * x, 1.6f * x);
+                }
             }
         }
     }
