@@ -13,6 +13,15 @@ namespace CK.SemesterProject.Tutorial
         private Camera _camera;
         private Vector3[] _localCenters;
 
+        // 스킬 시퀀스처럼 Initialize를 부르지 않는 재생 경로(적 차징 등)도 같은 카메라 보정을 받는다.
+        private void Start()
+        {
+            if (_localCenters == null)
+            {
+                Initialize(Camera.main);
+            }
+        }
+
         public void Initialize(Camera camera)
         {
             _camera = camera;
