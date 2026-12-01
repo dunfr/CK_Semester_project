@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using CK.SemesterProject.Battle;
+using CK.SemesterProject.UIAnimation;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -24,10 +25,13 @@ namespace CK.SemesterProject.Tutorial
             public RectTransform Root => _root;
             public Image Background => _background;
             public Slider Hp => _hp;
+            // 머리 뼈(목 위쪽)에서 정수리까지의 대략적인 거리(m).
+            private const float HeadTopAboveBone = 0.22f;
 
             private Transform _monster;
             private Renderer[] _renderers;
             private Collider[] _colliders;
+            private Transform _head;
 
             public Vector3 GetWorldPosition(Transform monster, float height)
             {
@@ -42,6 +46,30 @@ namespace CK.SemesterProject.Tutorial
                     // 목록만 캐시하고 활성 상태와 Bounds는 매번 확인한다.
                     _renderers = monster.GetComponentsInChildren<Renderer>(true);
                     _colliders = monster.GetComponentsInChildren<Collider>(true);
+                    _head = null;
+                    foreach (Animator animator in monster.GetComponentsInChildren<Animator>(true))
+                    {
+                        if (animator.isHuman)
+                        {
+                            _head = animator.GetBoneTransform(HumanBodyBones.Head);
+                            if (_head != null)
+                            {
+                                break;
+                            }
+                        }
+                    }
+                    if (_head == null)
+                    {
+                        // 휴머노이드로 가져오지 않은 모델은 이름이 Head로 끝나는 뼈(예: Bip001 Head)를 쓴다.
+                        foreach (Transform bone in monster.GetComponentsInChildren<Transform>(true))
+                        {
+                            if (bone.name.EndsWith("Head", StringComparison.OrdinalIgnoreCase))
+                            {
+                                _head = bone;
+                                break;
+                            }
+                        }
+                    }
                 }
 
                 Vector3 rootPos = monster.position;
@@ -142,6 +170,20 @@ namespace CK.SemesterProject.Tutorial
                 {
                     headY = rootPos.y + Mathf.Clamp(defaultHeight, 1.2f, 2.2f);
                 }
+                // 무기나 자세 때문에 몸 전체의 중심은 한쪽으로 쏠린다. 머리 뼈가 있으면 체력바를 머리 바로 위 가운데에 둔다.
+                if (_head != null && _head.gameObject.activeInHierarchy)
+                {
+                    Vector3 head = _head.position;
+                    if ((head.x - rootPos.x) * (head.x - rootPos.x) + (head.z - rootPos.z) * (head.z - rootPos.z) < 4.0f)
+                    {
+                        headX = head.x;
+                        headZ = head.z;
+                        if (head.y - rootPos.y > 0.5f && head.y - rootPos.y < 3.0f)
+                        {
+                            return new Vector3(headX, head.y + HeadTopAboveBone + height, headZ);
+                        }
+                    }
+                }
 
                 return new Vector3(headX, headY + height, headZ);
             }
@@ -188,6 +230,43 @@ namespace CK.SemesterProject.Tutorial
             private Vector2 _moveStart;
             private Vector2 _moveTarget;
             private float _moveElapsed;
+            private CanvasGroup _group;
+            private bool _groupSearched;
+            private float _baseAlpha = 1f;
+            private float _introDelay;
+            private float _introElapsed = -1f;
+            private const float MaxIntroStep = 0.05f;
+
+            /// <summary>죽은 유닛의 흐림처럼, 등장 연출과 곱해지는 칸의 기본 투명도.</summary>
+            public void SetBaseAlpha(float alpha)
+            {
+                _baseAlpha = alpha;
+                if (_introElapsed < 0f)
+                {
+                    ApplyAlpha(1f);
+                }
+            }
+
+            /// <summary>칸이 옆에서 미끄러져 들어오며 나타나는 연출을 delay초 뒤에 시작한다.</summary>
+            public void BeginIntro(float delay)
+            {
+                _introDelay = Mathf.Max(0f, delay);
+                _introElapsed = 0f;
+                ApplyAlpha(0f);
+            }
+
+            private void ApplyAlpha(float intro)
+            {
+                if (!_groupSearched)
+                {
+                    _groupSearched = true;
+                    _group = _root != null ? _root.GetComponent<CanvasGroup>() : null;
+                }
+                if (_group != null)
+                {
+                    _group.alpha = _baseAlpha * intro;
+                }
+            }
 
             public void SetPositionOffset(Vector2 offset, float seconds)
             {
@@ -220,7 +299,7 @@ namespace CK.SemesterProject.Tutorial
                 }
             }
 
-            public void UpdatePosition(float seconds, bool reset)
+            public void UpdatePosition(float seconds, bool reset, Vector2 introOffset = default, float introSeconds = 0f)
             {
                 if (_rect == null)
                 {
@@ -232,11 +311,28 @@ namespace CK.SemesterProject.Tutorial
                     _moveStart = _originalPosition;
                     _moveTarget = _originalPosition;
                     _moveElapsed = 0f;
+                    _introElapsed = -1f;
+                    ApplyAlpha(1f);
                     return;
                 }
                 _moveElapsed += Time.unscaledDeltaTime;
                 float progress = seconds <= 0f ? 1f : Mathf.Clamp01(_moveElapsed / seconds);
-                _rect.anchoredPosition = Vector2.Lerp(_moveStart, _moveTarget, Mathf.SmoothStep(0f, 1f, progress));
+                Vector2 position = Vector2.Lerp(_moveStart, _moveTarget, Mathf.SmoothStep(0f, 1f, progress));
+                if (_introElapsed >= 0f)
+                {
+                    // 전투에 들어가며 생긴 긴 프레임 하나가 등장 연출을 통째로 건너뛰지 않게 한다.
+                    _introElapsed += Mathf.Min(Time.unscaledDeltaTime, MaxIntroStep);
+                    float intro = introSeconds <= 0f ? 1f : Mathf.Clamp01((_introElapsed - _introDelay) / introSeconds);
+                    // 빠르게 들어와 끝에서 느려진다.
+                    float eased = 1f - (1f - intro) * (1f - intro) * (1f - intro);
+                    position += introOffset * (1f - eased);
+                    ApplyAlpha(eased);
+                    if (intro >= 1f)
+                    {
+                        _introElapsed = -1f;
+                    }
+                }
+                _rect.anchoredPosition = position;
             }
         }
 
@@ -264,6 +360,12 @@ namespace CK.SemesterProject.Tutorial
         private float _enemyHeadBarHeight = 0.35f;
         [SerializeField, Tooltip("머리 위 체력바의 화면 위치 보정(px).")]
         private Vector2 _enemyHeadBarScreenOffset = Vector2.zero;
+        [SerializeField, Tooltip("보스 전용 체력바(머리 위에 뜨는 가로로 긴 바). 비우면 보스도 일반 체력바를 쓴다.")]
+        private EnemyHeadBar _bossHeadBar;
+        [SerializeField, Tooltip("보스 체력바만 화면에서 더 띄우는 거리(px). 바가 길어 머리에 붙어 보이지 않도록 일반 체력바보다 위에 둔다.")]
+        private Vector2 _bossHeadBarScreenOffset = new Vector2(0f, 26f);
+        [SerializeField, Tooltip("보스 체력바 옆에 쓰는 보스 이름. 비워도 된다.")]
+        private TMP_Text _bossHeadBarName;
         [SerializeField] private Slider _enemyCardHp;
         [SerializeField] private Slider _playerHp;
         [SerializeField] private Slider _playerMemory;
@@ -324,6 +426,12 @@ namespace CK.SemesterProject.Tutorial
         private Image _playerHpFill;
         [SerializeField, Tooltip("플레이어 메모리 채움(Filled) 이미지. 슬라이더(_playerMemory) 대신 쓸 수 있다.")]
         private Image _playerMemoryFill;
+        [SerializeField, Min(0), Tooltip("메모리 게이지의 칸 수. 메모리가 (최대 ÷ 칸 수)만큼 줄 때마다 위에서부터 한 칸씩 사라진다. 0이면 칸 없이 매끄럽게 줄어든다.")]
+        private int _memoryCellCount = 20;
+        [SerializeField, Range(0f, 1f), Tooltip("맨 아래 한 칸만 남았을 때의 채움 값(칸과 칸 사이 틈의 가운데). 게이지 그림에서 잰 값이다.")]
+        private float _memoryFirstCellFill = 0.0583f;
+        [SerializeField, Range(0f, 1f), Tooltip("칸 하나가 늘 때마다 더해지는 채움 값(칸 간격 ÷ 그림 높이).")]
+        private float _memoryCellStep = 0.04887f;
         [SerializeField, Tooltip("플레이어 폭주 에너지 채움(Filled) 이미지(0~100). 비우면 건너뛴다.")]
         private Image _playerRageFill;
         [SerializeField, Tooltip("적 이름 뒤에 [속성]을 붙일지. 새 배치본은 이름만 쓴다.")]
@@ -396,6 +504,12 @@ namespace CK.SemesterProject.Tutorial
         private float _turnSlotMoveSeconds = 0.12f;
         [SerializeField, Range(0f, 1f), Tooltip("죽은 유닛 슬롯의 투명도. 루트에 CanvasGroup이 있을 때 적용한다.")]
         private float _deadTurnSlotAlpha = 0.4f;
+        [SerializeField, Min(0f), Tooltip("전투가 시작될 때 턴 순서 칸이 위에서부터 하나씩 나타나는 간격(초). 0이면 한꺼번에 나타난다.")]
+        private float _turnSlotIntroStep = 0.08f;
+        [SerializeField, Min(0.01f), Tooltip("턴 순서 칸 하나가 나타나는 데 걸리는 초.")]
+        private float _turnSlotIntroSeconds = 0.28f;
+        [SerializeField, Tooltip("턴 순서 칸이 나타나기 시작하는 위치(px, 제자리 기준).")]
+        private Vector2 _turnSlotIntroOffset = new Vector2(-60f, 0f);
         [Header("Turn Order Portraits")]
         [SerializeField, Tooltip("플레이어(푸시아) 초상화")] private Sprite _playerTurnPortrait;
         [SerializeField, Tooltip("보스 초상화")] private Sprite _bossTurnPortrait;
@@ -426,10 +540,13 @@ namespace CK.SemesterProject.Tutorial
         [SerializeField, Min(0.01f), Tooltip("구역 배너가 사라지는 데 걸리는 초.")]
         private float _bannerFadeSeconds = 1.2f;
         private float _bannerStartedAt;
+        // 배너에 UI 애니메이션이 붙어 있으면 FieldHudPanels가 도착 시점에 띄우므로 여기서는 건드리지 않는다.
+        private bool _isAreaBannerAnimated;
 
         private UnityAction[] _selectActions;
         private UnityAction[] _targetActions;
         private UnityAction[] _commandActions;
+        private Button _backHintButton;
         private UnityEngine.UI.Image[][] _skillStars;
         private TMP_Text[] _skillLevels;
         private int _selectedCommand;
@@ -451,6 +568,46 @@ namespace CK.SemesterProject.Tutorial
         private Camera _mapCamera;
         private RenderTexture _mapTexture;
         private float _nextMapFrame;
+
+        private bool _holdsMenus;
+
+        /// <summary>
+        /// 켜면 플레이어 차례여도 커맨드·메모리 게이지를 띄우지 않고 입력도 받지 않는다(뒤로 가기 안내만 보인다).
+        /// 보스 설명처럼 화면을 덮는 안내가 떠 있는 동안 쓴다.
+        /// </summary>
+        public bool HoldsMenus
+        {
+            get => _holdsMenus;
+            set
+            {
+                if (_holdsMenus == value)
+                {
+                    return;
+                }
+                _holdsMenus = value;
+                if (_battle != null && _battle.Snapshot != null)
+                {
+                    RefreshBattle();
+                }
+            }
+        }
+
+        /// <summary>보이는 턴 순서 칸을 위에서부터 차례로 다시 등장시킨다. 전투 진입 패널이 켜지는 순간에 맞춰 부른다.</summary>
+        public void PlayTurnOrderIntro()
+        {
+            if (!isActiveAndEnabled || _turnSlots == null)
+            {
+                return;
+            }
+            int order = 0;
+            foreach (TurnSlot slot in _turnSlots)
+            {
+                if (slot != null && slot.Root != null && slot.Root.activeSelf)
+                {
+                    slot.BeginIntro(order++ * _turnSlotIntroStep);
+                }
+            }
+        }
 
         public int SelectedSkill => _selectedSkill;
         public bool HasSkillSelection => _hasSkillSelection;
@@ -484,6 +641,9 @@ namespace CK.SemesterProject.Tutorial
             {
                 HpBarDamageTrail.Attach(bar != null ? bar.Hp : null);
             }
+            HpBarDamageTrail.Attach(_bossHeadBar != null ? _bossHeadBar.Hp : null);
+            // 플레이어 체력바도 맞는 순간 한 번에 줄고, 뒤의 하얀 바가 따라 줄어든다.
+            EnemyHpFillTrail.Attach(_playerHpFill);
             _selectActions = new UnityAction[_skills.Length];
             CacheSkillButtonVisuals();
             for (int index = 0; index < _skills.Length; index++)
@@ -491,6 +651,8 @@ namespace CK.SemesterProject.Tutorial
                 int skillIndex = index;
                 _selectActions[index] = () => OnSkillButtonClicked(skillIndex);
                 _skills[index].onClick.AddListener(_selectActions[index]);
+                // 마우스를 올리면 키보드로 고른 것과 같이 선택되어 설명 패널이 뜬다.
+                BattleSkillHoverRelay.Attach(_skills[index].gameObject, () => OnSkillButtonHovered(skillIndex));
             }
             _targetActions = new UnityAction[_targets == null ? 0 : _targets.Length];
             for (int index = 0; index < _targetActions.Length; index++)
@@ -510,10 +672,24 @@ namespace CK.SemesterProject.Tutorial
                 if (_commands[index] != null)
                 {
                     _commands[index].onClick.AddListener(_commandActions[index]);
+                    // 마우스를 올리면 W/S로 고른 것과 같이 선택된다.
+                    BattleSkillHoverRelay.Attach(_commands[index].gameObject, () => OnCommandHovered(commandIndex));
+                }
+            }
+            if (_backHint != null)
+            {
+                _backHintButton = _backHint.GetComponent<Button>();
+                if (_backHintButton != null)
+                {
+                    _backHintButton.onClick.AddListener(ReturnToCommands);
                 }
             }
             _bannerStartedAt = Time.unscaledTime;
-            _areaBanner.alpha = 1f;
+            _isAreaBannerAnimated = _areaBanner.GetComponent<UIAnimationPlayer>() != null;
+            if (!_isAreaBannerAnimated)
+            {
+                _areaBanner.alpha = 1f;
+            }
             _areaBanner.interactable = false;
             _areaBanner.blocksRaycasts = false;
             _sprint.onClick.AddListener(_movement.ToggleSprint);
@@ -598,6 +774,10 @@ namespace CK.SemesterProject.Tutorial
         private void Update()
         {
             RefreshBattleIfChanged();
+            if (_holdsMenus)
+            {
+                return;
+            }
             Keyboard keyboard = Keyboard.current;
             if (!_battle.HasSelectedBattleTarget || !_battle.CanChooseAction || !GameInputFocus.HasFocus || keyboard == null)
             {
@@ -635,7 +815,8 @@ namespace CK.SemesterProject.Tutorial
             {
                 return;
             }
-            if (HasCommandMenu && keyboard.escapeKey.wasPressedThisFrame)
+            // 뒤로 가기: 화면 안내의 R 키, 또는 Esc
+            if (HasCommandMenu && (keyboard.escapeKey.wasPressedThisFrame || keyboard.rKey.wasPressedThisFrame))
             {
                 ReturnToCommands();
                 return;
@@ -656,11 +837,14 @@ namespace CK.SemesterProject.Tutorial
 
         private void LateUpdate()
         {
-            float fadeElapsed = Time.unscaledTime - _bannerStartedAt - _bannerHoldSeconds;
-            _areaBanner.alpha = 1f - Mathf.Clamp01(fadeElapsed / _bannerFadeSeconds);
-            if (_areaBanner.alpha <= 0f)
+            if (!_isAreaBannerAnimated)
             {
-                _areaBanner.gameObject.SetActive(false);
+                float fadeElapsed = Time.unscaledTime - _bannerStartedAt - _bannerHoldSeconds;
+                _areaBanner.alpha = 1f - Mathf.Clamp01(fadeElapsed / _bannerFadeSeconds);
+                if (_areaBanner.alpha <= 0f)
+                {
+                    _areaBanner.gameObject.SetActive(false);
+                }
             }
             _sprint.interactable = _movement.isActiveAndEnabled;
             _sprint.targetGraphic.color = _movement.IsSprinting || _movement.IsSprintToggled
@@ -733,7 +917,7 @@ namespace CK.SemesterProject.Tutorial
             {
                 if (slot != null)
                 {
-                    slot.UpdatePosition(_turnSlotMoveSeconds, reset);
+                    slot.UpdatePosition(_turnSlotMoveSeconds, reset, _turnSlotIntroOffset, _turnSlotIntroSeconds);
                 }
             }
         }
@@ -751,21 +935,26 @@ namespace CK.SemesterProject.Tutorial
             }
             Camera camera = Camera.main;
             int index = 0;
+            bool hasBossBar = _bossHeadBar != null && _bossHeadBar.Root != null;
+            bool isBossBarUsed = false;
             foreach (CombatantState unit in state.Combatants)
             {
                 if (unit.Data.Team != BattleTeam.Monster)
                 {
                     continue;
                 }
-                if (index >= _enemyHeadBars.Length)
+                // 보스는 가로로 긴 전용 체력바를 쓴다.
+                bool isBossBar = hasBossBar && !isBossBarUsed && unit.Data.BossProfile != null;
+                if (!isBossBar && index >= _enemyHeadBars.Length)
                 {
-                    break;
+                    continue;
                 }
-                EnemyHeadBar bar = _enemyHeadBars[index++];
+                EnemyHeadBar bar = isBossBar ? _bossHeadBar : _enemyHeadBars[index++];
                 if (bar == null || bar.Root == null)
                 {
                     continue;
                 }
+                isBossBarUsed |= isBossBar;
                 int displayedHp = _battle.GetDisplayedHp(unit);
                 if (bar.Hp != null)
                 {
@@ -780,8 +969,15 @@ namespace CK.SemesterProject.Tutorial
                 }
                 HpBarDamageTrail trail = bar.Hp != null ? bar.Hp.GetComponent<HpBarDamageTrail>() : null;
                 bool trailAnimating = trail != null && trail.IsAnimating;
+                // 프리팹 체력바는 채움 이미지를 따라가는 잔상을 쓴다.
+                EnemyHpFillTrail fillTrail = bar.Hp == null ? EnemyHpFillTrail.Attach(headView) : null;
+                trailAnimating |= fillTrail != null && fillTrail.IsAnimating;
                 // 쓰러뜨린 공격이 아직 닿지 않았거나 데미지 잔상 바가 내려가는 중이면 HP 바를 유지한다.
                 bool isGone = unit.IsDead && displayedHp <= 0 && !trailAnimating;
+                if (isBossBar && _bossHeadBarName != null)
+                {
+                    _bossHeadBarName.text = unit.Data.DisplayName;
+                }
                 if (isGone || camera == null || !_battle.TryGetMonsterTransform(unit.InstanceId, out Transform monster))
                 {
                     bar.Root.gameObject.SetActive(false);
@@ -805,7 +1001,8 @@ namespace CK.SemesterProject.Tutorial
                 }
                 Camera uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
                 if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(parent,
-                    (Vector2)screen + _enemyHeadBarScreenOffset, uiCamera, out Vector2 local))
+                    (Vector2)screen + _enemyHeadBarScreenOffset + (isBossBar ? _bossHeadBarScreenOffset : Vector2.zero),
+                    uiCamera, out Vector2 local))
                 {
                     bar.Root.gameObject.SetActive(false);
                     continue;
@@ -824,6 +1021,10 @@ namespace CK.SemesterProject.Tutorial
                     bar.Root.gameObject.SetActive(false);
                 }
             }
+            if (hasBossBar && !isBossBarUsed)
+            {
+                SetActiveIfNeeded(_bossHeadBar.Root.gameObject, false);
+            }
         }
 
         private void HideEnemyHeadBars()
@@ -838,6 +1039,22 @@ namespace CK.SemesterProject.Tutorial
                 {
                     bar.Root.gameObject.SetActive(false);
                 }
+            }
+            if (_bossHeadBar != null && _bossHeadBar.Root != null)
+            {
+                SetActiveIfNeeded(_bossHeadBar.Root.gameObject, false);
+            }
+        }
+
+        /// <summary>
+        /// 안내 팝업이 이 컴포넌트를 꺼 둔 동안에도 전투 상태가 바뀌면(대상 지정 등) 화면을 맞춘다.
+        /// 조준 표시만 뜨고 커맨드·메모리 게이지가 안 나오는 일을 막는다. 입력은 받지 않는다.
+        /// </summary>
+        public void RefreshWhileBlocked()
+        {
+            if (!enabled && gameObject.activeInHierarchy && _battle != null)
+            {
+                RefreshBattleIfChanged();
             }
         }
 
@@ -856,7 +1073,7 @@ namespace CK.SemesterProject.Tutorial
                 _selectedCommand = 0;
                 _couldChoose = false;
                 _previousTargetSelected = false;
-                _skillDetailsPanel.SetActive(false);
+                ResetBattlePanels();
                 return;
             }
             if (state != _previousSnapshot || _couldChoose != _battle.CanChooseAction
@@ -895,6 +1112,10 @@ namespace CK.SemesterProject.Tutorial
                 {
                     _commands[index].onClick.RemoveListener(_commandActions[index]);
                 }
+            }
+            if (_backHintButton != null)
+            {
+                _backHintButton.onClick.RemoveListener(ReturnToCommands);
             }
             _sprint.onClick.RemoveListener(_movement.ToggleSprint);
             _fieldAttack.onClick.RemoveListener(InitiateFieldBattle);
@@ -953,6 +1174,77 @@ namespace CK.SemesterProject.Tutorial
                 }
             }
             return from;
+        }
+
+        private void OnCommandHovered(int index)
+        {
+            if (_holdsMenus || !IsCommandPhase || !GameInputFocus.HasFocus || index == _selectedCommand || !_battle.CanChooseAction
+                || !_battle.HasSelectedBattleTarget || index < 0 || index >= _commands.Length
+                || _commands[index] == null || !_commands[index].gameObject.activeSelf)
+            {
+                return;
+            }
+            _selectedCommand = index;
+            RefreshBattle();
+        }
+
+        private void OnSkillButtonHovered(int index)
+        {
+            if (IsCommandPhase || !GameInputFocus.HasFocus || (_hasSkillSelection && index == _selectedSkill))
+            {
+                return;
+            }
+            SelectSkill(index);
+        }
+
+        // 디자이너 UI 애니메이션(UIAnimationPlayer)이 붙은 패널은 열림·닫힘 연출을 거쳐 켜고 끈다.
+        internal static void SetShown(GameObject target, bool shown)
+        {
+            if (target == null)
+            {
+                return;
+            }
+            UIAnimationPlayer player = target.GetComponent<UIAnimationPlayer>();
+            if (player == null || !player.enabled)
+            {
+                if (target.activeSelf != shown)
+                {
+                    target.SetActive(shown);
+                }
+                return;
+            }
+            if (shown)
+            {
+                player.Open();
+            }
+            else if (target.activeInHierarchy)
+            {
+                player.Close();
+            }
+            else if (target.activeSelf)
+            {
+                target.SetActive(false);
+            }
+        }
+
+        // 전투가 끝나 부모가 꺼지는 동안 닫히던 패널은 켜진 채 남는다. 다음 전투가 그 상태로 시작하지 않게 꺼 둔다.
+        private void ResetBattlePanels()
+        {
+            SetActiveIfNeeded(_skillDetailsPanel, false);
+            SetActiveIfNeeded(_commandPanel, false);
+            SetActiveIfNeeded(_backHint, false);
+            foreach (GameObject item in _playerTurnOnlyObjects)
+            {
+                SetActiveIfNeeded(item, false);
+            }
+        }
+
+        internal static void SetActiveIfNeeded(GameObject target, bool active)
+        {
+            if (target != null && target.activeSelf != active)
+            {
+                target.SetActive(active);
+            }
         }
 
         // 실행 버튼이 따로 없는 배치본에서는 이미 고른 스킬을 한 번 더 누르면 사용한다.
@@ -1016,7 +1308,7 @@ namespace CK.SemesterProject.Tutorial
         public void ExecuteCommand(int index)
         {
             RefreshBattle();
-            if (!IsCommandPhase || !_battle.HasSelectedBattleTarget || !_battle.CanChooseAction
+            if (_holdsMenus || !IsCommandPhase || !_battle.HasSelectedBattleTarget || !_battle.CanChooseAction
                 || index < 0 || index >= _commands.Length || !_commands[index].interactable)
             {
                 return;
@@ -1123,18 +1415,15 @@ namespace CK.SemesterProject.Tutorial
             {
                 _hasSkillSelection = false;
             }
-            _skillDetailsPanel.SetActive(!IsCommandPhase && _hasSkillSelection && _couldChoose && _battle.HasSelectedBattleTarget);
+            SetShown(_skillDetailsPanel, !IsCommandPhase && _hasSkillSelection && _couldChoose && _battle.HasSelectedBattleTarget);
             CombatantState player = state.Combatants.First(unit => unit.Data.Team == BattleTeam.Player);
             CombatantState[] enemies = state.Combatants.Where(unit => unit.Data.Team == BattleTeam.Monster).ToArray();
             CombatantState target = enemies.FirstOrDefault(unit => unit.InstanceId == _battle.TargetId) ?? enemies[0];
-            bool isPlayerTurnShown = _couldChoose && _battle.HasSelectedBattleTarget;
+            bool isPlayerTurnShown = _couldChoose && _battle.HasSelectedBattleTarget && !_holdsMenus;
             _playerTurn.SetActive(isPlayerTurnShown);
             foreach (GameObject item in _playerTurnOnlyObjects)
             {
-                if (item != null && item.activeSelf != isPlayerTurnShown)
-                {
-                    item.SetActive(isPlayerTurnShown);
-                }
+                SetShown(item, isPlayerTurnShown);
             }
             // 몬스터 공격이 닿기 전에는 맞기 전 HP를 보여 준다.
             int playerHp = _battle.GetDisplayedHp(player);
@@ -1147,7 +1436,7 @@ namespace CK.SemesterProject.Tutorial
                 SetBar(_playerMemory, player.Memory, player.Data.MaxMemory);
             }
             SetFill(_playerHpFill, playerHp, player.Data.MaxHp);
-            SetFill(_playerMemoryFill, player.Memory, player.Data.MaxMemory);
+            SetMemoryFill(player.Memory, player.Data.MaxMemory);
             SetFill(_playerRageFill, player.RageEnergy, 100);
             if (_enemyHp != null)
             {
@@ -1280,6 +1569,7 @@ namespace CK.SemesterProject.Tutorial
             {
                 return;
             }
+            bool isTurnOrderIntro = !_turnOrderShown;
             _turnOrderShown = true;
             // 속도(Memory)와 행동 순서(TurnOrder)를 기반으로 다음 차례 큐를 구성한다.
             var turnOrderUnits = new List<CombatantState>();
@@ -1362,16 +1652,17 @@ namespace CK.SemesterProject.Tutorial
                 if (slot.Root != null)
                 {
                     slot.Root.SetActive(unit != null);
-                    CanvasGroup group = slot.Root.GetComponent<CanvasGroup>();
-                    if (group != null)
-                    {
-                        group.alpha = unit != null && unit.IsDead ? _deadTurnSlotAlpha : 1f;
-                    }
                 }
                 slot.SetPositionOffset(highlighted ? _turnSlotActiveOffset : Vector2.zero, _turnSlotMoveSeconds);
                 if (unit == null || !isActiveAndEnabled)
                 {
                     slot.UpdatePosition(_turnSlotMoveSeconds, true);
+                }
+                slot.SetBaseAlpha(unit != null && unit.IsDead ? _deadTurnSlotAlpha : 1f);
+                if (isTurnOrderIntro && unit != null && isActiveAndEnabled)
+                {
+                    // 전투가 시작되면 위 칸부터 차례로 나타난다.
+                    slot.BeginIntro(index * _turnSlotIntroStep);
                 }
                 if (slot.Highlight != null)
                 {
@@ -1452,7 +1743,7 @@ namespace CK.SemesterProject.Tutorial
             if (_commandPanel != null)
             {
                 // 배치본에서는 커맨드 묶음이 플레이어 턴 오브젝트의 자식이 아니라서 직접 숨긴다.
-                _commandPanel.SetActive(IsCommandPhase && _couldChoose && _battle.HasSelectedBattleTarget);
+                SetShown(_commandPanel, IsCommandPhase && _couldChoose && _battle.HasSelectedBattleTarget && !_holdsMenus);
             }
             if (_skillPanel != null)
             {
@@ -1466,7 +1757,10 @@ namespace CK.SemesterProject.Tutorial
             {
                 return;
             }
-            _backHint.SetActive(!IsCommandPhase);
+            if (!_holdsMenus)
+            {
+                SetShown(_backHint, !IsCommandPhase);
+            }
             if (_skillNavigationHint != null)
             {
                 _skillNavigationHint.text = IsCommandPhase
@@ -1619,6 +1913,24 @@ namespace CK.SemesterProject.Tutorial
             {
                 fill.fillAmount = maximum > 0 ? Mathf.Clamp01((float)value / maximum) : 0f;
             }
+        }
+
+        // 메모리 게이지는 칸 단위로만 줄어든다. 쓰다 만 칸은 남겨 두고, 한 칸 분량을 다 쓰면 위에서부터 사라진다.
+        private void SetMemoryFill(int value, int maximum)
+        {
+            if (_playerMemoryFill == null)
+            {
+                return;
+            }
+            if (_memoryCellCount <= 0 || maximum <= 0)
+            {
+                SetFill(_playerMemoryFill, value, maximum);
+                return;
+            }
+            int cells = Mathf.Clamp(Mathf.CeilToInt((float)value * _memoryCellCount / maximum), 0, _memoryCellCount);
+            _playerMemoryFill.fillAmount = cells <= 0 ? 0f
+                : cells >= _memoryCellCount ? 1f
+                : Mathf.Clamp01(_memoryFirstCellFill + (cells - 1) * _memoryCellStep);
         }
 
         private static void SetBar(Slider bar, int value, int maximum)

@@ -86,6 +86,8 @@ namespace CK.SemesterProject.LevelDesign
 
         /// <summary>목표 문구나 목표 위치가 바뀌었을 때.</summary>
         public event System.Action ObjectiveChanged;
+        /// <summary>위치 문구가 바뀌었을 때(새 장소에 도착했을 때).</summary>
+        public event System.Action AreaChanged;
 
         private void Awake()
         {
@@ -204,6 +206,7 @@ namespace CK.SemesterProject.LevelDesign
             {
                 _bannerAreaNameEnglishText.text = AreaNameEnglish;
             }
+            AreaChanged?.Invoke();
         }
 
         public void SetStory(string number, string title, string englishTitle)

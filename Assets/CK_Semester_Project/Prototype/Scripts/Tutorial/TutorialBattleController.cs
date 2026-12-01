@@ -73,6 +73,10 @@ namespace CK.SemesterProject.Tutorial
         private float _attackCameraReturnSpeed = 11f;
         [SerializeField, Range(0.2f, 3f), Tooltip("몬스터 처치 후 HP 바 감소·잔상 연출을 보여 주고 전투를 종료하기까지의 대기 시간(초)")]
         private float _finishDelaySeconds = 1.15f;
+        [SerializeField, Min(0f), Tooltip("전투가 끝난 뒤 전투 종료 패널을 보여 주는 최소 시간(초). 이 시간이 지나야 필드로 돌아가는 전환이 시작된다.")]
+        private float _finishMinSeconds = 1.4f;
+        [SerializeField, Min(0f), Tooltip("전투에 들어가기 전에 필드 UI의 닫힘 애니메이션을 보여 주는 시간(초). 0이면 기다리지 않는다.")]
+        private float _fieldCloseSeconds = 0.2f;
         [Header("Battle Setup")]
         [SerializeField, Min(1), Tooltip("DT 미제공 몬스터의 임시 HP. 밸런스 확정값이 아닙니다.")]
         private int _monsterHp = 600;
@@ -172,6 +176,9 @@ namespace CK.SemesterProject.Tutorial
         [Header("Cheat (Editor/Development)")]
         [SerializeField, Tooltip("치트 키 사용. 켜 두면 에디터와 빌드(exe) 모두에서 동작합니다. 배포용 빌드에서는 끄세요")]
         private bool _enableCheats = true;
+        [Header("대상 지정")]
+        [SerializeField, Tooltip("살아 있는 적이 하나뿐이면 플레이어 차례에 클릭 없이 그 적을 대상으로 지정한다.")]
+        private bool _autoSelectsOnlyTarget = true;
         [SerializeField, Tooltip("누르면 플레이어 폭주 게이지를 채웁니다(특수·궁극기 테스트용)")]
         private Key _rageCheatKey = Key.F9;
         [SerializeField, Range(0, 90), Tooltip("치트로 채울 폭주 값. 91 이상은 폭주(과열)로 행동 불능이 되므로 90까지")]
@@ -413,6 +420,47 @@ namespace CK.SemesterProject.Tutorial
         public string TargetId => _targetId;
         public bool HasSelectedBattleTarget { get; private set; }
         public bool CanChooseAction => CanInput(Snapshot);
+        /// <summary>켜 두면 몬스터가 자기 차례에도 행동을 시작하지 않고 기다린다. 보스 설명 화면이 떠 있는 동안 쓴다.</summary>
+        public bool HoldsMonsterTurns { get; set; }
+        /// <summary>전투 안내 팝업이 뜨기를 기다리는 동안 몬스터가 먼저 행동하지 않게 한다. 안내가 뜨면 풀린다.</summary>
+        public bool HoldsMonsterTurnsForGuide { get; set; }
+        /// <summary>전투 진입·종료 화면 전환(깨짐, 줄무늬)이 아직 화면을 덮고 있는지.</summary>
+        public bool IsTransitionPlaying => _transitionPlayer != null && _transitionPlayer.IsPlaying;
+        /// <summary>이번 전투의 기본 카메라 구도(전투 진입 때 정한 자리).</summary>
+        public Pose BattleCameraPose => _battleCameraPose;
+        /// <summary>전투마다 새로 만들어지는 값. 같은 프레임에 전투가 끝나고 다시 시작돼도 서로 다른 전투임을 알 수 있다.</summary>
+        public object BattleIdentity => _session;
+        /// <summary>
+        /// 전투 밖에서 보여 줄 폭주 에너지. 다음 전투가 시작할 값과 같다
+        /// (자원 무제한 설정이면 과열 직전 값으로 유지되고, 아니면 0에서 시작한다).
+        /// </summary>
+        public int FieldRageEnergy => _unlimitedPlayerResources ? BattleCombatRules.OverheatThreshold - 1 : 0;
+
+        private bool _hasCameraOverride;
+        private Vector3 _cameraOverridePosition;
+        private Quaternion _cameraOverrideRotation = Quaternion.identity;
+        private float _cameraOverrideFieldOfView;
+
+        /// <summary>전투의 기본 화각(도).</summary>
+        public float BattleFieldOfView => _battleFieldOfView;
+
+        /// <summary>
+        /// 전투 카메라를 잠시 바깥(보스 등장 연출 등)에서 정한 자리에 둔다. 매 프레임 불러 움직일 수 있다.
+        /// fieldOfView가 0 이하면 화각은 건드리지 않는다.
+        /// </summary>
+        public void SetCameraOverride(Vector3 position, Quaternion rotation, float fieldOfView = 0f)
+        {
+            _hasCameraOverride = true;
+            _cameraOverridePosition = position;
+            _cameraOverrideRotation = rotation;
+            _cameraOverrideFieldOfView = fieldOfView;
+        }
+
+        /// <summary>카메라를 전투의 기본 구도 계산으로 돌려준다.</summary>
+        public void ClearCameraOverride()
+        {
+            _hasCameraOverride = false;
+        }
 
         public int GetInvestmentCost(int stage)
         {
@@ -581,7 +629,7 @@ namespace CK.SemesterProject.Tutorial
                 if (_finishDelayRemaining < 0f)
                 {
                     float elapsedSinceDamage = Time.unscaledTime - _lastEnemyDamageTime;
-                    _finishDelayRemaining = Mathf.Max(0.45f, _finishDelaySeconds - elapsedSinceDamage);
+                    _finishDelayRemaining = Mathf.Max(0.45f, _finishMinSeconds, _finishDelaySeconds - elapsedSinceDamage);
                 }
                 _finishDelayRemaining -= Time.unscaledDeltaTime;
                 if (_finishDelayRemaining <= 0f)
@@ -649,7 +697,7 @@ namespace CK.SemesterProject.Tutorial
                 _elapsed = 0;
                 RefreshUI();
             }
-            else if (_elapsed >= _actionSeconds && snapshot.Phase == BattlePhase.AwaitingAction
+            else if (_elapsed >= _actionSeconds && snapshot.Phase == BattlePhase.AwaitingAction && !HoldsMonsterTurns && !HoldsMonsterTurnsForGuide
                 && snapshot.CurrentActorId != "player" && _ai.TryChooseAction(_session, out BattleActionRequest request))
             {
                 Submit(request);
@@ -673,10 +721,20 @@ namespace CK.SemesterProject.Tutorial
             }
             SetBattleCameraActive(_debugBattleCamera);
             UpdateHitImpulse();
+            AutoSelectOnlyTarget();
             // 컷신 재생 중에는 Cinemachine Brain이 카메라를 쥐고 있으므로 전투 카메라를 움직이지 않는다.
             if (IsSkillCutscenePlaying || (_sequenceRunner != null && _sequenceRunner.IsSlashCameraActive)
                 || !_isBattleCameraActive || UpdateCinematicCamera())
             {
+                return;
+            }
+            if (_hasCameraOverride)
+            {
+                _camera.transform.SetPositionAndRotation(_cameraOverridePosition, _cameraOverrideRotation);
+                if (_cameraOverrideFieldOfView > 0f)
+                {
+                    _camera.fieldOfView = _cameraOverrideFieldOfView;
+                }
                 return;
             }
             UpdateLockOnPoint();
@@ -1056,12 +1114,58 @@ namespace CK.SemesterProject.Tutorial
             return nearest;
         }
 
+        /// <summary>전투에 들어가기 직전, 필드 UI가 닫힘 애니메이션을 재생하도록 알린다.</summary>
+        public event Action BattleEntryStarting;
+        /// <summary>닫힘 애니메이션을 기다린 뒤 전투에 들어가지 못했을 때. 닫은 필드 UI를 다시 열어야 한다.</summary>
+        public event Action BattleEntryCancelled;
+
+        private bool _isEntryDelayed;
+
+        private bool IsBattleStartAllowed(EnemyStateMachine enemy)
+        {
+            return enabled && _playerData != null && !IsInBattle && Time.time >= _encounterCooldown
+                && enemy != null && enemy.isActiveAndEnabled && _enemies.Contains(enemy)
+                && !IsFieldEventPlaying();
+        }
+
         public bool BeginBattle(EnemyStateMachine enemy, BattleEntryCondition entry,
             IReadOnlyList<EnemyStateMachine> members = null)
         {
-            if (!enabled || _playerData == null || IsInBattle || Time.time < _encounterCooldown
-                || enemy == null || !enemy.isActiveAndEnabled || !_enemies.Contains(enemy)
-                || IsFieldEventPlaying())
+            if (_isEntryDelayed)
+            {
+                return false;
+            }
+            // 필드 UI가 떠 있고 닫힘 애니메이션을 맡은 쪽이 있으면, 그것이 끝날 때까지 잠깐 기다렸다가 전투에 들어간다.
+            if (_fieldCloseSeconds > 0f && BattleEntryStarting != null && isActiveAndEnabled
+                && _fieldUI != null && _fieldUI.activeInHierarchy && IsBattleStartAllowed(enemy))
+            {
+                StartCoroutine(BeginBattleAfterFieldClose(enemy, entry, members));
+                return true;
+            }
+            return BeginBattleNow(enemy, entry, members);
+        }
+
+        private System.Collections.IEnumerator BeginBattleAfterFieldClose(EnemyStateMachine enemy, BattleEntryCondition entry,
+            IReadOnlyList<EnemyStateMachine> members)
+        {
+            _isEntryDelayed = true;
+            BattleEntryStarting?.Invoke();
+            float until = Time.unscaledTime + _fieldCloseSeconds;
+            while (Time.unscaledTime < until)
+            {
+                yield return null;
+            }
+            _isEntryDelayed = false;
+            if (!BeginBattleNow(enemy, entry, members))
+            {
+                BattleEntryCancelled?.Invoke();
+            }
+        }
+
+        private bool BeginBattleNow(EnemyStateMachine enemy, BattleEntryCondition entry,
+            IReadOnlyList<EnemyStateMachine> members = null)
+        {
+            if (!IsBattleStartAllowed(enemy))
             {
                 return false;
             }
@@ -1448,6 +1552,34 @@ namespace CK.SemesterProject.Tutorial
             {
                 PlayerSessionState.ResetSession();
                 UnityEngine.SceneManagement.SceneManager.LoadScene(scene);
+            }
+        }
+
+        // 살아 있는 적이 하나뿐이면 고를 것이 없으므로, 플레이어 차례가 오면 클릭 없이 바로 그 적을 대상으로 지정한다.
+        // 진입 UI 연출이나 안내 팝업·보스 설명을 기다리는 동안에는 미룬다.
+        private void AutoSelectOnlyTarget()
+        {
+            if (!_autoSelectsOnlyTarget || HasSelectedBattleTarget || HoldsMonsterTurns || HoldsMonsterTurnsForGuide
+                || BattleHudPanels.IsEntryAnimating || !CanInput(Snapshot))
+            {
+                return;
+            }
+            int only = -1;
+            for (int index = 0; index < _encounterMembers.Length; index++)
+            {
+                string id = GetMonsterId(index);
+                if (Snapshot.Combatants.Any(unit => unit.InstanceId == id && unit.Hp > 0))
+                {
+                    if (only >= 0)
+                    {
+                        return;
+                    }
+                    only = index;
+                }
+            }
+            if (only >= 0)
+            {
+                SelectTarget(only);
             }
         }
 
