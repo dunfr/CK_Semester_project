@@ -147,7 +147,7 @@ public static class OrbRefEffects
             // ===== Dome surroundings (group 04B, scaled x3) =====
             var dome = Group("04B");
             float inv = 1f / dome.localScale.x;
-            var sur = Fresh(dome, SurroundName, Vector3.one * inv);
+            var sur = Fresh(dome.Find("Timeline Burst Motion") ?? dome, SurroundName, Vector3.one * inv);
 
             // swoosh ribbons
             float[] ry = { 3.3f, 2.4f, 4.3f }, rr = { 4.7f, 4.1f, 3.7f }, tx = { 12, -9, 17 }, tz = { 8, 14, -11 }, spin = { 230, -190, 280 };
