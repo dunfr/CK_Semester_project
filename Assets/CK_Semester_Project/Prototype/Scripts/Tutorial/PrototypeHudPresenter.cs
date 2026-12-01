@@ -250,9 +250,40 @@ namespace CK.SemesterProject.Tutorial
             /// <summary>칸이 옆에서 미끄러져 들어오며 나타나는 연출을 delay초 뒤에 시작한다.</summary>
             public void BeginIntro(float delay)
             {
+                _hasShift = false;
                 _introDelay = Mathf.Max(0f, delay);
                 _introElapsed = 0f;
                 ApplyAlpha(0f);
+            }
+
+            private bool _hasShift;
+            private Vector2 _shiftOffset;
+            private float _shiftSeconds;
+            private bool _shiftFades;
+
+            /// <summary>배치본에서 칸이 놓인 자리.</summary>
+            public bool TryGetDesignPosition(out Vector2 position)
+            {
+                position = _originalPosition;
+                return _rect != null;
+            }
+
+            /// <summary>
+            /// 차례가 넘어갈 때: 칸이 offset만큼 떨어진 자리(바로 아래 칸)에서 제자리로 밀려 올라온다.
+            /// fades면 새로 들어오는 칸처럼 투명한 상태에서 나타난다.
+            /// </summary>
+            public void BeginShift(Vector2 offset, float seconds, float delay, bool fades)
+            {
+                _hasShift = true;
+                _shiftOffset = offset;
+                _shiftSeconds = seconds;
+                _shiftFades = fades;
+                _introDelay = Mathf.Max(0f, delay);
+                _introElapsed = 0f;
+                if (fades)
+                {
+                    ApplyAlpha(0f);
+                }
             }
 
             private void ApplyAlpha(float intro)
@@ -322,14 +353,16 @@ namespace CK.SemesterProject.Tutorial
                 {
                     // 전투에 들어가며 생긴 긴 프레임 하나가 등장 연출을 통째로 건너뛰지 않게 한다.
                     _introElapsed += Mathf.Min(Time.unscaledDeltaTime, MaxIntroStep);
-                    float intro = introSeconds <= 0f ? 1f : Mathf.Clamp01((_introElapsed - _introDelay) / introSeconds);
+                    float duration = _hasShift ? _shiftSeconds : introSeconds;
+                    float intro = duration <= 0f ? 1f : Mathf.Clamp01((_introElapsed - _introDelay) / duration);
                     // 빠르게 들어와 끝에서 느려진다.
                     float eased = 1f - (1f - intro) * (1f - intro) * (1f - intro);
-                    position += introOffset * (1f - eased);
-                    ApplyAlpha(eased);
+                    position += (_hasShift ? _shiftOffset : introOffset) * (1f - eased);
+                    ApplyAlpha(_hasShift && !_shiftFades ? 1f : eased);
                     if (intro >= 1f)
                     {
                         _introElapsed = -1f;
+                        _hasShift = false;
                     }
                 }
                 _rect.anchoredPosition = position;
@@ -510,6 +543,11 @@ namespace CK.SemesterProject.Tutorial
         private float _turnSlotIntroSeconds = 0.28f;
         [SerializeField, Tooltip("턴 순서 칸이 나타나기 시작하는 위치(px, 제자리 기준).")]
         private Vector2 _turnSlotIntroOffset = new Vector2(-60f, 0f);
+        [SerializeField, Min(0f), Tooltip("차례가 넘어갈 때 턴 순서 칸들이 한 칸씩 밀려 올라오는 시간(초). 0이면 즉시 바뀐다.")]
+        private float _turnSlotShiftSeconds = 0.32f;
+        [SerializeField, Min(0f), Tooltip("차례가 넘어갈 때 위 칸부터 차례로 움직이기 시작하는 간격(초)")]
+        private float _turnSlotShiftStep = 0.04f;
+        private readonly List<string> _previousTurnOrder = new List<string>();
         [Header("Turn Order Portraits")]
         [SerializeField, Tooltip("플레이어(푸시아) 초상화")] private Sprite _playerTurnPortrait;
         [SerializeField, Tooltip("보스 초상화")] private Sprite _bossTurnPortrait;
@@ -1606,6 +1644,13 @@ namespace CK.SemesterProject.Tutorial
             int nextRoundIndex = 0;
             while (turnOrderUnits.Count < visibleSlotCount)
             {
+                // 칸 수는 살아 있는 유닛 수와 같으므로, 아직 목록에 없는 유닛부터 채워 같은 유닛이 두 번 보이지 않게 한다.
+                CombatantState missing = roundOrder.FirstOrDefault(unit => !turnOrderUnits.Contains(unit));
+                if (missing != null)
+                {
+                    turnOrderUnits.Add(missing);
+                    continue;
+                }
                 turnOrderUnits.Add(roundOrder[nextRoundIndex % roundOrder.Count]);
                 nextRoundIndex++;
             }
@@ -1640,6 +1685,22 @@ namespace CK.SemesterProject.Tutorial
                 turnOrderUnits = arranged;
             }
 
+            // 차례가 넘어가 순서가 달라지면, 자리가 바뀐 칸만 예전 자리에서 새 자리로 미끄러진다.
+            // 목록에 없던 유닛은 한 칸 아래에서 나타나며 들어온다. 자리가 그대로인 칸은 움직이지 않는다
+            // (적이 쓰러져 맨 아래 칸만 사라질 때 전체가 다시 움직이지 않게).
+            bool isTurnOrderShift = !isTurnOrderIntro && _turnSlotShiftSeconds > 0f && isActiveAndEnabled
+                && !turnOrderUnits.Select(unit => unit.InstanceId).SequenceEqual(_previousTurnOrder);
+            var previousTurnOrder = new List<string>(_previousTurnOrder);
+            _previousTurnOrder.Clear();
+            _previousTurnOrder.AddRange(turnOrderUnits.Select(unit => unit.InstanceId));
+            int shiftOrder = 0;
+            Vector2 shiftOffset = new Vector2(0f, -110f);
+            if (_turnSlots.Length > 1 && _turnSlots[0] != null && _turnSlots[1] != null
+                && _turnSlots[0].TryGetDesignPosition(out Vector2 firstSlot) && _turnSlots[1].TryGetDesignPosition(out Vector2 secondSlot))
+            {
+                shiftOffset = secondSlot - firstSlot;
+            }
+
             for (int index = 0; index < _turnSlots.Length; index++)
             {
                 TurnSlot slot = _turnSlots[index];
@@ -1663,6 +1724,22 @@ namespace CK.SemesterProject.Tutorial
                 {
                     // 전투가 시작되면 위 칸부터 차례로 나타난다.
                     slot.BeginIntro(index * _turnSlotIntroStep);
+                }
+                else if (isTurnOrderShift && unit != null)
+                {
+                    int previousIndex = previousTurnOrder.IndexOf(unit.InstanceId);
+                    if (previousIndex != index)
+                    {
+                        Vector2 from = shiftOffset;
+                        // 행동을 마치고 뒤로 간 유닛은 위아래로 엇갈려 지나가지 않고, 새로 줄을 서듯 아래에서 나타난다.
+                        bool isNew = previousIndex < index || previousIndex >= _turnSlots.Length || _turnSlots[previousIndex] == null;
+                        if (!isNew && slot.TryGetDesignPosition(out Vector2 here)
+                            && _turnSlots[previousIndex].TryGetDesignPosition(out Vector2 there))
+                        {
+                            from = there - here;
+                        }
+                        slot.BeginShift(from, _turnSlotShiftSeconds, shiftOrder++ * _turnSlotShiftStep, isNew);
+                    }
                 }
                 if (slot.Highlight != null)
                 {
