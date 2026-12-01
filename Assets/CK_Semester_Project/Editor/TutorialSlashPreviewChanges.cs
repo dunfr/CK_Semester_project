@@ -17,7 +17,8 @@ namespace CK.SemesterProject.Editor
         private static readonly string[] DrivenPose =
             { "m_LocalPosition", "m_LocalRotation", "m_LocalEulerAnglesHint" };
 
-        internal static List<string> Describe(GameObject rig, string prefabPath)
+        internal static List<string> Describe(GameObject rig, string prefabPath,
+            System.Func<Object, string, bool> isPreviewValue = null)
         {
             var changes = new List<string>();
             if (rig == null)
@@ -47,13 +48,17 @@ namespace CK.SemesterProject.Editor
             }
 
             var driven = FindDrivenProperties(rig);
-            foreach (var (target, properties) in FindEditedProperties(rig, driven))
+            foreach (var (target, properties) in FindEditedProperties(rig, driven, isPreviewValue))
             {
                 Transform transform = target is Component component ? component.transform : ((GameObject)target).transform;
                 changes.Add($"값 수정: {target.GetType().Name} ({GetPath(rig, transform)}) {properties.Count}개");
             }
 
             var director = rig.GetComponent<PlayableDirector>();
+            if (director == null)
+            {
+                return changes;
+            }
             if (FindExposedReferences(director).prefabOverride)
             {
                 changes.Add("타임라인 클립 대상 연결 변경");
@@ -66,13 +71,14 @@ namespace CK.SemesterProject.Editor
             return changes;
         }
 
-        internal static void Apply(GameObject rig, string prefabPath)
+        internal static void Apply(GameObject rig, string prefabPath,
+            System.Func<Object, string, bool> isPreviewValue = null)
         {
             // 프리팹을 저장하면 인스턴스 루트의 플래그가 에셋 값으로 돌아가, 프리뷰가 씬에 저장될 수 있다.
             HideFlags flags = rig.hideFlags;
             try
             {
-                ApplyChanges(rig, prefabPath);
+                ApplyChanges(rig, prefabPath, isPreviewValue);
             }
             finally
             {
@@ -80,7 +86,8 @@ namespace CK.SemesterProject.Editor
             }
         }
 
-        private static void ApplyChanges(GameObject rig, string prefabPath)
+        private static void ApplyChanges(GameObject rig, string prefabPath,
+            System.Func<Object, string, bool> isPreviewValue)
         {
             foreach (var removed in PrefabUtility.GetRemovedGameObjects(rig))
             {
@@ -103,7 +110,7 @@ namespace CK.SemesterProject.Editor
             }
 
             var driven = FindDrivenProperties(rig);
-            foreach (var (target, properties) in FindEditedProperties(rig, driven))
+            foreach (var (target, properties) in FindEditedProperties(rig, driven, isPreviewValue))
             {
                 // 프리뷰가 덮어쓴 값이 섞일 수 있으므로 사용자가 바꾼 속성만 하나씩 반영한다.
                 foreach (string path in properties)
@@ -119,6 +126,10 @@ namespace CK.SemesterProject.Editor
 
             // 추가한 오브젝트가 프리팹에 먼저 들어가야 그 오브젝트를 가리키는 연결을 저장할 수 있다.
             var director = rig.GetComponent<PlayableDirector>();
+            if (director == null)
+            {
+                return;
+            }
             SerializedProperty references = FindExposedReferences(director);
             if (references.prefabOverride)
             {
@@ -184,14 +195,14 @@ namespace CK.SemesterProject.Editor
         }
 
         private static List<(Object target, List<string> properties)> FindEditedProperties(
-            GameObject rig, Dictionary<Object, HashSet<string>> driven)
+            GameObject rig, Dictionary<Object, HashSet<string>> driven, System.Func<Object, string, bool> isPreviewValue)
         {
             var result = new List<(Object, List<string>)>();
             foreach (var objectOverride in PrefabUtility.GetObjectOverrides(rig, false))
             {
                 Object target = objectOverride.instanceObject;
-                // 루트의 이름·위치와 Director 설정은 프리뷰용 값이다. Director 연결은 따로 저장한다.
-                if (target == null || target == rig || target == rig.transform || target is PlayableDirector)
+                // 루트의 이름·위치·회전과 Director 설정은 프리뷰용 값이다. Director 연결은 따로 저장한다.
+                if (target == null || target == rig || target is PlayableDirector)
                 {
                     continue;
                 }
@@ -209,7 +220,10 @@ namespace CK.SemesterProject.Editor
                 while (property.Next(enterChildren))
                 {
                     enterChildren = property.propertyType == SerializedPropertyType.Generic;
-                    if (!enterChildren && property.prefabOverride && !IsDriven(excluded, property.propertyPath))
+                    // 루트 Transform에서는 크기만 프리팹에 저장할 수 있는 값이다.
+                    if (!enterChildren && property.prefabOverride && !IsDriven(excluded, property.propertyPath)
+                        && (target != rig.transform || property.propertyPath == "m_LocalScale")
+                        && (isPreviewValue == null || !isPreviewValue(target, property.propertyPath)))
                     {
                         properties.Add(property.propertyPath);
                     }
@@ -253,7 +267,7 @@ namespace CK.SemesterProject.Editor
             }
 
             var director = rig.GetComponent<PlayableDirector>();
-            if (director.playableAsset is not TimelineAsset timeline)
+            if (director == null || director.playableAsset is not TimelineAsset timeline)
             {
                 return driven;
             }

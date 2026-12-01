@@ -62,7 +62,8 @@ namespace CK.SemesterProject.Editor
                 return;
             }
 
-            if (!TryClose())
+            // 두 프리뷰의 출력 카메라가 겹치지 않게 차징 프리뷰도 닫는다.
+            if (!TryClose() || !TutorialChargePreviewWindow.TryStopAll())
             {
                 return;
             }
