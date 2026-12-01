@@ -56,4 +56,30 @@ void SakuraMagentaBurn_float(float Radius, float Along, float HeadDistance,
               + charColor * rim * max(EdgeGlow, 0.0);
 }
 
+void MonsterSlashHorizontalTear_float(float4 UV, float4 Screen, float Progress,
+    float Start, float End, float Width, out float4 WarpedUV, out float Tear)
+{
+    // Screen is in pixels. Shifting along the UV derivative follows the screen X axis.
+    float2 horizontalUV = ddx(UV.xy);
+    float phase = saturate(Progress);
+    float tick = floor(phase * 40.0);
+    float row = floor((Screen.y + tick * 3.0) / 4.0);
+    float noise = SakuraBurnHash(float2(row, tick + 1.0));
+    float active = step(saturate(Start), phase) * (1.0 - step(saturate(End), phase));
+    float stripe = step(0.73, noise) * active * step(0.01, Width);
+    float direction = step(0.5, SakuraBurnHash(float2(tick + 8.0, row))) * 2.0 - 1.0;
+    Tear = direction * stripe * saturate((noise - 0.73) / 0.27 + 0.2);
+    WarpedUV = UV;
+    WarpedUV.xy -= horizontalUV * min(max(Width, 0.0), 128.0) * Tear;
+}
+
+void MonsterSlashGlitchColor_float(float3 BaseColor, float Tear, float4 LeftColor,
+    float4 RightColor, out float3 Color)
+{
+    float3 tint = Tear < 0.0 ? LeftColor.rgb : RightColor.rgb;
+    // Replace the bright core and body on torn rows so their HDR values cannot wash out the tint.
+    float tintWeight = smoothstep(0.01, 0.18, abs(Tear));
+    Color = lerp(BaseColor, tint, tintWeight);
+}
+
 #endif
