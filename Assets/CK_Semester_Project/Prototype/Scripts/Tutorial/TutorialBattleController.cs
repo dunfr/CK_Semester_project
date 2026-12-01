@@ -176,6 +176,9 @@ namespace CK.SemesterProject.Tutorial
         [Header("Cheat (Editor/Development)")]
         [SerializeField, Tooltip("치트 키 사용. 켜 두면 에디터와 빌드(exe) 모두에서 동작합니다. 배포용 빌드에서는 끄세요")]
         private bool _enableCheats = true;
+        [Header("대상 지정")]
+        [SerializeField, Tooltip("살아 있는 적이 하나뿐이면 플레이어 차례에 클릭 없이 그 적을 대상으로 지정한다.")]
+        private bool _autoSelectsOnlyTarget = true;
         [SerializeField, Tooltip("누르면 플레이어 폭주 게이지를 채웁니다(특수·궁극기 테스트용)")]
         private Key _rageCheatKey = Key.F9;
         [SerializeField, Range(0, 90), Tooltip("치트로 채울 폭주 값. 91 이상은 폭주(과열)로 행동 불능이 되므로 90까지")]
@@ -715,6 +718,7 @@ namespace CK.SemesterProject.Tutorial
             }
             SetBattleCameraActive(_debugBattleCamera);
             UpdateHitImpulse();
+            AutoSelectOnlyTarget();
             // 컷신 재생 중에는 Cinemachine Brain이 카메라를 쥐고 있으므로 전투 카메라를 움직이지 않는다.
             if (IsSkillCutscenePlaying || (_sequenceRunner != null && _sequenceRunner.IsSlashCameraActive)
                 || !_isBattleCameraActive || UpdateCinematicCamera())
@@ -1545,6 +1549,34 @@ namespace CK.SemesterProject.Tutorial
             {
                 PlayerSessionState.ResetSession();
                 UnityEngine.SceneManagement.SceneManager.LoadScene(scene);
+            }
+        }
+
+        // 살아 있는 적이 하나뿐이면 고를 것이 없으므로, 플레이어 차례가 오면 클릭 없이 바로 그 적을 대상으로 지정한다.
+        // 진입 UI 연출이나 안내 팝업·보스 설명을 기다리는 동안에는 미룬다.
+        private void AutoSelectOnlyTarget()
+        {
+            if (!_autoSelectsOnlyTarget || HasSelectedBattleTarget || HoldsMonsterTurns || HoldsMonsterTurnsForGuide
+                || BattleHudPanels.IsEntryAnimating || !CanInput(Snapshot))
+            {
+                return;
+            }
+            int only = -1;
+            for (int index = 0; index < _encounterMembers.Length; index++)
+            {
+                string id = GetMonsterId(index);
+                if (Snapshot.Combatants.Any(unit => unit.InstanceId == id && unit.Hp > 0))
+                {
+                    if (only >= 0)
+                    {
+                        return;
+                    }
+                    only = index;
+                }
+            }
+            if (only >= 0)
+            {
+                SelectTarget(only);
             }
         }
 
