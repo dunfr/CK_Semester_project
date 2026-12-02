@@ -1,5 +1,6 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using CK.SemesterProject.SkillSequence;
 using CK.SemesterProject.Tutorial;
 using Unity.Cinemachine;
@@ -16,11 +17,49 @@ namespace CK.SemesterProject.Editor
     internal static class TutorialSlashTimelineEditor
     {
         private const string PlayerAnimationTrackName = "Player Animation (Skill Sequence)";
-        private const string PreviewName = "Slash Follow Edit Preview";
         private const double RefreshDelay = 0.2d;
         private const HideFlags PreviewFlags = HideFlags.DontSaveInEditor | HideFlags.DontSaveInBuild;
-        internal const string PrefabPath =
-            "Assets/CK_Semester_Project/Cinematics/Timelines/PF_Battle_SlashFollow.prefab";
+        private const string FirstMenu = "CK/Slash Follow Timeline";
+        private const string SecondMenu = "CK/Slash Follow Timeline 2";
+        private const string TimelineFolder = "Assets/CK_Semester_Project/Cinematics/Timelines/";
+
+        /// <summary>같은 편집 환경으로 여는 베기 타임라인. 한 번에 하나만 연다.</summary>
+        internal sealed class Variant
+        {
+            internal Variant(string menuPath, string previewName, string windowTitle, string prefabName,
+                string casterClipPath = null, float returnStartFrame = -1f, float returnEndFrame = -1f)
+            {
+                MenuPath = menuPath;
+                PreviewName = previewName;
+                WindowTitle = windowTitle;
+                PrefabName = prefabName;
+                CasterClipPath = casterClipPath;
+                ReturnStartFrame = returnStartFrame;
+                ReturnEndFrame = returnEndFrame;
+            }
+
+            /// <summary>타임라인 프레임으로 지정한 복귀(뒤로 물러남) 구간. 음수면 시퀀스 값을 그대로 쓴다.</summary>
+            internal float ReturnStartFrame { get; }
+            internal float ReturnEndFrame { get; }
+            internal bool OverridesReturn => ReturnStartFrame >= 0 && ReturnEndFrame > ReturnStartFrame;
+
+            internal string MenuPath { get; }
+            internal string PreviewName { get; }
+            internal string WindowTitle { get; }
+            internal string PrefabName { get; }
+            /// <summary>비우면 SK01 시퀀스의 시전자 클립을 쓰고, 지정하면 이 타임라인만 해당 클립으로 플레이어를 연출한다.</summary>
+            internal string CasterClipPath { get; }
+            internal string PrefabPath => TimelineFolder + PrefabName + ".prefab";
+        }
+
+        internal static readonly Variant First = new Variant(
+            FirstMenu, "Slash Follow Edit Preview", "Slash Follow VFX", "PF_Battle_SlashFollow");
+        internal static readonly Variant Second = new Variant(
+            SecondMenu, "Slash Follow 2 Edit Preview", "Slash Follow VFX 2", "PF_Battle_SlashFollow2",
+            "Assets/CK_Semester_Project/Animations/Fuchsia/FuchsiaSlashFollow2NormalSkill.anim",
+            returnStartFrame: 58f, returnEndFrame: 63.625f);
+        private static Variant _variant = First;
+        internal static Variant Current => _variant;
         private static PlayableDirector _director;
         internal static PlayableDirector PreviewDirector => _director;
         /// <summary>스크립트 재컴파일 뒤에는 저장 대기 중인 오브젝트만 남고 카메라 추적은 멈춘다.</summary>
@@ -28,9 +67,13 @@ namespace CK.SemesterProject.Editor
         private static List<string> _pending;
         private static double _refreshAt;
         private static double _lastTime;
+        private static float? _previewRealTime;
+        private static PlayableGraph _heldPreviewGraph;
+        private static DirectorUpdateMode _heldPreviewMode;
+        private static double _previewHoldEnds;
         private static double? _restoreTime;
         internal static IReadOnlyList<string> PendingChanges => _pending ??= _director != null
-            ? TutorialSlashPreviewChanges.Describe(_director.gameObject, PrefabPath)
+            ? TutorialSlashPreviewChanges.Describe(_director.gameObject, _variant.PrefabPath)
             : new List<string>();
         private static TutorialSlashFramingReceiver _framing;
         private static Camera _camera;
@@ -40,6 +83,7 @@ namespace CK.SemesterProject.Editor
         private static SkillSequenceSampler _movementSampler;
         private static LensSettings _lens;
         private static SkillSequenceAsset _sequence;
+        private static SkillSequenceAsset _returnOverride;
         private static Vector3 _home;
         private static Vector3 _target;
         private static Vector3 _forward;
@@ -49,16 +93,27 @@ namespace CK.SemesterProject.Editor
         private static TimelineEditorWindow _timelineWindow;
         private static bool _timelineWasLocked;
 
-        [MenuItem("CK/Slash Follow Timeline")]
-        private static void Open()
+        [MenuItem(FirstMenu)]
+        private static void OpenFirst()
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            Open(First);
+        }
+
+        [MenuItem(SecondMenu)]
+        private static void OpenSecond()
+        {
+            Open(Second);
+        }
+
+        private static void Open(Variant variant)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(variant.PrefabPath);
             var sourceDirector = prefab != null ? prefab.GetComponent<PlayableDirector>() : null;
             var timeline = sourceDirector != null ? sourceDirector.playableAsset as TimelineAsset : null;
             var battle = Object.FindFirstObjectByType<TutorialBattleController>();
             if (timeline == null || battle == null || battle.BattleCamera == null)
             {
-                EditorUtility.DisplayDialog("Slash Follow Timeline", "전투 씬을 연 뒤 다시 실행하세요.", "확인");
+                EditorUtility.DisplayDialog(variant.WindowTitle, "전투 씬을 연 뒤 다시 실행하세요.", "확인");
                 return;
             }
 
@@ -71,20 +126,26 @@ namespace CK.SemesterProject.Editor
             var arena = battleSettings.FindProperty("_battleArena").objectReferenceValue as Transform;
             if (arena == null)
             {
-                EditorUtility.DisplayDialog("Slash Follow Timeline", "전투 아레나가 연결된 씬이 필요합니다.", "확인");
+                EditorUtility.DisplayDialog(variant.WindowTitle, "전투 아레나가 연결된 씬이 필요합니다.", "확인");
                 return;
             }
             var runner = battle.GetComponent<TutorialSkillSequenceRunner>();
             _sequence = runner != null ? runner.FindPlayerSequence("SK01") : null;
+            if (_sequence != null && variant.OverridesReturn)
+            {
+                _sequence = CreateReturnOverride(_sequence, variant, timeline);
+            }
             Animator playerAnimator = battle.PlayerRoot != null ? battle.PlayerRoot.GetComponentInChildren<Animator>() : null;
             double cameraEnd = TutorialSkillSequenceRunner.GetSlashCameraEnd(timeline);
             if (_sequence == null || _sequence.CasterClip == null || playerAnimator == null
                 || cameraEnd <= 0d || _sequence.ReturnEnd <= _sequence.ApproachStart)
             {
-                EditorUtility.DisplayDialog("Slash Follow Timeline", "플레이어 Animator와 기본 베기 애니메이션 연결을 확인하세요.", "확인");
+                EditorUtility.DisplayDialog(variant.WindowTitle, "플레이어 Animator와 기본 베기 애니메이션 연결을 확인하세요.", "확인");
                 return;
             }
-            AnimationTrack playerTrack = SyncPlayerAnimationTrack(timeline, _sequence);
+            AnimationClip variantClip = string.IsNullOrEmpty(variant.CasterClipPath)
+                ? null : AssetDatabase.LoadAssetAtPath<AnimationClip>(variant.CasterClipPath);
+            AnimationTrack playerTrack = SyncPlayerAnimationTrack(timeline, _sequence, variantClip);
             _forward = Vector3.ProjectOnPlane(arena.forward, Vector3.up).normalized;
             float spacing = battleSettings.FindProperty("_battleSpacing").floatValue;
             _home = arena.position - _forward * (spacing * 0.5f);
@@ -97,13 +158,13 @@ namespace CK.SemesterProject.Editor
             _lens.FieldOfView = battleSettings.FindProperty("_battleFieldOfView").floatValue;
 
             var rig = (GameObject)PrefabUtility.InstantiatePrefab(prefab, battle.gameObject.scene);
-            rig.name = PreviewName;
+            _variant = variant;
+            rig.name = variant.PreviewName;
             rig.hideFlags = PreviewFlags;
             _director = rig.GetComponent<PlayableDirector>();
             _director.timeUpdateMode = DirectorUpdateMode.UnscaledGameTime;
             _director.extrapolationMode = DirectorWrapMode.None;
             _cameraEnd = cameraEnd;
-            // 프리뷰는 타임라인 시간 그대로 재생되므로 히트스톱은 건너뛰고 카메라 흔들림만 미리 본다.
             _hitFeel = new TutorialSlashHitFeel(timeline);
             _framing = rig.GetComponent<TutorialSlashFramingReceiver>();
 
@@ -141,6 +202,7 @@ namespace CK.SemesterProject.Editor
             Vector3 enemyPosition = enemyMarker.position;
             rig.transform.SetPositionAndRotation(context.GetTargetCenter(enemyMarker), context.Facing);
             _previewPlayer.position = playerPosition;
+            rig.GetComponentInChildren<SlashVanishVisibility>(true)?.Bind(previewAnimator.transform, _camera);
             enemyMarker.position = enemyPosition;
 
             ConnectTimelineWindow();
@@ -190,10 +252,16 @@ namespace CK.SemesterProject.Editor
             {
                 return;
             }
-            TutorialSlashPreviewChanges.Apply(_director.gameObject, PrefabPath);
+            double time = _director.time;
+            bool leftPreview = LeaveTimelinePreview();
+            TutorialSlashPreviewChanges.Apply(_director.gameObject, _variant.PrefabPath);
             _pending = null;
             if (IsLive)
             {
+                if (leftPreview)
+                {
+                    Seek(time);
+                }
                 ScheduleRefresh();
             }
             else if (PendingChanges.Count == 0)
@@ -202,12 +270,26 @@ namespace CK.SemesterProject.Editor
             }
         }
 
+        /// <summary>Animation Mode에서는 값 수정을 프리팹에 반영할 수 없어 타임라인 미리보기를 잠시 끈다.</summary>
+        private static bool LeaveTimelinePreview()
+        {
+            if (!AnimationMode.InAnimationMode())
+            {
+                return false;
+            }
+            // 미리보기 토글은 공개 API가 없다. 창을 비우는 방식은 Animation Mode가 남는 경우가 있다.
+            object state = typeof(TimelineEditor).GetProperty("state", BindingFlags.Static | BindingFlags.NonPublic)
+                ?.GetValue(null);
+            state?.GetType().GetProperty("previewMode")?.SetValue(state, false);
+            return true;
+        }
+
         /// <summary>프리뷰의 변경을 버리고 저장된 프리팹으로 다시 만든다.</summary>
         internal static void DiscardAndReopen()
         {
             double time = _director != null ? _director.time : 0d;
             Close();
-            Open();
+            Open(_variant);
             Seek(time);
         }
 
@@ -252,7 +334,7 @@ namespace CK.SemesterProject.Editor
             {
                 return true;
             }
-            const string title = "Slash Follow Preview";
+            string title = _variant.WindowTitle;
             int count = PendingChanges.Count;
             string message = $"프리뷰에 저장하지 않은 변경이 {count}개 있습니다.\n\n"
                 + string.Join("\n", PendingChanges.Take(12)) + (count > 12 ? "\n…" : string.Empty);
@@ -294,6 +376,8 @@ namespace CK.SemesterProject.Editor
         private static void Detach()
         {
             EditorApplication.update -= UpdatePreview;
+            ReleasePreviewHold();
+            _previewRealTime = null;
             EditorApplication.playModeStateChanged -= OnPlayModeChanged;
             EditorApplication.wantsToQuit -= TryClose;
             EditorSceneManager.sceneClosing -= OnSceneClosing;
@@ -303,6 +387,7 @@ namespace CK.SemesterProject.Editor
             Undo.undoRedoPerformed -= OnUndoRedo;
             _movementSampler?.Dispose();
             _movementSampler = null;
+            DestroyReturnOverride();
             if (_timelineWindow != null)
             {
                 _timelineWindow.locked = _timelineWasLocked;
@@ -355,10 +440,12 @@ namespace CK.SemesterProject.Editor
                 return;
             }
             _director = Resources.FindObjectsOfTypeAll<PlayableDirector>().FirstOrDefault(item =>
-                item.name == PreviewName && !EditorUtility.IsPersistent(item)
+                (item.name == First.PreviewName || item.name == Second.PreviewName)
+                && !EditorUtility.IsPersistent(item)
                 && (item.gameObject.hideFlags & HideFlags.DontSaveInEditor) != 0);
             if (_director != null)
             {
+                _variant = _director.name == Second.PreviewName ? Second : First;
                 Subscribe();
             }
         }
@@ -446,7 +533,8 @@ namespace CK.SemesterProject.Editor
             }
         }
 
-        [MenuItem("CK/Slash Follow Timeline", true)]
+        [MenuItem(FirstMenu, true)]
+        [MenuItem(SecondMenu, true)]
         private static bool CanOpen()
         {
             return !EditorApplication.isPlayingOrWillChangePlaymode;
@@ -475,11 +563,44 @@ namespace CK.SemesterProject.Editor
             return anchor.transform;
         }
 
-        private static AnimationTrack SyncPlayerAnimationTrack(TimelineAsset timeline, SkillSequenceAsset sequence)
+        /// <summary>
+        /// 이 변형의 미리보기에서만 복귀 구간을 바꾼 시퀀스 사본. 원본 에셋은 1번 타임라인과 인게임이 같이 쓰므로 건드리지 않는다.
+        /// </summary>
+        private static SkillSequenceAsset CreateReturnOverride(SkillSequenceAsset source, Variant variant, TimelineAsset timeline)
         {
+            DestroyReturnOverride();
+            var copy = Object.Instantiate(source);
+            copy.name = source.name + " (preview)";
+            copy.hideFlags = HideFlags.HideAndDontSave;
+            _returnOverride = copy;
+            float fps = (float)timeline.editorSettings.frameRate;
+            using var serialized = new SerializedObject(copy);
+            serialized.FindProperty("_returnStart").floatValue = source.ApproachStart + variant.ReturnStartFrame / fps;
+            serialized.FindProperty("_returnEnd").floatValue = source.ApproachStart + variant.ReturnEndFrame / fps;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return copy;
+        }
+
+        private static void DestroyReturnOverride()
+        {
+            if (_returnOverride != null)
+            {
+                Object.DestroyImmediate(_returnOverride);
+            }
+            _returnOverride = null;
+        }
+
+        private static AnimationTrack SyncPlayerAnimationTrack(TimelineAsset timeline, SkillSequenceAsset sequence,
+            AnimationClip clipOverride)
+        {
+            AnimationClip casterClip = clipOverride != null ? clipOverride : sequence.CasterClip;
             double start = System.Math.Max(0d, sequence.ClipStart - sequence.ApproachStart);
             double clipIn = System.Math.Max(0d, sequence.ApproachStart - sequence.ClipStart);
-            double motionEnd = System.Math.Min(sequence.Duration, sequence.ClipStart + sequence.CasterClip.length);
+            // 클립을 따로 지정한 타임라인은 시퀀스 길이로 모션을 자르지 않고 끝까지 보여준다.
+            // 복귀 이동이 모션보다 늦게 끝나면 마지막 포즈를 유지한 채 복귀가 끝날 때까지 타임라인을 이어 간다.
+            double motionEnd = clipOverride != null
+                ? System.Math.Max(sequence.ClipStart + casterClip.length, sequence.ReturnEnd)
+                : System.Math.Min(sequence.Duration, sequence.ClipStart + casterClip.length);
             double duration = System.Math.Max(1d / 60d, motionEnd - sequence.ApproachStart - start);
             var track = timeline.GetOutputTracks().OfType<AnimationTrack>()
                 .FirstOrDefault(item => item.name == PlayerAnimationTrackName);
@@ -487,9 +608,9 @@ namespace CK.SemesterProject.Editor
             {
                 track = timeline.CreateTrack<AnimationTrack>(null, PlayerAnimationTrackName);
             }
-            TimelineClip clip = track.GetClips().FirstOrDefault() ?? track.CreateClip(sequence.CasterClip);
+            TimelineClip clip = track.GetClips().FirstOrDefault() ?? track.CreateClip(casterClip);
             var playable = (AnimationPlayableAsset)clip.asset;
-            if (playable.clip == sequence.CasterClip && clip.displayName == sequence.CasterClip.name
+            if (playable.clip == casterClip && clip.displayName == casterClip.name
                 && System.Math.Abs(clip.start - start) < 0.0001d
                 && System.Math.Abs(clip.clipIn - clipIn) < 0.0001d
                 && System.Math.Abs(clip.duration - duration) < 0.0001d
@@ -499,10 +620,10 @@ namespace CK.SemesterProject.Editor
                 return track;
             }
 
-            playable.clip = sequence.CasterClip;
+            playable.clip = casterClip;
             playable.removeStartOffset = false;
             playable.applyFootIK = false;
-            clip.displayName = sequence.CasterClip.name;
+            clip.displayName = casterClip.name;
             clip.start = start;
             clip.clipIn = clipIn;
             clip.duration = duration;
@@ -542,6 +663,74 @@ namespace CK.SemesterProject.Editor
             return animator;
         }
 
+        private static void ReleasePreviewHold()
+        {
+            if (_heldPreviewGraph.IsValid())
+                _heldPreviewGraph.SetTimeUpdateMode(_heldPreviewMode);
+            _heldPreviewGraph = default;
+            _previewHoldEnds = 0d;
+        }
+
+        private static bool SamplePreviewClock()
+        {
+            if (_variant != Second || _director.state != PlayState.Playing || _hitFeel.ExtraRealSeconds <= 0f)
+            {
+                ReleasePreviewHold();
+                _previewRealTime = null;
+                return true;
+            }
+
+            double observed = _director.time;
+            double now = EditorApplication.timeSinceStartup;
+            if (_previewHoldEnds > 0d)
+            {
+                if (_heldPreviewGraph.IsValid() && System.Math.Abs(observed - _lastTime) < .00001d)
+                {
+                    if (now < _previewHoldEnds)
+                        return false;
+
+                    ReleasePreviewHold();
+                    return false;
+                }
+
+                ReleasePreviewHold();
+                _previewRealTime = _hitFeel.ToReal((float)observed);
+                return true;
+            }
+
+            double delta = observed - _lastTime;
+            if (delta < 0d || delta > .25d)
+            {
+                _previewRealTime = _hitFeel.ToReal((float)observed);
+                return true;
+            }
+
+            _previewRealTime = (_previewRealTime ?? _hitFeel.ToReal((float)_lastTime)) + (float)delta;
+            if (_hitFeel.TryGetHardStop(_previewRealTime.Value, out float start, out float end))
+            {
+                float content = _hitFeel.ToContent(start);
+                Seek(content);
+                _director.Evaluate();
+                _heldPreviewGraph = _director.playableGraph;
+                if (_heldPreviewGraph.IsValid())
+                {
+                    _heldPreviewMode = _heldPreviewGraph.GetTimeUpdateMode();
+                    _heldPreviewGraph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
+                    _previewHoldEnds = now + end - start;
+                }
+                _previewRealTime = end;
+                return true;
+            }
+
+            float contentTime = _hitFeel.ToContent(_previewRealTime.Value);
+            if (System.Math.Abs(contentTime - observed) > .00001d)
+            {
+                Seek(contentTime);
+                _director.Evaluate();
+            }
+            return true;
+        }
+
         private static void UpdatePreview()
         {
             if (_director == null)
@@ -553,6 +742,8 @@ namespace CK.SemesterProject.Editor
             _director.gameObject.hideFlags = PreviewFlags;
             if (TimelineEditor.inspectedDirector != _director)
             {
+                ReleasePreviewHold();
+                _previewRealTime = null;
                 // 저장하지 않은 변경이 있으면 지우지 않고 타임라인이 다시 연결되기를 기다린다.
                 if (PendingChanges.Count == 0)
                 {
@@ -573,6 +764,8 @@ namespace CK.SemesterProject.Editor
                     _restoreTime = null;
                 }
             }
+            if (!SamplePreviewClock())
+                return;
             if (!_restoreTime.HasValue)
             {
                 _lastTime = _director.time;
@@ -580,6 +773,11 @@ namespace CK.SemesterProject.Editor
             var frame = _framing.Frame;
             float skillTime = _sequence.ApproachStart + (float)_director.time;
             _movementSampler.Sample(skillTime);
+            // 타임라인 창에서 카메라 클립 길이를 바꿔도 바로 반영되도록 열 때 값이 아니라 현재 값을 쓴다.
+            if (_director.playableAsset is TimelineAsset liveTimeline)
+            {
+                _cameraEnd = TutorialSkillSequenceRunner.GetSlashCameraEnd(liveTimeline);
+            }
             bool inCameraShot = frame != null && _director.time < _cameraEnd;
             Pose pose = inCameraShot
                 ? frame.GetPose(_movementSampler.EvaluateCasterPosition(Mathf.Min(skillTime, _sequence.ReturnStart)),
@@ -592,7 +790,9 @@ namespace CK.SemesterProject.Editor
                 lens.FieldOfView = frame.GetFieldOfView(_lens.FieldOfView);
             }
             _shot.Lens = lens;
-            if (inCameraShot && _hitFeel.EvaluateShake((float)_director.time, out Vector3 shakePosition, out Vector3 shakeRotation))
+            float shakeTime = _previewHoldEnds > 0d ? _hitFeel.ToReal((float)_director.time) : _previewRealTime ?? (float)_director.time;
+            if (inCameraShot && _hitFeel.EvaluateShake(shakeTime, out Vector3 shakePosition, out Vector3 shakeRotation,
+                previewWithoutHitStop: !_previewRealTime.HasValue))
             {
                 pose = new Pose(pose.position + pose.rotation * shakePosition, pose.rotation * Quaternion.Euler(shakeRotation));
                 _shot.transform.SetPositionAndRotation(pose.position, pose.rotation);

@@ -74,8 +74,10 @@ namespace CK.SemesterProject.Editor
         internal static void Apply(GameObject rig, string prefabPath,
             System.Func<Object, string, bool> isPreviewValue = null)
         {
-            // 프리팹을 저장하면 인스턴스 루트의 플래그가 에셋 값으로 돌아가, 프리뷰가 씬에 저장될 수 있다.
+            // 프리팹을 저장하면 인스턴스 루트의 이름과 플래그가 에셋 값으로 돌아갈 수 있다.
+            // 플래그가 풀리면 프리뷰가 씬에 저장되고, 이름이 바뀌면 재컴파일 뒤에 프리뷰를 찾지 못한다.
             HideFlags flags = rig.hideFlags;
+            string name = rig.name;
             try
             {
                 ApplyChanges(rig, prefabPath, isPreviewValue);
@@ -83,6 +85,7 @@ namespace CK.SemesterProject.Editor
             finally
             {
                 rig.hideFlags = flags;
+                rig.name = name;
             }
         }
 
