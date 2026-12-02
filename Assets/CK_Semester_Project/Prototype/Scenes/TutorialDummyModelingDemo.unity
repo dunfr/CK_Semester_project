@@ -726383,7 +726383,6 @@ Transform:
   - {fileID: 916769929}
   - {fileID: 1804826473}
   - {fileID: 1546687373}
-  - {fileID: 1512215595}
   m_Father: {fileID: 1096932313}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1400675983
@@ -796121,7 +796120,7 @@ GameObject:
   - component: {fileID: 1512215597}
   - component: {fileID: 1512215596}
   m_Layer: 0
-  m_Name: Hologram Point Light
+  m_Name: "\uD640\uB85C\uADF8\uB7A8"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -796136,11 +796135,11 @@ Transform:
   m_GameObject: {fileID: 1512215594}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.0395813, y: 2.8600006, z: 0.05014801}
+  m_LocalPosition: {x: -329.18, y: 108.03999, z: -68.2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1400155784}
+  m_Father: {fileID: 1524924367}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1512215596
 MonoBehaviour:
@@ -796182,7 +796181,7 @@ Light:
   serializedVersion: 12
   m_Type: 2
   m_Color: {r: 0.504717, g: 0.7642931, b: 1, a: 1}
-  m_Intensity: 8
+  m_Intensity: 5
   m_Range: 40
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -800021,6 +800020,38 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 1722834065665144790, guid: c9f28e272d1f8e043afa683b6b62af43, type: 3}
+--- !u!1 &1524924366
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1524924367}
+  m_Layer: 0
+  m_Name: "========\uAD11\uC6D0========="
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1524924367
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1524924366}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1512215595}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1526059083
 GameObject:
   m_ObjectHideFlags: 0
@@ -891002,7 +891033,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1695622343}
   m_Layer: 0
-  m_Name: "=======\uBE5B \uAC00\uB9AC\uB294 \uC6A9\uB3C4======="
+  m_Name: "=======\uD0DC\uC591(\uBC29\uD5A5)\uAD11 \uAC00\uB9AC\uB294 \uC6A9\uB3C4======="
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1008180,7 +1008211,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1929062466}
   m_Layer: 0
-  m_Name: "========\uC784\uC2DC \uBE5B=========="
+  m_Name: "========\uC784\uC2DC \uAD11\uC6D0=========="
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1202041,7 +1202072,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 153.57007, y: -60.489227}
+  m_AnchoredPosition: {x: 153.57031, y: -60.489258}
   m_SizeDelta: {x: 277, y: 87}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!225 &5270048332125422062
@@ -1204662,5 +1204693,6 @@ SceneRoots:
   - {fileID: 1130410004}
   - {fileID: 675853311}
   - {fileID: 1076241633}
-  - {fileID: 1929062466}
   - {fileID: 1695622343}
+  - {fileID: 1929062466}
+  - {fileID: 1524924367}
