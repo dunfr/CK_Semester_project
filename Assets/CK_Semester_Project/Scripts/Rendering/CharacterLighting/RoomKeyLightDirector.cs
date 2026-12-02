@@ -50,10 +50,16 @@ namespace CK.SemesterProject.Rendering
             _baseColor = _light.color;
             _baseIntensity = _light.intensity;
             _hasState = false;
+            // 씬의 주광(태양)과 따로, 캐릭터 주광 방향·색은 이 조명을 기준으로 삼게 한다.
+            CharacterLightEnvironment.KeyLightOverride = _light;
         }
 
         private void OnDisable()
         {
+            if (CharacterLightEnvironment.KeyLightOverride == _light)
+            {
+                CharacterLightEnvironment.KeyLightOverride = null;
+            }
             if (_light != null && _hasState)
             {
                 transform.rotation = _baseRotation;
