@@ -40,9 +40,11 @@ namespace CK.SemesterProject.LevelDesign
         private float _openToThirdPersonSeconds = 0.5f;
         [SerializeField, Min(0.01f), Tooltip("캐릭터가 누운 자세에서 상체를 일으켜 앉는 시간(초)")]
         private float _riseSeconds = 1.4f;
-        [SerializeField, Min(0.01f), Tooltip("앉은 채 몸을 돌려 다리를 캡슐 밖으로 내리는 시간(초)")]
+        [SerializeField, Min(0.01f), Tooltip("무릎을 당겨 힘을 모은 뒤 발로 밀어 캡슐 벽 위에 걸터앉는 시간(초)")]
+        private float _rimHoistSeconds = 1.1f;
+        [SerializeField, Min(0.01f), Tooltip("벽 위에 앉은 채 상체를 젖히고 두 다리를 들어 엉덩이를 축으로 돌아 캡슐 밖으로 넘기는 시간(초)")]
         private float _swingSeconds = 0.8f;
-        [SerializeField, Min(0.01f), Tooltip("캡슐 가장자리에서 바닥으로 뛰어내리는 시간(초)")]
+        [SerializeField, Min(0.01f), Tooltip("벽 위에서 엉덩이를 밀고 나가 미끄러지듯 내려와 발이 바닥에 닿는 시간(초)")]
         private float _stepOutSeconds = 0.7f;
         [SerializeField, Min(0.01f), Tooltip("착지해 무릎을 굽혔다가 일어서는 시간(초)")]
         private float _landSeconds = 0.55f;
@@ -80,6 +82,8 @@ namespace CK.SemesterProject.LevelDesign
         private float _lyingReclineAngle = 15f;
         [SerializeField, Tooltip("1인칭 동안 숨길 렌더러(얼굴·머리카락·안경·손에 든 무기). 비우면 캐릭터 전체를 숨깁니다. 몸은 보여야 고개를 숙였을 때 자연스럽습니다.")]
         private Renderer[] _firstPersonHiddenRenderers;
+        [SerializeField, Tooltip("캡슐 안에서 일어나 앉는 동안 캡슐 벽을 뚫고 보이는 렌더러(손에 든 무기 등). 캡슐 가장자리에서 뛰어내릴 때 다시 보입니다.")]
+        private Renderer[] _podClippingRenderers;
         [SerializeField, Tooltip("1인칭 시선이 따라갈 경비병 지점(머리 등). 비우면 경비병 위치 + 1.5m")]
         private Transform _guardLookTarget;
         [SerializeField, Min(0f), Tooltip("1인칭 시선이 대상을 따라가는 속도. 클수록 빠르게 따라갑니다.")]
@@ -104,6 +108,10 @@ namespace CK.SemesterProject.LevelDesign
         private Transform _podLyingAnchor;
         [SerializeField, Tooltip("캡슐에서 나온 뒤 서 있을 위치·방향")]
         private Transform _podExitPoint;
+        [SerializeField, Min(0f), Tooltip("누운 기준점에서 출구 쪽 캡슐 벽 윗면까지의 높이(m). 다리를 이 높이 위로 넘기고 벽 위에 걸터앉습니다.")]
+        private float _podRimHeight = 0.38f;
+        [SerializeField, Min(0f), Tooltip("누운 기준점에서 출구 쪽 캡슐 벽(걸터앉을 자리)까지의 수평 거리(m)")]
+        private float _podRimDistance = 0.5f;
         [SerializeField, Tooltip("오류 때 튀는 스파크")]
         private ParticleSystem _errorSparks;
         [SerializeField, Tooltip("시작 페이드용 검은 화면")]
@@ -169,6 +177,8 @@ namespace CK.SemesterProject.LevelDesign
         private Gaze _gaze = Gaze.Canopy;
         private float _cameraShake;
         private Renderer[] _hiddenPlayerRenderers = System.Array.Empty<Renderer>();
+        private Renderer[] _hiddenClippingRenderers = System.Array.Empty<Renderer>();
+        private CK.SemesterProject.Tutorial.CameraController _playCamera;
         private CK.SemesterProject.Tutorial.PlayerCameraFade _playerFade;
         private Quaternion _lidClosedRotation;
         private Quaternion[] _lidExtraClosedRotations = System.Array.Empty<Quaternion>();
@@ -198,20 +208,22 @@ namespace CK.SemesterProject.LevelDesign
         // 연출 카메라가 시선 쪽으로 천천히 다가가는 속도(m/초).
         private const float ShotDriftSpeed = 0.12f;
         private const int ShotPriority = 1000;
+        // 플레이 카메라로 넘겨줄 때 연출 카메라를 지우지 않고 우선순위만 이 값으로 내린다.
+        private const int ShotReleasedPriority = -1000;
         // 캡슐 바닥에 앉았을 때 바닥에서 골반까지의 높이(m).
         private const float SeatedPelvisHeight = 0.13f;
         private const float AlarmFadeSeconds = 0.6f;
         private const float AlarmVolume = 0.6f;
-        // 앉은 자리에서 출구 쪽 캡슐 가장자리까지의 거리(m).
-        private const float SeatEdgeDistance = 0.4f;
+        // 벽 위에 앉을 때 몸이 캡슐 안쪽으로 비스듬히 향하는 각도(도). 다리가 벽 위가 아니라 캡슐 안쪽에 놓인다.
+        private const float RimSitInwardYaw = -45f;
+        // 벽 위에 앉을 때 깔고 앉은 허벅지 두께만큼 골반을 더 올리는 높이(m). 허벅지가 벽 윗면을 파고들지 않는다.
+        private const float RimSitThighThickness = 0.06f;
+        // 다리를 들 때 상체를 뒤로 젖혀 균형을 잡는 각도(도).
+        private const float SwingLeanBack = 20f;
         // 일어나 앉을 때 힘을 주며 더 숙이는 각도(도).
         private const float SitUpEffortCurl = 20f;
         // 앉은 뒤 출구 쪽으로 고개를 돌리는 각도(도).
         private const float LookAtExitYaw = 35f;
-        // 가장자리를 밀고 뛰어내릴 때 골반이 더 오르는 높이(m).
-        private const float HopArcHeight = 0.08f;
-        // 착지 동작 중 무릎을 굽히는 데 쓰는 비율. 나머지 시간에 일어선다.
-        private const float LandCrouchShare = 0.3f;
 
         /// <summary>시작 연출(캡슐에서 나와 조작이 풀릴 때까지)이 재생 중인지.</summary>
         public bool IsOpeningPlaying => _isOpeningPlaying;
@@ -250,6 +262,7 @@ namespace CK.SemesterProject.LevelDesign
                 _lidExtraClosedRotations[i] = _podLidExtraParts[i].localRotation;
             }
             _playerFade = _progress.Player != null ? _progress.Player.GetComponent<CK.SemesterProject.Tutorial.PlayerCameraFade>() : null;
+            _playCamera = FindFirstObjectByType<CK.SemesterProject.Tutorial.CameraController>();
             PlacePlayerLying();
             // 첫 프레임부터 1인칭으로 시작하도록 Awake에서 켠다(시작 시 블렌드 없이 바로 컷).
             _gaze = Gaze.Canopy;
@@ -455,6 +468,11 @@ namespace CK.SemesterProject.LevelDesign
         private void ExitFirstPerson()
         {
             BeginCameraCut();
+            // 앉아 있는 동안 손에 든 무기가 캡슐 벽 밖으로 삐져나오지 않게 뛰어내릴 때까지 숨긴다.
+            _hiddenClippingRenderers = _podClippingRenderers != null
+                ? System.Array.FindAll(_podClippingRenderers, r => r != null && r.enabled)
+                : System.Array.Empty<Renderer>();
+            SetRenderersEnabled(_hiddenClippingRenderers, false);
             if (_playerFade != null)
             {
                 _playerFade.SetSuppressed(false);
@@ -510,8 +528,13 @@ namespace CK.SemesterProject.LevelDesign
             {
                 _cutBrain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, _returnBlendSeconds);
             }
-            DestroyShotCamera();
+            // 연출 카메라를 바로 지우면 블렌드 출발점이 사라져 한 프레임 만에 플레이 카메라로 튄다. 블렌드가 끝날 때까지 살려 둔다.
+            if (_shotCamera != null)
+            {
+                _shotCamera.Priority = ShotReleasedPriority;
+            }
             yield return new WaitForSeconds(_returnBlendSeconds);
+            DestroyShotCamera();
             RestoreBlend();
         }
 
@@ -913,7 +936,8 @@ namespace CK.SemesterProject.LevelDesign
             }
         }
 
-        // 일어나 앉기 → 몸을 돌려 다리를 캡슐 밖으로 내리기 → 뛰어내려 착지 → 일어서기. 동작마다 카메라 컷을 바꾼다.
+        // 일어나 앉기 → 벽 위에 걸터앉기 → 다리를 들어 벽 밖으로 넘기기 → 미끄러져 내려와 착지 → 일어서기.
+        // 일어나 앉기 뒤에 카메라 컷이 한 번 바뀐다.
         private IEnumerator ClimbOutOfPod()
         {
             Transform player = _progress.Player;
@@ -926,73 +950,255 @@ namespace CK.SemesterProject.LevelDesign
             _playerAnimator.enabled = false;
             _escapePose.CaptureBones();
 
-            // 일어나 앉기: 다리는 캡슐 바닥에 나란히 둔 채 상체를 일으킨다. 힘을 주며 잠깐 더 숙였다 펴고, 끝에 출구 쪽을 본다.
+            // 누운 자세부터 착지해 일어설 때까지 키 자세를 이어 붙인 한 흐름으로 움직여, 동작 사이에서 멈칫하지 않는다.
             PodEscapePose.Pose lying = LyingPose;
-            var seated = new PodEscapePose.Pose { PelvisHeight = SeatedPelvisHeight, HipFlex = 85f, KneeFlex = 25f, SpineCurl = 10f };
-            ShowShot(_sitUpShot);
-            for (float elapsed = 0f; elapsed < _riseSeconds; elapsed += Time.deltaTime)
+            var seated = new PodEscapePose.Pose { PelvisHeight = SeatedPelvisHeight, HipFlex = 85f, KneeFlex = 25f, SpineCurl = 10f, HeadYaw = LookAtExitYaw };
+            // 일어나는 도중 자세: 누운 자세와 앉은 자세 사이에서 힘을 주며 더 숙이고, 고개는 끝으로 갈수록 출구 쪽으로 돈다.
+            PodEscapePose.Pose SitUpPose(float progress, float effort, float headYaw)
             {
-                float t = elapsed / _riseSeconds;
-                PodEscapePose.Pose pose = PodEscapePose.Pose.Lerp(lying, seated, Mathf.SmoothStep(0f, 1f, t));
-                pose.SpineCurl += SitUpEffortCurl * Mathf.Sin(t * Mathf.PI);
-                pose.HeadYaw = Mathf.SmoothStep(0f, LookAtExitYaw, (t - 0.6f) / 0.4f);
-                _escapePose.Apply(pose, player);
-                yield return null;
+                PodEscapePose.Pose pose = PodEscapePose.Pose.Lerp(lying, seated, progress);
+                pose.SpineCurl += SitUpEffortCurl * effort;
+                pose.HeadYaw = headYaw;
+                return pose;
             }
-
-            // 다리 내리기: 앉은 채 출구 쪽으로 돌며 캡슐 가장자리로 옮겨 앉고, 무릎을 굽혀 다리를 밖으로 늘어뜨린다.
-            seated.HeadYaw = LookAtExitYaw;
-            var onEdge = new PodEscapePose.Pose { PelvisHeight = SeatedPelvisHeight, HipFlex = 85f, KneeFlex = 90f, SpineCurl = 18f };
+            float rimSeatHeight = _podRimHeight + SeatedPelvisHeight + RimSitThighThickness;
             Vector3 seatPosition = player.position;
             Quaternion seatRotation = player.rotation;
-            Vector3 toExit = Vector3.ProjectOnPlane(_podExitPoint.position - seatPosition, Vector3.up);
-            Vector3 edgePosition = seatPosition + toExit.normalized * SeatEdgeDistance;
-            Quaternion exitRotation = _podExitPoint.rotation;
-            ShowShot(_stepOutShot);
-            for (float elapsed = 0f; elapsed < _swingSeconds; elapsed += Time.deltaTime)
-            {
-                float eased = Mathf.SmoothStep(0f, 1f, elapsed / _swingSeconds);
-                player.SetPositionAndRotation(Vector3.Lerp(seatPosition, edgePosition, eased), Quaternion.Slerp(seatRotation, exitRotation, eased));
-                _escapePose.Apply(PodEscapePose.Pose.Lerp(seated, onEdge, eased), player);
-                yield return null;
-            }
-
-            // 뛰어내리기: 가장자리를 밀고 내려오며 다리를 펴서 무릎을 굽힌 채 바닥에 닿는다.
-            var landing = new PodEscapePose.Pose { HipFlex = 30f, KneeFlex = 45f, SpineCurl = 20f };
-            landing.PelvisHeight = PodEscapePose.StandingPelvisHeight - PodEscapePose.LegDip(landing.HipFlex, landing.KneeFlex);
+            Vector3 toExit = Vector3.ProjectOnPlane(_podExitPoint.position - seatPosition, Vector3.up).normalized;
+            Vector3 edgePosition = seatPosition + toExit * _podRimDistance;
             Vector3 exitPosition = _podExitPoint.position;
-            float seatPelvisY = edgePosition.y + SeatedPelvisHeight;
-            float landPelvisY = exitPosition.y + landing.PelvisHeight;
-            for (float elapsed = 0f; elapsed < _stepOutSeconds; elapsed += Time.deltaTime)
+            Quaternion exitRotation = _podExitPoint.rotation;
+            // 벽에 앉은 방향에서 출구 방향까지 짧은 쪽으로 돈다.
+            float rawExitYaw = Vector3.SignedAngle(seatRotation * Vector3.forward, exitRotation * Vector3.forward, Vector3.up);
+            float exitYaw = RimSitInwardYaw + Mathf.DeltaAngle(RimSitInwardYaw, rawExitYaw);
+            float seatPelvisY = seatPosition.y + SeatedPelvisHeight;
+            float rimPelvisY = edgePosition.y + rimSeatHeight;
+            // 내려오는 도중 루트는 벽 높이를 유지한 채 출구 쪽으로 나간다(골반 높이는 따로 정한다).
+            Vector3 slidePosition = Vector3.Lerp(edgePosition, new Vector3(exitPosition.x, edgePosition.y, exitPosition.z), 0.45f);
+
+            // 종아리는 수직으로 늘어뜨려 벽 안쪽 면에 닿지 않게 한다.
+            var rimInside = new PodEscapePose.Pose { HipFlex = 80f, KneeFlex = 40f, SpineCurl = 15f, HeadYaw = LookAtExitYaw };
+            // 상체를 살짝 젖혀 균형을 잡고, 무릎을 조금 굽힌 두 다리를 벽 윗면을 넘을 만큼만 든 자세. 다리가 벽 위를 지나는 순간에만 쓴다.
+            // 리그 기본 자세상 오른발이 왼발보다 낮아 오른 허벅지를 더 들어 두 발 높이를 맞춘다.
+            // 무릎을 바짝 접으면 발끝이 아래로 처져 벽 위를 긁으므로 다리를 접지 않는다.
+            var legsRaised = new PodEscapePose.Pose { Tilt = SwingLeanBack, HipFlex = 72f, KneeFlex = -8f, SpineCurl = 22f, HeadYaw = 10f, RightLegLift = 18f };
+            // 벽을 넘자마자 돌면서 무릎부터 굽혀 종아리를 떨어뜨리는 중간 자세들. 허벅지는 앉은 높이로 천천히 따라 내려온다.
+            var legsDropping = new PodEscapePose.Pose { Tilt = 14f, HipFlex = 74f, KneeFlex = 14f, SpineCurl = 20f, HeadYaw = 15f, RightLegLift = 12f };
+            var legsHanging = new PodEscapePose.Pose { Tilt = 7f, HipFlex = 80f, KneeFlex = 30f, SpineCurl = 18f, HeadYaw = 8f, RightLegLift = 5f };
+            // 이 리그는 기본 자세부터 무릎이 굽어 있어, 40도만 더 굽혀도 종아리가 벽 바깥으로 수직으로 늘어진다.
+            var onEdge = new PodEscapePose.Pose { HipFlex = 85f, KneeFlex = 40f, SpineCurl = 18f };
+            var landing = new PodEscapePose.Pose { HipFlex = 30f, KneeFlex = 45f, SpineCurl = 20f };
+            var crouch = new PodEscapePose.Pose { HipFlex = 50f, KneeFlex = 85f, SpineCurl = 28f };
+            float landingPelvisY = exitPosition.y + PodEscapePose.StandingPelvisHeight - PodEscapePose.LegDip(landing.HipFlex, landing.KneeFlex);
+            float crouchPelvisY = exitPosition.y + PodEscapePose.StandingPelvisHeight - PodEscapePose.LegDip(crouch.HipFlex, crouch.KneeFlex);
+
+            float hoistStart = _riseSeconds;
+            float swingStart = hoistStart + _rimHoistSeconds;
+            float dismountStart = swingStart + _swingSeconds;
+            float touchTime = dismountStart + _stepOutSeconds;
+            PodEscapePose.Pose sitUp1 = SitUpPose(0.18f, 0.7f, 0f);
+            PodEscapePose.Pose sitUp2 = SitUpPose(0.62f, 1f, 5f);
+            PodEscapePose.Pose sitUp3 = SitUpPose(0.93f, 0.3f, 25f);
+            var keys = new[]
             {
-                float t = elapsed / _stepOutSeconds;
-                float eased = Mathf.SmoothStep(0f, 1f, t);
-                Vector3 root = Vector3.Lerp(edgePosition, exitPosition, eased);
-                PodEscapePose.Pose pose = PodEscapePose.Pose.Lerp(onEdge, landing, eased);
-                pose.PelvisHeight = Mathf.Lerp(seatPelvisY, landPelvisY, eased) + Mathf.Sin(t * Mathf.PI) * HopArcHeight - root.y;
-                player.SetPositionAndRotation(root, exitRotation);
-                _escapePose.Apply(pose, player);
-                yield return null;
+                // 일어나 앉기: 고개와 어깨부터 들고, 힘을 주며 앞으로 숙인 채 올라와 허리를 펴고 출구 쪽을 본다.
+                new EscapeKey(0f, seatPosition, 0f, seatPosition.y + lying.PelvisHeight, lying),
+                new EscapeKey(0.3f * _riseSeconds, seatPosition, 0f, seatPosition.y + sitUp1.PelvisHeight, sitUp1),
+                new EscapeKey(0.62f * _riseSeconds, seatPosition, 0f, seatPosition.y + sitUp2.PelvisHeight, sitUp2),
+                new EscapeKey(0.85f * _riseSeconds, seatPosition, 0f, seatPosition.y + sitUp3.PelvisHeight, sitUp3),
+                new EscapeKey(hoistStart, seatPosition, 0f, seatPelvisY, seated),
+                // 벽 위에 걸터앉기: 벽을 보며 무릎을 당겨 몸을 숙여 힘을 모은 뒤, 발로 밀어 엉덩이를 벽보다 조금 높이 올렸다가
+                // 뒤로 내려앉는다. 엉덩이는 벽 안쪽 모서리를 넘기 전에 이미 벽보다 높다.
+                new EscapeKey(hoistStart + 0.15f * _rimHoistSeconds, seatPosition, -5f, seatPelvisY,
+                    new PodEscapePose.Pose { HipFlex = 95f, KneeFlex = 55f, SpineCurl = 18f, HeadYaw = 30f }),
+                new EscapeKey(hoistStart + 0.35f * _rimHoistSeconds, Vector3.Lerp(seatPosition, edgePosition, 0.15f), -15f, seatPelvisY - 0.02f,
+                    new PodEscapePose.Pose { HipFlex = 115f, KneeFlex = 105f, SpineCurl = 38f, HeadYaw = 15f }),
+                new EscapeKey(hoistStart + 0.55f * _rimHoistSeconds, Vector3.Lerp(seatPosition, edgePosition, 0.4f), -28f, seatPelvisY + 0.18f,
+                    new PodEscapePose.Pose { HipFlex = 100f, KneeFlex = 85f, SpineCurl = 40f, HeadYaw = 15f }),
+                new EscapeKey(hoistStart + 0.75f * _rimHoistSeconds, Vector3.Lerp(seatPosition, edgePosition, 0.75f), -40f, rimPelvisY + 0.07f,
+                    new PodEscapePose.Pose { HipFlex = 75f, KneeFlex = 55f, SpineCurl = 25f, HeadYaw = 25f }),
+                new EscapeKey(hoistStart + 0.9f * _rimHoistSeconds, Vector3.Lerp(seatPosition, edgePosition, 0.95f), -44f, rimPelvisY + 0.02f,
+                    new PodEscapePose.Pose { HipFlex = 78f, KneeFlex = 45f, SpineCurl = 12f, HeadYaw = 30f }),
+                new EscapeKey(swingStart, edgePosition, RimSitInwardYaw, rimPelvisY, rimInside),
+                // 다리 넘기기: 상체를 젖히며 다리를 들고, 엉덩이를 축으로 고르게 돈다. 다리는 벽 위를 지나는 동안만 들고,
+                // 벽을 넘자마자 계속 돌면서 무릎을 굽혀 종아리를 떨어뜨려, 출구를 향할 때는 이미 벽 밖으로 늘어져 있다.
+                new EscapeKey(swingStart + 0.12f * _swingSeconds, edgePosition, Mathf.Lerp(RimSitInwardYaw, exitYaw, 0.03f), rimPelvisY,
+                    PodEscapePose.Pose.Lerp(rimInside, legsRaised, 0.4f)),
+                new EscapeKey(swingStart + 0.3f * _swingSeconds, edgePosition, Mathf.Lerp(RimSitInwardYaw, exitYaw, 0.15f), rimPelvisY, legsRaised),
+                new EscapeKey(swingStart + 0.44f * _swingSeconds, edgePosition, Mathf.Lerp(RimSitInwardYaw, exitYaw, 0.4f), rimPelvisY, legsRaised),
+                new EscapeKey(swingStart + 0.56f * _swingSeconds, edgePosition, Mathf.Lerp(RimSitInwardYaw, exitYaw, 0.62f), rimPelvisY, legsDropping),
+                new EscapeKey(swingStart + 0.68f * _swingSeconds, edgePosition, Mathf.Lerp(RimSitInwardYaw, exitYaw, 0.82f), rimPelvisY, legsHanging),
+                new EscapeKey(swingStart + 0.82f * _swingSeconds, edgePosition, Mathf.Lerp(RimSitInwardYaw, exitYaw, 0.96f), rimPelvisY,
+                    PodEscapePose.Pose.Lerp(legsHanging, onEdge, 0.6f)),
+                new EscapeKey(dismountStart, edgePosition, exitYaw, rimPelvisY, onEdge),
+                // 내려오기: 가장자리를 짚고 상체를 숙이며 엉덩이를 앞으로 밀고, 엉덩이가 벽을 떠나면 다리를 아래로 뻗으며
+                // 미끄러지듯 내려와 발부터 닿는다. 위로 뛰지 않는다.
+                new EscapeKey(dismountStart + 0.15f * _stepOutSeconds, edgePosition, exitYaw, rimPelvisY,
+                    new PodEscapePose.Pose { HipFlex = 82f, KneeFlex = 38f, SpineCurl = 25f }),
+                new EscapeKey(dismountStart + 0.35f * _stepOutSeconds, Vector3.Lerp(edgePosition, slidePosition, 0.2f), exitYaw, rimPelvisY + 0.01f,
+                    new PodEscapePose.Pose { HipFlex = 70f, KneeFlex = 30f, SpineCurl = 30f }),
+                new EscapeKey(dismountStart + 0.52f * _stepOutSeconds, Vector3.Lerp(edgePosition, slidePosition, 0.55f), exitYaw, rimPelvisY - 0.02f,
+                    new PodEscapePose.Pose { HipFlex = 55f, KneeFlex = 22f, SpineCurl = 28f }),
+                new EscapeKey(dismountStart + 0.7f * _stepOutSeconds, slidePosition, exitYaw, rimPelvisY - 0.08f,
+                    new PodEscapePose.Pose { HipFlex = 35f, KneeFlex = 15f, SpineCurl = 22f }),
+                new EscapeKey(dismountStart + 0.86f * _stepOutSeconds, Vector3.Lerp(slidePosition, exitPosition, 0.6f), exitYaw,
+                    Mathf.Lerp(rimPelvisY - 0.08f, landingPelvisY, 0.6f), new PodEscapePose.Pose { HipFlex = 30f, KneeFlex = 25f, SpineCurl = 20f }),
+                new EscapeKey(touchTime, exitPosition, exitYaw, landingPelvisY, landing),
+                // 착지: 무릎을 깊게 굽혀 충격을 받고, 반쯤 일어났다가 허리를 펴고 선다.
+                new EscapeKey(touchTime + 0.25f * _landSeconds, exitPosition, exitYaw, crouchPelvisY, crouch),
+                new EscapeKey(touchTime + 0.6f * _landSeconds, exitPosition, exitYaw,
+                    exitPosition.y + PodEscapePose.StandingPelvisHeight - PodEscapePose.LegDip(25f, 40f),
+                    new PodEscapePose.Pose { HipFlex = 25f, KneeFlex = 40f, SpineCurl = 14f }),
+                new EscapeKey(touchTime + _landSeconds, exitPosition, exitYaw, exitPosition.y + PodEscapePose.StandingPelvisHeight, default),
+            };
+            float[] times = System.Array.ConvertAll(keys, key => key.Time);
+            float[][] channels = new float[EscapeKey.ChannelCount][];
+            for (int channel = 0; channel < EscapeKey.ChannelCount; channel++)
+            {
+                channels[channel] = System.Array.ConvertAll(keys, key => key.Channel(channel));
             }
 
-            // 착지: 무릎을 깊게 굽혀 충격을 받은 뒤 일어선다. 경보가 꺼진다.
+            ShowShot(_sitUpShot);
+            bool isStepOutShot = false;
+            bool isWeaponShown = false;
+            bool hasLanded = false;
+            float endTime = times[times.Length - 1];
+            for (float elapsed = 0f; elapsed < endTime; elapsed += Time.deltaTime)
+            {
+                if (!isStepOutShot && elapsed >= hoistStart)
+                {
+                    ShowShot(_stepOutShot);
+                    isStepOutShot = true;
+                }
+                if (!isWeaponShown && elapsed >= dismountStart)
+                {
+                    // 가장자리에서는 무기가 캡슐 벽에 가려 있어, 여기서 다시 켜면 내려오며 자연스럽게 드러난다.
+                    ShowClippingRenderers();
+                    isWeaponShown = true;
+                }
+                if (!hasLanded && elapsed >= touchTime)
+                {
+                    LandFromPod();
+                    hasLanded = true;
+                }
+                ApplyEscapeFrame(player, seatRotation, times, channels, elapsed);
+                yield return null;
+            }
+            if (!hasLanded)
+            {
+                LandFromPod();
+            }
+            PlacePlayerAtExit();
+        }
+
+        // 발이 바닥에 닿는 순간: 착지음을 내고 경보를 끈다.
+        private void LandFromPod()
+        {
             PlaySound(_landSound);
             SetAlarm(false);
             StartCoroutine(FadeOutAlarmSound());
-            var crouch = new PodEscapePose.Pose { HipFlex = 50f, KneeFlex = 85f, SpineCurl = 28f };
-            crouch.PelvisHeight = PodEscapePose.StandingPelvisHeight - PodEscapePose.LegDip(crouch.HipFlex, crouch.KneeFlex);
-            var standing = new PodEscapePose.Pose { PelvisHeight = PodEscapePose.StandingPelvisHeight };
-            player.SetPositionAndRotation(exitPosition, exitRotation);
-            for (float elapsed = 0f; elapsed < _landSeconds; elapsed += Time.deltaTime)
+        }
+
+        private void ApplyEscapeFrame(Transform player, Quaternion seatRotation, float[] times, float[][] channels, float time)
+        {
+            var root = new Vector3(
+                MonotoneCubic(times, channels[0], time),
+                MonotoneCubic(times, channels[1], time),
+                MonotoneCubic(times, channels[2], time));
+            player.SetPositionAndRotation(root, seatRotation * Quaternion.Euler(0f, MonotoneCubic(times, channels[3], time), 0f));
+            var pose = new PodEscapePose.Pose
             {
-                float t = elapsed / _landSeconds;
-                PodEscapePose.Pose pose = t < LandCrouchShare
-                    ? PodEscapePose.Pose.Lerp(landing, crouch, Mathf.SmoothStep(0f, 1f, t / LandCrouchShare))
-                    : PodEscapePose.Pose.Lerp(crouch, standing, Mathf.SmoothStep(0f, 1f, (t - LandCrouchShare) / (1f - LandCrouchShare)));
-                _escapePose.Apply(pose, player);
-                yield return null;
+                PelvisHeight = MonotoneCubic(times, channels[4], time) - root.y,
+                Tilt = MonotoneCubic(times, channels[5], time),
+                HipFlex = MonotoneCubic(times, channels[6], time),
+                KneeFlex = MonotoneCubic(times, channels[7], time),
+                SpineCurl = MonotoneCubic(times, channels[8], time),
+                HeadYaw = MonotoneCubic(times, channels[9], time),
+                RightLegLift = MonotoneCubic(times, channels[10], time)
+            };
+            _escapePose.Apply(pose, player);
+        }
+
+        // 키 값 사이를 3차 곡선으로 잇는다. 키를 지날 때 멈추지 않고 이어지되, 값이 앞뒤 키 범위를 넘어 튀지 않아
+        // (단조 보간) 몸이 벽을 뚫고 지나가는 일이 없다. 처음과 끝 키에서는 멈춘 상태로 시작·끝난다.
+        private static float MonotoneCubic(float[] times, float[] values, float time)
+        {
+            int last = times.Length - 1;
+            if (time <= times[0])
+            {
+                return values[0];
             }
-            PlacePlayerAtExit();
+            if (time >= times[last])
+            {
+                return values[last];
+            }
+            int index = 0;
+            while (time > times[index + 1])
+            {
+                index++;
+            }
+            float span = times[index + 1] - times[index];
+            float s = (time - times[index]) / span;
+            float startSlope = KeySlope(times, values, index) * span;
+            float endSlope = KeySlope(times, values, index + 1) * span;
+            float s2 = s * s;
+            float s3 = s2 * s;
+            return (2f * s3 - 3f * s2 + 1f) * values[index] + (s3 - 2f * s2 + s) * startSlope
+                + (3f * s2 - 2f * s3) * values[index + 1] + (s3 - s2) * endSlope;
+        }
+
+        private static float KeySlope(float[] times, float[] values, int index)
+        {
+            if (index == 0 || index == times.Length - 1)
+            {
+                return 0f;
+            }
+            float before = (values[index] - values[index - 1]) / (times[index] - times[index - 1]);
+            float after = (values[index + 1] - values[index]) / (times[index + 1] - times[index]);
+            // 키에서 방향이 바뀌거나 멈추면 기울기 0. 아니면 조화 평균을 써 다음 키를 넘어서지 않게 한다.
+            if (before * after <= 0f)
+            {
+                return 0f;
+            }
+            return 2f * before * after / (before + after);
+        }
+
+        // 탈출 연출의 한 키: 시각(초), 캐릭터 루트 위치·돌린 각도(앉은 방향 기준, 도), 골반의 월드 높이(m), 자세.
+        private readonly struct EscapeKey
+        {
+            public const int ChannelCount = 11;
+            public readonly float Time;
+            private readonly Vector3 _root;
+            private readonly float _yaw;
+            private readonly float _pelvisY;
+            private readonly PodEscapePose.Pose _pose;
+
+            public EscapeKey(float time, Vector3 root, float yaw, float pelvisY, PodEscapePose.Pose pose)
+            {
+                Time = time;
+                _root = root;
+                _yaw = yaw;
+                _pelvisY = pelvisY;
+                _pose = pose;
+            }
+
+            public float Channel(int index)
+            {
+                switch (index)
+                {
+                    case 0: return _root.x;
+                    case 1: return _root.y;
+                    case 2: return _root.z;
+                    case 3: return _yaw;
+                    case 4: return _pelvisY;
+                    case 5: return _pose.Tilt;
+                    case 6: return _pose.HipFlex;
+                    case 7: return _pose.KneeFlex;
+                    case 8: return _pose.SpineCurl;
+                    case 9: return _pose.HeadYaw;
+                    default: return _pose.RightLegLift;
+                }
+            }
         }
 
         private IEnumerator ApproachPlayer()
@@ -1167,9 +1373,15 @@ namespace CK.SemesterProject.LevelDesign
                 player.SetPositionAndRotation(_podExitPoint.position, _podExitPoint.rotation);
             }
             _escapePose?.ResetVisual();
+            ShowClippingRenderers();
             if (_playerAnimator != null)
             {
                 _playerAnimator.enabled = true;
+            }
+            // 연출 중 마우스로 돌았거나 기본 각도가 옆을 보고 있어도, 플레이 카메라가 캐릭터 등 뒤에서 시작하게 한다.
+            if (_playCamera != null)
+            {
+                _playCamera.FaceDirection(player.forward);
             }
             Physics.SyncTransforms();
             var controller = player.GetComponent<CharacterController>();
@@ -1320,6 +1532,23 @@ namespace CK.SemesterProject.LevelDesign
             source.spatialBlend = 0f;
             soundObject.AddComponent<GameAudioSource>();
             return source;
+        }
+
+        private void ShowClippingRenderers()
+        {
+            SetRenderersEnabled(_hiddenClippingRenderers, true);
+            _hiddenClippingRenderers = System.Array.Empty<Renderer>();
+        }
+
+        private static void SetRenderersEnabled(Renderer[] renderers, bool isEnabled)
+        {
+            foreach (Renderer r in renderers)
+            {
+                if (r != null)
+                {
+                    r.enabled = isEnabled;
+                }
+            }
         }
 
         private void SetAlarm(bool isOn)

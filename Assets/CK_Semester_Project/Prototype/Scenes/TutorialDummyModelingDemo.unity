@@ -467188,9 +467188,9 @@ MonoBehaviour:
   _lidOpenSeconds: 0.35
   _openToThirdPersonSeconds: 0.5
   _riseSeconds: 1.4
-  _swingSeconds: 0.8
-  _stepOutSeconds: 0.7
-  _landSeconds: 0.55
+  _swingSeconds: 1.5
+  _stepOutSeconds: 0.9
+  _landSeconds: 0.8
   _returnBlendSeconds: 1.1
   _guardWaitSeconds: 20
   _guardSurpriseSeconds: 1.5
@@ -467211,6 +467211,8 @@ MonoBehaviour:
   - {fileID: 736892087}
   - {fileID: 889390816}
   - {fileID: 900640964}
+  - {fileID: 249665752}
+  _podClippingRenderers:
   - {fileID: 249665752}
   _guardLookTarget: {fileID: 17596648}
   _lookFollowSharpness: 6
@@ -467242,7 +467244,7 @@ MonoBehaviour:
   _stepOutShot:
     _position: {x: 1.7, y: 0.35, z: 2.8}
     _lookAt: {x: 0.8, y: 0.15, z: 0.2}
-    _fieldOfView: 45
+    _fieldOfView: 55
   _alarmLoopSound: {fileID: 0}
   _gasSound: {fileID: 0}
   _malfunctionSound: {fileID: 0}
