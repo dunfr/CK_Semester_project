@@ -20,11 +20,12 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: mod texture_01
+  m_Name: mod texture_01 1
   m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
   m_Parent: {fileID: 2100000, guid: 6c43420ddff2ee643bb1b0cd9d1dbc7a, type: 2}
   m_ModifiedSerializedProperties: 8
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - _METALLICSPECGLOSSMAP
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
@@ -39,15 +40,20 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 4bba902cd17db2f479725b88339f1272, type: 3}
+        m_Texture: {fileID: 2800000, guid: b6564a6bb37ac54479ac2d27cfdd3670, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: 4bba902cd17db2f479725b88339f1272, type: 3}
+        m_Texture: {fileID: 2800000, guid: b6564a6bb37ac54479ac2d27cfdd3670, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MetallicGlossMap:
+        m_Texture: {fileID: 2800000, guid: c0aeb86d49414f847bed33f371ce1241, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
-    m_Floats: []
+    m_Floats:
+    - _Smoothness: 0.763
     m_Colors: []
   m_BuildTextureStacks: []
   m_AllowLocking: 1
