@@ -24,6 +24,8 @@ namespace CK.SemesterProject.LevelDesign
             public float SpineCurl;
             /// <summary>고개를 오른쪽으로 돌린 각도.</summary>
             public float HeadYaw;
+            /// <summary>오른쪽 허벅지만 더 드는 각도. 한쪽 다리가 앞서 움직이게 할 때 쓴다.</summary>
+            public float RightLegLift;
 
             public static Pose Lerp(Pose a, Pose b, float t)
             {
@@ -34,7 +36,8 @@ namespace CK.SemesterProject.LevelDesign
                     HipFlex = Mathf.Lerp(a.HipFlex, b.HipFlex, t),
                     KneeFlex = Mathf.Lerp(a.KneeFlex, b.KneeFlex, t),
                     SpineCurl = Mathf.Lerp(a.SpineCurl, b.SpineCurl, t),
-                    HeadYaw = Mathf.Lerp(a.HeadYaw, b.HeadYaw, t)
+                    HeadYaw = Mathf.Lerp(a.HeadYaw, b.HeadYaw, t),
+                    RightLegLift = Mathf.Lerp(a.RightLegLift, b.RightLegLift, t)
                 };
             }
         }
@@ -115,10 +118,8 @@ namespace CK.SemesterProject.LevelDesign
             {
                 RotateWorld(_spines[i], pose.SpineCurl * SpineShare[i], right);
             }
-            foreach (Transform thigh in _thighs)
-            {
-                RotateWorld(thigh, -pose.HipFlex, right);
-            }
+            RotateWorld(_thighs[0], -pose.HipFlex, right);
+            RotateWorld(_thighs[1], -(pose.HipFlex + pose.RightLegLift), right);
             foreach (Transform calf in _calves)
             {
                 RotateWorld(calf, pose.KneeFlex, right);
