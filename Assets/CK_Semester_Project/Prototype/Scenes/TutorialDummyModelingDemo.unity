@@ -439434,6 +439434,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1489619404}
     m_Modifications:
+    - target: {fileID: -9035432459593458833, guid: 4bc4d27441108cf4bab1c2842773673b, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -25.33
+      objectReference: {fileID: 0}
     - target: {fileID: -8870049308364428571, guid: 4bc4d27441108cf4bab1c2842773673b, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -439493,6 +439497,10 @@ PrefabInstance:
     - target: {fileID: 4060217952153937428, guid: 4bc4d27441108cf4bab1c2842773673b, type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8826346358591902564, guid: 4bc4d27441108cf4bab1c2842773673b, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 42.21
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -684316,6 +684324,7 @@ MonoBehaviour:
   _attackCameraReturnSpeed: 11
   _finishDelaySeconds: 1.15
   _finishMinSeconds: 1.4
+  _fieldCloseSeconds: 0.2
   _monsterHp: 600
   _monsterMemory: 100
   _collisionMemoryBonus: 1
@@ -684426,6 +684435,7 @@ MonoBehaviour:
   _cinematicPullback: 1.5
   _cinematicFieldOfViewScale: 1.25
   _enableCheats: 1
+  _autoSelectsOnlyTarget: 1
   _rageCheatKey: 102
   _rageCheatValue: 90
   _unlimitedPlayerResources: 1
@@ -684542,6 +684552,9 @@ MonoBehaviour:
   _turnLabel: {fileID: 814597997056389234}
   _playerHpFill: {fileID: 814597996447796829}
   _playerMemoryFill: {fileID: 814597995858610314}
+  _memoryCellCount: 20
+  _memoryFirstCellFill: 0.0583
+  _memoryCellStep: 0.04887
   _playerRageFill: {fileID: 814597995589157084}
   _enemyNameShowsElement: 0
   _playerTurnOnlyObjects:
@@ -684714,13 +684727,13 @@ MonoBehaviour:
   _monsterSkills:
   - Definition: {fileID: 0}
     Element: 0
-    Sequence: {fileID: 11400000, guid: 3dafc60939afd6945a23a32a1333cf1c, type: 2}
+    Sequence: {fileID: 11400000, guid: 1d4614e3e20c247428fa67f87f92e673, type: 2}
   - Definition: {fileID: 0}
     Element: 1
-    Sequence: {fileID: 11400000, guid: 8117d9dbd2be4eb4a93daa371614d044, type: 2}
+    Sequence: {fileID: 11400000, guid: dff01ed3b49cb8e43ac2e0c17c1d6a4d, type: 2}
   - Definition: {fileID: 0}
     Element: 2
-    Sequence: {fileID: 11400000, guid: 54497bd5c22134342861174e54f61d7e, type: 2}
+    Sequence: {fileID: 11400000, guid: 4d6bb0066e3249e40baff0224a130791, type: 2}
   - Definition: {fileID: 11400000, guid: 59a0b15819a36704492df78017d4799e, type: 2}
     Element: 3
     Sequence: {fileID: 11400000, guid: 99ee074ec36e4ac38536dd71d00642fa, type: 2}
@@ -948836,8 +948849,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1985736202}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.14521277, y: -0.000000022827304, z: 0.0000000033503282, w: 0.98940045}
-  m_LocalPosition: {x: -325.19598, y: 107.45, z: -62.445}
+  m_LocalRotation: {x: 0.06530492, y: -0.3093316, z: 0.022210184, w: 0.94844925}
+  m_LocalPosition: {x: 2.883, y: 1.56, z: -153.959}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
