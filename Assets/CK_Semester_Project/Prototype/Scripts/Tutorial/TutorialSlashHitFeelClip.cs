@@ -37,6 +37,11 @@ namespace CK.SemesterProject.Tutorial
         [Tooltip("히트스톱 중에는 흔들림을 유지하고, 끝난 뒤부터 감쇠를 시작한다.")]
         public bool HoldDuringHitStop = true;
 
+        [Tooltip("클립 진행률(0~1)에 따른 흔들림 강도. 비어 있으면 기본 감쇠를 사용합니다.")]
+        public AnimationCurve ShakeStrengthCurve;
+        [Tooltip("히트스톱을 건너뛰는 에디터 미리보기에서 이 흔들림을 타임라인 클립 프레임에 맞춥니다.")]
+        public bool MatchTimelineFramesInPreview;
+
         public ClipCaps clipCaps => ClipCaps.None;
 
         public override Playable CreatePlayable(PlayableGraph graph, GameObject owner)
@@ -54,10 +59,12 @@ namespace CK.SemesterProject.Tutorial
                 return false;
             }
             float fade = Mathf.Max(0f, localTime - holdTime) / Mathf.Max(0.0001f, duration - holdTime);
-            float decay = Mathf.Pow(1f - Mathf.Clamp01(fade), DecayPower);
+            float strength = ShakeStrengthCurve != null && ShakeStrengthCurve.length > 0
+                ? Mathf.Clamp01(ShakeStrengthCurve.Evaluate(Mathf.Clamp01(localTime / duration)))
+                : Mathf.Pow(1f - Mathf.Clamp01(fade), DecayPower);
             float t = localTime * Frequency;
-            position = new Vector3(Noise(t, seed), Noise(t, seed + 17), Noise(t, seed + 31) * 0.3f) * (Amplitude * decay);
-            rotation = new Vector3(Noise(t, seed + 47), Noise(t, seed + 59), Noise(t, seed + 71)) * (RotationAmplitude * decay);
+            position = new Vector3(Noise(t, seed), Noise(t, seed + 17), Noise(t, seed + 31) * 0.3f) * (Amplitude * strength);
+            rotation = new Vector3(Noise(t, seed + 47), Noise(t, seed + 59), Noise(t, seed + 71)) * (RotationAmplitude * strength);
             return true;
         }
 
