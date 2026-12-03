@@ -81,6 +81,9 @@ namespace CK.SemesterProject.Tutorial
         private Pose _returnPlayerPose;
         private Vector3 _displacedPlayerPosition;
         private Vector3 _enemyShift;
+        private EnemyStateMachine _stagedTarget;
+        private Pose _stagedPose;
+        private Pose _stagedReturnPose;
         private Image _fadeImage;
         private float _duration;
         private readonly List<double> _hitTimes = new List<double>();
@@ -147,6 +150,10 @@ namespace CK.SemesterProject.Tutorial
             }
             SuppressSceneVolumes(_cutscenePlayer.transform);
             HideBackdrop();
+            if (cutscene.StageTarget)
+            {
+                StageTarget(target, _cutscenePlayer.transform, cutscene);
+            }
             // 컷신 카메라는 일부러 몸에 바짝 붙으므로(궁극기 얼굴·발 클로즈업 등) 근접 반투명 처리를 끈다.
             SetPlayerFadeSuppressed(true);
             // 첫 프레임부터 컷신 카메라가 잡히도록 바로 한 번 평가한다(전투 시점이 한 프레임 비치지 않게).
@@ -179,6 +186,7 @@ namespace CK.SemesterProject.Tutorial
             }
             RestoreCasterPose();
             RestorePlayerPlacement();
+            RestoreStagedTarget();
             RestoreEncounterPlacement();
             RestoreSceneVolumes();
             RestoreBackdrop();
@@ -270,6 +278,7 @@ namespace CK.SemesterProject.Tutorial
             RestoreBackdrop();
             RestoreCasterPose();
             RestorePlayerPlacement();
+            RestoreStagedTarget();
             RestoreEncounterPlacement();
             RestoreSceneVolumes();
             SetPlayerFadeSuppressed(false);
@@ -453,6 +462,65 @@ namespace CK.SemesterProject.Tutorial
                 }
             }
             ApplyEnemyShift();
+            ApplyStagedTarget();
+        }
+
+        // 컷신의 타깃용 카메라·이펙트는 제작 씬의 타깃 자리를 보고 만들어졌다. 전투 간격은 그 자리와 다르므로
+        // 컷신 동안 대상을 그 자리에 세우고, 구도에 끼어드는 다른 적은 숨긴다.
+        private void StageTarget(Transform target, Transform stage, SkillCutsceneAsset cutscene)
+        {
+            _stagedTarget = null;
+            if (target == null)
+            {
+                return;
+            }
+            foreach (EnemyStateMachine member in _controller.EncounterMembers)
+            {
+                if (member == null)
+                {
+                    continue;
+                }
+                if (member.transform == target)
+                {
+                    _stagedTarget = member;
+                    continue;
+                }
+                foreach (Renderer renderer in member.GetComponentsInChildren<Renderer>(false))
+                {
+                    if (renderer.enabled)
+                    {
+                        renderer.enabled = false;
+                        _hiddenRenderers.Add(renderer);
+                    }
+                }
+            }
+            if (_stagedTarget == null)
+            {
+                return;
+            }
+            Transform enemy = _stagedTarget.transform;
+            _stagedReturnPose = new Pose(enemy.position, enemy.rotation);
+            Vector3 position = stage.TransformPoint(cutscene.TargetPosition);
+            position.y = enemy.position.y;
+            _stagedPose = new Pose(position, stage.rotation * Quaternion.Euler(0f, cutscene.TargetYaw, 0f));
+            ApplyStagedTarget();
+        }
+
+        private void ApplyStagedTarget()
+        {
+            if (_stagedTarget != null)
+            {
+                _stagedTarget.transform.SetPositionAndRotation(_stagedPose.position, _stagedPose.rotation);
+            }
+        }
+
+        private void RestoreStagedTarget()
+        {
+            if (_stagedTarget != null)
+            {
+                TutorialBattleController.WarpEnemy(_stagedTarget, _stagedReturnPose.position, _stagedReturnPose.rotation);
+            }
+            _stagedTarget = null;
         }
 
         private void ApplyEnemyShift()
