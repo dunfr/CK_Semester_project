@@ -142,7 +142,7 @@ namespace CK.SemesterProject.Tutorial
                 if (cameraEnd > 0d && sequence.ReturnEnd > sequence.ApproachStart)
                 {
                     _slashPool ??= new TutorialSlashCutscenePool(_slashCutscenePrefab, transform);
-                    _slashCamera = new TutorialSlashCameraTimeline(_slashPool, timeline, sequence,
+                    _slashCamera = new TutorialSlashCameraTimeline(_slashPool, timeline, (float)cameraEnd, sequence,
                         controller.BattleCamera, controller.BattleBrain, context);
                     // 히트스톱 동안 시퀀스 시간이 거의 멈추므로 그만큼 실시간 길이가 늘어난다.
                     _duration = Mathf.Max(_duration + _slashCamera.ExtraRealSeconds, _slashCamera.Duration);

@@ -8,10 +8,16 @@ namespace CK.SemesterProject.Tutorial
     [DisallowMultipleComponent]
     public sealed class SlashVanishVisibility : MonoBehaviour, ITimeControl, IPropertyPreview
     {
-        private Renderer[] _renderers;
-        private readonly List<Renderer> _hiddenByClip = new();
-        private readonly List<(Animator Animator, AnimatorCullingMode Mode)> _activeAnimators = new();
-        private Animator[] _animators;
+        private enum ControlMode
+        {
+            AlignEffectAndHideActor,
+            AlignEffect,
+            HideActor
+        }
+
+        [SerializeField] private ControlMode _mode;
+
+        private readonly SlashActorVisibility _visibility = new();
         private Transform _actor;
         private Transform _view;
         private bool _controlling;
@@ -21,8 +27,6 @@ namespace CK.SemesterProject.Tutorial
             OnControlTimeStop();
             _actor = actor;
             _view = camera ? camera.transform : null;
-            _renderers = actor ? actor.GetComponentsInChildren<Renderer>(true) : null;
-            _animators = actor ? actor.GetComponentsInChildren<Animator>(true) : null;
         }
 
         public void OnControlTimeStart() { }
@@ -33,6 +37,14 @@ namespace CK.SemesterProject.Tutorial
                 return;
 
             _controlling = true;
+            if (_mode != ControlMode.HideActor)
+                AlignEffect();
+            if (_mode != ControlMode.AlignEffect)
+                _visibility.Hide(_actor);
+        }
+
+        private void AlignEffect()
+        {
             var facing = _view ? _view.right : _actor.forward;
             facing.y = 0f;
             if (facing.sqrMagnitude < .001f)
@@ -40,38 +52,61 @@ namespace CK.SemesterProject.Tutorial
             facing.Normalize();
             transform.SetPositionAndRotation(_actor.position + facing * .32f,
                 Quaternion.LookRotation(Vector3.Cross(facing, Vector3.up)));
-            foreach (var animator in _animators)
-            {
-                if (!animator || animator.cullingMode == AnimatorCullingMode.AlwaysAnimate)
-                    continue;
-                _activeAnimators.Add((animator, animator.cullingMode));
-                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-            }
-            foreach (var renderer in _renderers)
-            {
-                if (renderer && !renderer.forceRenderingOff)
-                {
-                    renderer.forceRenderingOff = true;
-                    _hiddenByClip.Add(renderer);
-                }
-            }
         }
 
         public void OnControlTimeStop()
         {
-            foreach (var renderer in _hiddenByClip)
-                if (renderer)
-                    renderer.forceRenderingOff = false;
-            _hiddenByClip.Clear();
-            foreach (var (animator, mode) in _activeAnimators)
-                if (animator)
-                    animator.cullingMode = mode;
-            _activeAnimators.Clear();
+            _visibility.Restore();
             _controlling = false;
         }
 
         private void OnDisable() => OnControlTimeStop();
 
         public void GatherProperties(PlayableDirector director, IPropertyCollector collector) { }
+    }
+
+    internal sealed class SlashActorVisibility
+    {
+        private readonly List<Renderer> _hiddenRenderers = new();
+        private readonly List<(Animator Animator, AnimatorCullingMode Mode)> _animatorModes = new();
+        private bool _hidden;
+
+        public void Hide(Transform actor)
+        {
+            if (_hidden)
+                return;
+
+            _hidden = true;
+            foreach (var animator in actor.GetComponentsInChildren<Animator>(true))
+            {
+                if (animator.cullingMode == AnimatorCullingMode.AlwaysAnimate)
+                    continue;
+                _animatorModes.Add((animator, animator.cullingMode));
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            }
+            foreach (var renderer in actor.GetComponentsInChildren<Renderer>(true))
+            {
+                if (renderer.forceRenderingOff)
+                    continue;
+                _hiddenRenderers.Add(renderer);
+                renderer.forceRenderingOff = true;
+            }
+        }
+
+        public void Restore()
+        {
+            if (!_hidden)
+                return;
+
+            foreach (var renderer in _hiddenRenderers)
+                if (renderer)
+                    renderer.forceRenderingOff = false;
+            _hiddenRenderers.Clear();
+            foreach (var (animator, mode) in _animatorModes)
+                if (animator)
+                    animator.cullingMode = mode;
+            _animatorModes.Clear();
+            _hidden = false;
+        }
     }
 }

@@ -18,13 +18,13 @@ namespace CK.SemesterProject.Tutorial
         private readonly Transform _target;
         private readonly Vector3 _home;
         private readonly Vector3 _forward;
-        private readonly SkinnedMeshRenderer[] _playerMeshes;
-        private readonly Plane[] _shotFrustum = new Plane[6];
+        private readonly float _cameraEnd;
         private readonly TutorialSlashHitFeel _hitFeel;
         private PlayableDirector _director;
         private TutorialSlashCutscenePool.Rig _rig;
         private CinemachineCamera _shot;
         private TutorialSlashFramingReceiver _framing;
+        private SwordSparksBinding _swordSparks;
         private Pose _originalPose;
         private Pose _shotPose;
         private LensSettings _originalLens;
@@ -37,8 +37,8 @@ namespace CK.SemesterProject.Tutorial
         public bool IsActive => _director != null && !_cameraReleased;
         public float Duration { get; }
 
-        public TutorialSlashCameraTimeline(TutorialSlashCutscenePool pool, TimelineAsset timeline, SkillSequenceAsset sequence, Camera camera,
-            CinemachineBrain brain, SkillSequenceContext context)
+        public TutorialSlashCameraTimeline(TutorialSlashCutscenePool pool, TimelineAsset timeline, float cameraEnd,
+            SkillSequenceAsset sequence, Camera camera, CinemachineBrain brain, SkillSequenceContext context)
         {
             _hitFeel = new TutorialSlashHitFeel(timeline);
             _pool = pool;
@@ -50,7 +50,7 @@ namespace CK.SemesterProject.Tutorial
             _target = context.SelectedTarget;
             _home = _player.position;
             _forward = Vector3.ProjectOnPlane(_target.position - _home, Vector3.up).normalized;
-            _playerMeshes = _player.GetComponentsInChildren<SkinnedMeshRenderer>();
+            _cameraEnd = cameraEnd;
             // 히트스톱으로 실시간이 타임라인보다 길어진 만큼 전체 길이도 늘어난다.
             Duration = sequence.ApproachStart + (float)timeline.duration + _hitFeel.ExtraRealSeconds;
             ExtraRealSeconds = _hitFeel.ExtraRealSeconds;
@@ -88,12 +88,13 @@ namespace CK.SemesterProject.Tutorial
             _sampledHardStop = hardStop ? stopStart : float.NaN;
             float contentLocal = _hitFeel.ToContent(realLocal);
             float sequenceTime = _sequence.ApproachStart + contentLocal;
-            if (IsActive && (sequenceTime >= _sequence.ReturnEnd || (sequenceTime >= _sequence.ReturnStart && PlayerLeftShot())))
+            if (IsActive && contentLocal >= _cameraEnd)
             {
                 ReleaseCamera();
             }
 
             _director.time = Math.Min(contentLocal, _director.duration);
+            _swordSparks.Sample();
             _director.Evaluate();
             if (!IsActive)
             {
@@ -148,7 +149,10 @@ namespace CK.SemesterProject.Tutorial
             BindBrain(_director, _brain);
             _shot.enabled = true;
             _director.gameObject.SetActive(true);
-            _director.GetComponentInChildren<SlashVanishVisibility>(true)?.Bind(_player, _camera);
+            _swordSparks = new SwordSparksBinding(_director, _player);
+            _swordSparks.AttachToSocket();
+            foreach (var vanish in _director.GetComponentsInChildren<SlashVanishVisibility>(true))
+                vanish.Bind(_player, _camera);
             _director.GetComponentInChildren<SlashBackgroundFog>(true)?.Bind(_camera);
             _director.Play();
         }
@@ -189,35 +193,6 @@ namespace CK.SemesterProject.Tutorial
             _shot.Lens = lens;
         }
 
-        private bool PlayerLeftShot()
-        {
-            GeometryUtility.CalculateFrustumPlanes(_camera, _shotFrustum);
-            bool hasVisibleMesh = false;
-            foreach (SkinnedMeshRenderer mesh in _playerMeshes)
-            {
-                if (mesh == null || !mesh.enabled || !mesh.gameObject.activeInHierarchy || mesh.forceRenderingOff)
-                {
-                    continue;
-                }
-                hasVisibleMesh = true;
-                if (GeometryUtility.TestPlanesAABB(_shotFrustum, mesh.bounds))
-                {
-                    return false;
-                }
-            }
-            if (hasVisibleMesh)
-            {
-                return true;
-            }
-
-            Vector3 feet = _camera.WorldToViewportPoint(_player.position);
-            Vector3 head = _camera.WorldToViewportPoint(_player.position + Vector3.up * 1.8f);
-            const float margin = 0.07f;
-            return (feet.z < _camera.nearClipPlane && head.z < _camera.nearClipPlane)
-                || (feet.x < -margin && head.x < -margin) || (feet.x > 1f + margin && head.x > 1f + margin)
-                || (feet.y < -margin && head.y < -margin) || (feet.y > 1f + margin && head.y > 1f + margin);
-        }
-
         public void Dispose()
         {
             if (_director == null)
@@ -225,6 +200,7 @@ namespace CK.SemesterProject.Tutorial
                 return;
             }
             ReleaseCamera();
+            _swordSparks.RestoreParent();
             _pool.Release(_rig);
             BindBrain(_director, null);
             _rig = null;
@@ -250,6 +226,58 @@ namespace CK.SemesterProject.Tutorial
                 _camera.transform.SetPositionAndRotation(_originalPose.position, _originalPose.rotation);
                 _camera.fieldOfView = _originalLens.FieldOfView;
             }
+        }
+    }
+
+    public readonly struct SwordSparksBinding
+    {
+        public const string ReferenceName = "SlashFollowSwordSparks";
+
+        private readonly Transform _effect;
+        private readonly Transform _socket;
+        private readonly Transform _originalParent;
+        private readonly Vector3 _offset;
+        private readonly Quaternion _rotation;
+        private readonly Vector3 _scale;
+
+        public SwordSparksBinding(PlayableDirector director, Transform actor)
+        {
+            var effect = director.GetReferenceValue(new PropertyName(ReferenceName), out _) as GameObject;
+            _effect = effect ? effect.transform : null;
+            _socket = _effect ? WeaponEffectSocket.Find(actor) : null;
+            _originalParent = _effect ? _effect.parent : null;
+            _offset = _effect ? _effect.localPosition : Vector3.zero;
+            _rotation = _effect ? _effect.localRotation : Quaternion.identity;
+            _scale = _effect ? _effect.localScale : Vector3.one;
+
+            var pulses = _effect ? _effect.Find("Blade Light Pulses") : null;
+            if (pulses && pulses.TryGetComponent(out ParticleSystem particles))
+            {
+                var main = particles.main;
+                main.simulationSpace = ParticleSystemSimulationSpace.Local;
+            }
+        }
+
+        internal void AttachToSocket()
+        {
+            if (_effect && _socket && _socket.gameObject.activeInHierarchy)
+                _effect.SetParent(_socket, false);
+        }
+
+        internal void RestoreParent()
+        {
+            if (_effect && _originalParent && _effect.parent != _originalParent)
+                _effect.SetParent(_originalParent, false);
+        }
+
+        // 프리팹 계층을 편집하는 미리보기에서도 검 소켓 기준 위치를 사용한다.
+        public void Sample()
+        {
+            if (!_effect || !_socket || _effect.parent == _socket)
+                return;
+
+            _effect.SetPositionAndRotation(_socket.TransformPoint(_offset), _socket.rotation * _rotation);
+            _effect.localScale = Vector3.Scale(_socket.lossyScale, _scale);
         }
     }
 }

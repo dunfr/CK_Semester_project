@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using CK.SemesterProject.Tutorial;
 using Unity.Cinemachine;
 using UnityEditor;
 using UnityEngine;
@@ -273,6 +274,11 @@ namespace CK.SemesterProject.Editor
             if (director == null || director.playableAsset is not TimelineAsset timeline)
             {
                 return driven;
+            }
+            if (director.GetReferenceValue(new PropertyName(SwordSparksBinding.ReferenceName), out _) is GameObject swordSparks)
+            {
+                Add(swordSparks.transform, DrivenPose);
+                Add(swordSparks.transform, "m_LocalScale");
             }
             foreach (TrackAsset track in timeline.GetOutputTracks())
             {

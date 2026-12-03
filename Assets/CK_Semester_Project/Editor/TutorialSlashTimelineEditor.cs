@@ -80,6 +80,7 @@ namespace CK.SemesterProject.Editor
         private static CinemachineCamera _shot;
         private static CinemachineBrain _brain;
         private static Transform _previewPlayer;
+        private static SwordSparksBinding _swordSparks;
         private static SkillSequenceSampler _movementSampler;
         private static LensSettings _lens;
         private static SkillSequenceAsset _sequence;
@@ -135,7 +136,7 @@ namespace CK.SemesterProject.Editor
             {
                 _sequence = CreateReturnOverride(_sequence, variant, timeline);
             }
-            Animator playerAnimator = battle.PlayerRoot != null ? battle.PlayerRoot.GetComponentInChildren<Animator>() : null;
+            Animator playerAnimator = battle.PlayerRoot != null ? battle.PlayerRoot.GetComponentInChildren<Animator>(true) : null;
             double cameraEnd = TutorialSkillSequenceRunner.GetSlashCameraEnd(timeline);
             if (_sequence == null || _sequence.CasterClip == null || playerAnimator == null
                 || cameraEnd <= 0d || _sequence.ReturnEnd <= _sequence.ApproachStart)
@@ -195,6 +196,7 @@ namespace CK.SemesterProject.Editor
             }
             Animator previewAnimator = CreatePreviewPlayer(rig.transform, battle.PlayerRoot, playerAnimator);
             _director.SetGenericBinding(playerTrack, previewAnimator);
+            _swordSparks = new SwordSparksBinding(_director, previewAnimator.transform);
             Transform enemyMarker = CreateMarker(rig.transform, "Enemy stand-in", _target);
             var context = new SkillSequenceContext(_previewPlayer, new[] { enemyMarker }, null, 0);
             _movementSampler = new SkillSequenceSampler(_sequence, context, playCasterClip: false);
@@ -202,7 +204,8 @@ namespace CK.SemesterProject.Editor
             Vector3 enemyPosition = enemyMarker.position;
             rig.transform.SetPositionAndRotation(context.GetTargetCenter(enemyMarker), context.Facing);
             _previewPlayer.position = playerPosition;
-            rig.GetComponentInChildren<SlashVanishVisibility>(true)?.Bind(previewAnimator.transform, _camera);
+            foreach (var vanish in rig.GetComponentsInChildren<SlashVanishVisibility>(true))
+                vanish.Bind(previewAnimator.transform, _camera);
             rig.GetComponentInChildren<SlashBackgroundFog>(true)?.Bind(_camera);
             enemyMarker.position = enemyPosition;
 
@@ -388,6 +391,7 @@ namespace CK.SemesterProject.Editor
             Undo.undoRedoPerformed -= OnUndoRedo;
             _movementSampler?.Dispose();
             _movementSampler = null;
+            _swordSparks = default;
             DestroyReturnOverride();
             if (_timelineWindow != null)
             {
@@ -602,7 +606,12 @@ namespace CK.SemesterProject.Editor
             double motionEnd = clipOverride != null
                 ? System.Math.Max(sequence.ClipStart + casterClip.length, sequence.ReturnEnd)
                 : System.Math.Min(sequence.Duration, sequence.ClipStart + casterClip.length);
-            double duration = System.Math.Max(1d / 60d, motionEnd - sequence.ApproachStart - start);
+            double end = motionEnd - sequence.ApproachStart;
+            if (timeline.durationMode == TimelineAsset.DurationMode.FixedLength)
+            {
+                end = System.Math.Min(end, timeline.fixedDuration);
+            }
+            double duration = System.Math.Max(1d / 60d, end - start);
             var track = timeline.GetOutputTracks().OfType<AnimationTrack>()
                 .FirstOrDefault(item => item.name == PlayerAnimationTrackName);
             if (track == null)
@@ -660,6 +669,7 @@ namespace CK.SemesterProject.Editor
             animator.runtimeAnimatorController = null;
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            model.SetActive(true);
             player.SetActive(true);
             return animator;
         }
@@ -774,6 +784,7 @@ namespace CK.SemesterProject.Editor
             var frame = _framing.Frame;
             float skillTime = _sequence.ApproachStart + (float)_director.time;
             _movementSampler.Sample(skillTime);
+            _swordSparks.Sample();
             // 타임라인 창에서 카메라 클립 길이를 바꿔도 바로 반영되도록 열 때 값이 아니라 현재 값을 쓴다.
             if (_director.playableAsset is TimelineAsset liveTimeline)
             {
