@@ -447,10 +447,12 @@ namespace CK.SemesterProject.Tutorial
             {
                 return;
             }
-            // 다른 적을 고르면 패널이 다시 열리며 바뀐 이름을 보여 준다.
+            // 지정한 채로 다른 적을 고르면 패널은 그대로 두고 이름만 바뀐다(이름 글자는 HUD가 갱신한다).
+            // 패널은 지정이 풀릴 때만 닫는다.
             if (_shownTargetId != null && targetId != null)
             {
-                PrototypeHudPresenter.SetActiveIfNeeded(_targetNamePanel, false);
+                _shownTargetId = targetId;
+                return;
             }
             _shownTargetId = targetId;
             PrototypeHudPresenter.SetShown(_targetNamePanel, targetId != null);

@@ -45,7 +45,7 @@ namespace CK.SemesterProject.Tutorial
         [SerializeField, Min(0.1f), Tooltip("전투 진입 카메라가 자리를 잡는 시간(초)")]
         private float _cameraEntrySeconds = 0.85f;
         [SerializeField, Min(0f), Tooltip("대기 중 카메라의 좌우 이동 폭(m)")]
-        private float _cameraDrift = 0.18f;
+        private float _cameraDrift = 0.09f;
         [SerializeField, Min(0f), Tooltip("행동 시 카메라의 이동 폭(m)")]
         private float _cameraActionTravel = 0.45f;
         [Header("Battle Camera Lock-On")]
@@ -818,8 +818,9 @@ namespace CK.SemesterProject.Tutorial
             float progress = isAttack ? Mathf.Clamp01(_elapsed / PresentationSeconds) : 0f;
             float direction = isAttack && result.Request.ActorId != "player" ? -1f : 1f;
             float opening = 1f - Mathf.SmoothStep(0f, 1f, _cameraTime / _cameraEntrySeconds);
+            // 대기 흔들림은 구도 판정에 넣지 않는다. 넣으면 흔들림 끝에서 판정이 실패해 카메라가 주기적으로 뒤로 물러난다(줌아웃).
             Vector3 offset = TutorialBattleCamera.GetMotionOffset(ConfiguredCameraOffset,
-                _cameraTime, opening, progress, direction, _cameraDrift, _cameraActionTravel);
+                _cameraTime, opening, progress, direction, 0f, _cameraActionTravel);
             float actionFieldOfView = _battleFieldOfView - 2f * Mathf.Sin(progress * Mathf.PI);
             float fieldOfView;
             Pose target;
@@ -829,6 +830,10 @@ namespace CK.SemesterProject.Tutorial
             {
                 return;
             }
+            // 구도가 정해진 뒤에 대기 흔들림만 좌우·상하로 얹는다(거리는 그대로).
+            target.position += target.rotation * new Vector3(
+                Mathf.Sin(_cameraTime * 0.55f) * _cameraDrift,
+                Mathf.Sin(_cameraTime * 0.4f) * _cameraDrift * 0.25f, 0f);
             float desiredAttackWeight = isAttack ? EvaluateAttackCameraWeight(result, progress) : 0f;
             float weightSpeed = desiredAttackWeight > _attackCameraWeight ? _attackCameraEnterSpeed : _attackCameraReturnSpeed;
             _attackCameraWeight = Mathf.Lerp(_attackCameraWeight, desiredAttackWeight, 1f - Mathf.Exp(-weightSpeed * Time.deltaTime));
@@ -1719,7 +1724,14 @@ namespace CK.SemesterProject.Tutorial
             {
                 return false;
             }
-            // 씬 적 다수는 콜라이더가 트리거뿐이고 앞을 가리는 콜라이더도 있으므로, 트리거를 포함한 모든 충돌 중 가장 가까운 살아 있는 전투 적을 고른다.
+            // 모델은 애니메이션 때문에 루트(콜라이더)와 다른 자리에 보일 수 있다. 체력바처럼 화면에 보이는 모델 자리를 먼저 본다.
+            int visibleIndex = FindVisibleEnemyAtScreenPoint(screenPoint);
+            if (visibleIndex >= 0)
+            {
+                SelectTarget(visibleIndex);
+                return true;
+            }
+            // 모델이 화면에 잡히지 않는 적은 콜라이더로 고른다. 씬 적 다수는 콜라이더가 트리거뿐이고 앞을 가리는 콜라이더도 있으므로, 트리거를 포함한 모든 충돌 중 가장 가까운 살아 있는 전투 적을 고른다.
             RaycastHit[] hits = Physics.RaycastAll(_camera.ScreenPointToRay(screenPoint), _camera.farClipPlane,
                 ~0, QueryTriggerInteraction.Collide);
             foreach (RaycastHit hit in hits.OrderBy(item => item.distance))
@@ -1735,6 +1747,129 @@ namespace CK.SemesterProject.Tutorial
                 }
             }
             return false;
+        }
+
+        // 살아 있는 적마다 화면에 보이는 몸(머리·몸통·다리)을 눌렀는지 보고, 누른 적을 돌려준다. 무기와 몸 옆 빈 공간은 치지 않는다.
+        // 두 적의 몸이 겹쳐 보이면 누른 점이 몸 중심선에 더 가까운 적을 고른다. 없으면 -1.
+        private int FindVisibleEnemyAtScreenPoint(Vector2 screenPoint)
+        {
+            int best = -1;
+            float bestScore = 1f;
+            for (int index = 0; index < _encounterMembers.Length; index++)
+            {
+                EnemyStateMachine member = _encounterMembers[index];
+                string id = GetMonsterId(index);
+                if (member == null || !Snapshot.Combatants.Any(unit => unit.InstanceId == id && unit.Hp > 0))
+                {
+                    continue;
+                }
+                float score = GetBodyHitScore(member.transform, screenPoint);
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    best = index;
+                }
+            }
+            return best;
+        }
+
+        // 0 = 몸 중심선 위, 1 = 몸 가장자리. 1 이상이면 몸 밖이다.
+        private float GetBodyHitScore(Transform enemy, Vector2 screenPoint)
+        {
+            // 이 프로젝트의 적 모델은 휴머노이드로 가져오지 않았으므로 뼈를 이름으로 찾는다(예: Bip001 Head, Bip001 Pelvis, Bip001 L Foot).
+            Transform head = null;
+            Transform hips = null;
+            Transform leftFoot = null;
+            Transform rightFoot = null;
+            foreach (Transform bone in enemy.GetComponentsInChildren<Transform>(false))
+            {
+                string name = bone.name;
+                if (head == null && name.EndsWith("Head", StringComparison.OrdinalIgnoreCase))
+                {
+                    head = bone;
+                }
+                else if (hips == null && (name.EndsWith("Pelvis", StringComparison.OrdinalIgnoreCase)
+                    || name.EndsWith("Hips", StringComparison.OrdinalIgnoreCase)))
+                {
+                    hips = bone;
+                }
+                else if (leftFoot == null && (name.EndsWith("L Foot", StringComparison.OrdinalIgnoreCase)
+                    || name.EndsWith("LeftFoot", StringComparison.OrdinalIgnoreCase)))
+                {
+                    leftFoot = bone;
+                }
+                else if (rightFoot == null && (name.EndsWith("R Foot", StringComparison.OrdinalIgnoreCase)
+                    || name.EndsWith("RightFoot", StringComparison.OrdinalIgnoreCase)))
+                {
+                    rightFoot = bone;
+                }
+            }
+            if (head != null && hips != null)
+            {
+                // 몸 굵기는 머리~골반 길이에 비례시켜 모델 크기가 달라도 맞게 한다.
+                float torso = Vector3.Distance(head.position, hips.position);
+                float score = GetSegmentHitScore(head.position + Vector3.up * torso * 0.2f, hips.position, torso * 0.5f, screenPoint);
+                if (leftFoot != null)
+                {
+                    score = Mathf.Min(score, GetSegmentHitScore(hips.position, leftFoot.position, torso * 0.26f, screenPoint));
+                }
+                if (rightFoot != null)
+                {
+                    score = Mathf.Min(score, GetSegmentHitScore(hips.position, rightFoot.position, torso * 0.26f, screenPoint));
+                }
+                return score;
+            }
+            // 머리·골반 뼈를 찾지 못한 적은 몸통 메시(정점이 가장 많은 스킨 메시)가 화면에서 차지하는 사각형으로 본다.
+            SkinnedMeshRenderer body = null;
+            foreach (SkinnedMeshRenderer skin in enemy.GetComponentsInChildren<SkinnedMeshRenderer>(false))
+            {
+                if (skin.enabled && skin.sharedMesh != null
+                    && (body == null || skin.sharedMesh.vertexCount > body.sharedMesh.vertexCount))
+                {
+                    body = skin;
+                }
+            }
+            if (body == null)
+            {
+                return float.MaxValue;
+            }
+            Vector2 min = new Vector2(float.MaxValue, float.MaxValue);
+            Vector2 max = new Vector2(float.MinValue, float.MinValue);
+            Bounds bounds = body.bounds;
+            for (int corner = 0; corner < 8; corner++)
+            {
+                Vector3 screen = _camera.WorldToScreenPoint(bounds.center + Vector3.Scale(bounds.extents,
+                    new Vector3((corner & 1) == 0 ? -1f : 1f, (corner & 2) == 0 ? -1f : 1f, (corner & 4) == 0 ? -1f : 1f)));
+                if (screen.z <= 0f)
+                {
+                    return float.MaxValue;
+                }
+                min = Vector2.Min(min, screen);
+                max = Vector2.Max(max, screen);
+            }
+            Vector2 half = (max - min) * 0.5f;
+            if (half.x < 0.5f || half.y < 0.5f)
+            {
+                return float.MaxValue;
+            }
+            Vector2 offset = screenPoint - (min + max) * 0.5f;
+            return Mathf.Max(Mathf.Abs(offset.x) / half.x, Mathf.Abs(offset.y) / half.y);
+        }
+
+        // 월드의 굵은 선분(캡슐)을 화면에 옮겨, 누른 점이 선분에서 얼마나 떨어졌는지를 굵기 대비 비율로 돌려준다.
+        private float GetSegmentHitScore(Vector3 start, Vector3 end, float radius, Vector2 screenPoint)
+        {
+            Vector3 a = _camera.WorldToScreenPoint(start);
+            Vector3 b = _camera.WorldToScreenPoint(end);
+            if (a.z <= 0f || b.z <= 0f)
+            {
+                return float.MaxValue;
+            }
+            Vector2 line = (Vector2)b - (Vector2)a;
+            float t = line.sqrMagnitude > 0.0001f ? Mathf.Clamp01(Vector2.Dot(screenPoint - (Vector2)a, line) / line.sqrMagnitude) : 0f;
+            float depth = Mathf.Lerp(a.z, b.z, t);
+            float pixelsPerMeter = _camera.pixelHeight / (2f * depth * Mathf.Tan(_camera.fieldOfView * 0.5f * Mathf.Deg2Rad));
+            return Vector2.Distance(screenPoint, (Vector2)a + line * t) / Mathf.Max(1f, radius * pixelsPerMeter);
         }
 
         // 테스트용 치트: 전투 중 플레이어 폭주 게이지를 채운다. 에디터·Development 빌드에서만 동작한다.

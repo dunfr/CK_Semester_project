@@ -13,7 +13,10 @@ namespace CK.SemesterProject.Tutorial
     {
         [SerializeField] private Transform _cameraTransform;
         [SerializeField, Min(0f)] private float _moveSpeed = 4.5f;
-        [SerializeField, Min(0f)] private float _rotationSpeed = 540f;
+        // 이동 방향으로 몸을 돌릴 때 빠르게 출발해 끝에서 부드럽게 멈춘다(일정 속도로 돌다 뚝 멈추면 딱딱해 보인다).
+        // 값이 클수록 느긋하게 돈다. 0.07이면 반대 방향(180도)의 절반을 약 0.06초, 90%를 약 0.14초에 돈다. 0이면 즉시 돈다.
+        [SerializeField, Range(0f, 0.3f), Tooltip("몸을 돌리는 부드러움(초). 클수록 느긋하게 돌고 0이면 즉시 돕니다.")]
+        private float _turnSmoothTime = 0.07f;
         [SerializeField, Min(0f)] private float _gravity = 20f;
         [SerializeField] private Animator _animator;
         [SerializeField, Tooltip("Speed 파라미터 방식 Controller에서 실제 이동 속도를 Idle 0, Walk 0.5, Run 1로 전달합니다.")]
@@ -63,6 +66,7 @@ namespace CK.SemesterProject.Tutorial
         private bool _showsBlockedPose;
         private readonly HashSet<int> _reportedMissingAnimations = new HashSet<int>();
         private float _verticalSpeed;
+        private float _turnVelocity;
         private bool _isInputLocked;
         private PlayerMovementState _currentState;
 
@@ -177,8 +181,15 @@ namespace CK.SemesterProject.Tutorial
             Vector3 direction = forward * input.y + right * input.x;
             if (direction.sqrMagnitude > 0.001f)
             {
-                transform.rotation = Quaternion.RotateTowards(transform.rotation,
-                    Quaternion.LookRotation(direction), _rotationSpeed * Time.deltaTime);
+                float targetYaw = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
+                float yaw = _turnSmoothTime > 0f
+                    ? Mathf.SmoothDampAngle(transform.eulerAngles.y, targetYaw, ref _turnVelocity, _turnSmoothTime)
+                    : targetYaw;
+                transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            }
+            else
+            {
+                _turnVelocity = 0f;
             }
 
             if (_controller.isGrounded && _verticalSpeed < 0f)

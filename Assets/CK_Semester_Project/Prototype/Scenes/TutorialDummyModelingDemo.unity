@@ -53440,7 +53440,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.Tutorial.PlayerMovement
   _cameraTransform: {fileID: 1985736203}
   _moveSpeed: 4.5
-  _rotationSpeed: 540
+  _turnSmoothTime: 0.08
   _gravity: 20
   _animator: {fileID: 1293584533}
   _normalizeAnimationSpeed: 0
@@ -299793,6 +299793,7 @@ MonoBehaviour:
   _movement: {fileID: 77063178}
   _battle: {fileID: 1440850438}
   _focusCamera: {fileID: 41589774}
+  _focusBlendSeconds: 0.5
   _feedbackPanel: {fileID: 2085406324}
   _feedbackText: {fileID: 1085764045}
   _hintPanel: {fileID: 5270048332633427048}
@@ -650919,6 +650920,7 @@ MonoBehaviour:
   _openKey: 25
   _lockedLinkColor: {r: 0.35, g: 0.45, b: 0.6, a: 0.6}
   _awakenedLinkColor: {r: 0.45, g: 0.9, b: 1, a: 1}
+  _hintSeconds: 4
   _battle: {fileID: 1440850438}
   _entryButton: {fileID: 1259468747}
   _entryPoints: {fileID: 2133257556}
@@ -744659,7 +744661,7 @@ MonoBehaviour:
   _debugCameraTarget: {fileID: 0}
   _battleFieldOfView: 45
   _cameraEntrySeconds: 0.85
-  _cameraDrift: 0.18
+  _cameraDrift: 0.09
   _cameraActionTravel: 0.45
   _lockOnWeight: 0.4
   _lockOnFollowSpeed: 5
@@ -1031389,8 +1031391,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1985736202}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.028202413, y: 0.9154757, z: -0.06294958, w: 0.39641675}
-  m_LocalPosition: {x: -21.917929, y: 8.42, z: -232.85512}
+  m_LocalRotation: {x: 0.14521277, y: -0.000000022827304, z: 0.0000000033503282, w: 0.98940045}
+  m_LocalPosition: {x: -325.19598, y: 107.45, z: -62.445}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
