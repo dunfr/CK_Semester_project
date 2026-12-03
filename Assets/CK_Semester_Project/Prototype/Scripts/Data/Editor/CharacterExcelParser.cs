@@ -130,7 +130,7 @@ namespace CK.SemesterProject.Data.Editor
         {
             for (int i = 0; i < Headers.Length; i++)
             {
-                string expected = i < 3 ? "string" : i >= 8 && i <= 10 ? "float" : "unsigned int";
+                string expected = i < 3 ? "string" : i == 8 || i == 9 ? "float" : "unsigned int";
                 cells.TryGetValue(columns[Headers[i]], out string actual);
                 // 현재 기획 시트에 있는 fioat 오타도 float로 해석합니다.
                 if (actual == "fioat") actual = "float";

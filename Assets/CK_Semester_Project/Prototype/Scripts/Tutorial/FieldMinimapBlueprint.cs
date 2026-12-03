@@ -190,6 +190,8 @@ namespace CK.SemesterProject.Tutorial
             }
             // 다 구운 그 프레임에 바꿔야 지운 텍스처가 한 프레임도 보이지 않는다.
             _image.texture = _baker.Texture;
+            // 씬에서 RawImage가 꺼진 채로 병합된 적이 있어(ui-layout 병합) 평면도가 생기면 직접 켠다.
+            _image.enabled = true;
             _bakeRoutine = null;
         }
 

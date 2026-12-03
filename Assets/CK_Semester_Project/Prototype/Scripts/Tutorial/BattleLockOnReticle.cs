@@ -1,3 +1,4 @@
+using CK.SemesterProject.Battle;
 using UnityEngine;
 
 namespace CK.SemesterProject.Tutorial
@@ -16,7 +17,7 @@ namespace CK.SemesterProject.Tutorial
         private RectTransform _reticle;
 
         [Header("Look")]
-        [SerializeField, Tooltip("조준 표시 색")]
+        [SerializeField, Tooltip("무속성 적의 조준 표시 색. 속성이 있는 적은 그 속성 색(현재 속성 기준)을 쓴다.")]
         private Color _color = new Color(1f, 0.32f, 0.12f, 1f);
         [SerializeField, Range(0f, 1f), Tooltip("글로우 강도")]
         private float _glow = 0.85f;
@@ -91,7 +92,27 @@ namespace CK.SemesterProject.Tutorial
             }
             Show();
             _reticle.localPosition = new Vector3(local.x, local.y, 0f);
-            _graphic.SetFrame(_diameter, _color, _glow, Time.unscaledTime - _lockedAt);
+            _graphic.SetFrame(_diameter, GetTargetColor(), _glow, Time.unscaledTime - _lockedAt);
+        }
+
+        // 보스는 HP에 따라 속성이 바뀌므로 매 프레임 현재 속성을 따른다.
+        private Color GetTargetColor()
+        {
+            BattleSnapshot snapshot = _battle.Snapshot;
+            BattleElement element = BattleElement.None;
+            if (snapshot != null)
+            {
+                foreach (CombatantState unit in snapshot.Combatants)
+                {
+                    if (unit.InstanceId == _battle.TargetId)
+                    {
+                        element = unit.CurrentElement;
+                        break;
+                    }
+                }
+            }
+            return element == BattleElement.None ? _color
+                : TutorialBattleTargetHighlight.GetElementHighlightColor(element);
         }
 
         // 조준을 건 순간의 키로 한 번만 잰다(매 프레임 재면 애니메이션에 따라 표시가 흔들린다).

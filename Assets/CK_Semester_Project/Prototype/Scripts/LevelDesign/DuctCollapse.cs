@@ -1,4 +1,5 @@
 using System.Collections;
+using CK.SemesterProject.Audio;
 using Semester.Enemies;
 using UnityEngine;
 using UnityEngine.AI;
@@ -27,6 +28,10 @@ namespace CK.SemesterProject.LevelDesign
         [SerializeField, Tooltip("낙하 지점으로 모일 적(C3~C6)")]
         private EnemyStateMachine[] _investigators;
         [SerializeField] private NoisePulse _pulse;
+        [SerializeField, Tooltip("덕트가 내려앉기 시작할 때 삐걱이는 소리")]
+        private AudioClip _creakSound;
+        [SerializeField, Tooltip("덕트가 바닥까지 떨어졌을 때 붕괴 소리")]
+        private AudioClip _collapseSound;
         [SerializeField, Tooltip("붕괴 소리가 났을 때. 적 이동 프리셋의 React()를 연결하면 낙하 지점 확인 반응을 프리셋으로 정할 수 있습니다.")]
         private UnityEvent _collapsed = new UnityEvent();
         [SerializeField, Tooltip("붕괴 후 목표(출구로 이동)를 미니맵이 안내할 곳. 비우면 안내선을 숨깁니다.")]
@@ -60,6 +65,7 @@ namespace CK.SemesterProject.LevelDesign
 
         private IEnumerator Collapse()
         {
+            GameSfx.Play(_creakSound);
             foreach (Transform part in _ductParts)
             {
                 foreach (Collider partCollider in part.GetComponentsInChildren<Collider>())
@@ -79,6 +85,7 @@ namespace CK.SemesterProject.LevelDesign
                 yield return null;
             }
             SetDrop(starts, 1f);
+            GameSfx.Play(_collapseSound);
             Vector3 point = _landingPoint.position;
             if (_pulse != null)
             {

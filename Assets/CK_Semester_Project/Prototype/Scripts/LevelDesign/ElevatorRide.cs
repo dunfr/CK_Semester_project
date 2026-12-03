@@ -1,4 +1,5 @@
 using System.Collections;
+using CK.SemesterProject.Audio;
 using UnityEngine;
 
 namespace CK.SemesterProject.LevelDesign
@@ -22,6 +23,8 @@ namespace CK.SemesterProject.LevelDesign
         private bool _departureDoorRidesCar = true;
         [SerializeField, Tooltip("도착 후 열 문")]
         private LevelDoor _arrivalDoor;
+        [SerializeField, Tooltip("도착 소리")]
+        private AudioClip _arrivalSound;
         [SerializeField, Tooltip("층수 패널 표시")]
         private TextMesh[] _floorDisplays;
         [SerializeField, Tooltip("도착 후 목표(복도 구역 통과)를 미니맵이 안내할 곳. 비우면 안내선을 숨깁니다.")]
@@ -86,6 +89,7 @@ namespace CK.SemesterProject.LevelDesign
             Physics.SyncTransforms();
             controller.enabled = true;
             _hasArrived = true;
+            GameSfx.Play(_arrivalSound);
             _arrivalDoor.Open();
             if (MovesDepartureDoor)
             {

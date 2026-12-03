@@ -63,6 +63,7 @@ namespace CK.SemesterProject.Tutorial
         private bool _showsBlockedPose;
         private readonly HashSet<int> _reportedMissingAnimations = new HashSet<int>();
         private float _verticalSpeed;
+        private bool _isInputLocked;
         private PlayerMovementState _currentState;
 
         private void Awake()
@@ -126,6 +127,12 @@ namespace CK.SemesterProject.Tutorial
 
         private void Update()
         {
+            if (_isInputLocked)
+            {
+                // 상태도 바꾸지 않아야 다른 동작(필드 공격) 모션을 이동 모션이 덮지 않는다. 중력만 받는다.
+                MoveCharacter(Vector2.zero, 0f);
+                return;
+            }
             bool isShiftHeld = Keyboard.current != null
                 && Keyboard.current.leftShiftKey.isPressed;
             Move(ReadMovement(), isShiftHeld, ReadJumpPressed());
@@ -217,6 +224,21 @@ namespace CK.SemesterProject.Tutorial
         {
             _playingAnimationHash = 0;
             PlayStateAnimation(state);
+        }
+
+        /// <summary>필드 공격처럼 다른 동작을 하는 동안 이동·점프 입력과 이동 모션 전환을 막는다. 중력은 계속 받는다.</summary>
+        public void SetInputLocked(bool isLocked)
+        {
+            _isInputLocked = isLocked;
+        }
+
+        /// <summary>다른 모션(필드 선제공격 등)을 잠깐 재생한 뒤 현재 이동 상태의 모션으로 되돌린다.</summary>
+        public void ReplayStateAnimation()
+        {
+            if (_usesStateAnimations && _currentState != null)
+            {
+                RestartStateAnimation(_currentState);
+            }
         }
 
         // 반복하지 않는 상태 모션(점프)을 끝까지 재생했는지. 그 모션을 재생하지 못하는 Controller라면 기다릴 것이 없으므로 끝난 것으로 본다.

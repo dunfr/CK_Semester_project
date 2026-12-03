@@ -26,6 +26,9 @@ namespace CK.SemesterProject.LevelDesign
         private BoxCollider _box;
         private bool _defeated;
 
+        /// <summary>이 트리거가 싸우게 하는 보스(BGM 등이 보스전인지 구분할 때 쓴다).</summary>
+        public EnemyStateMachine Boss => _boss;
+
         private void Awake()
         {
             _box = GetComponent<BoxCollider>();

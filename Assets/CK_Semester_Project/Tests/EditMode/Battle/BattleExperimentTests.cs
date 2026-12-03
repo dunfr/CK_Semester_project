@@ -230,5 +230,33 @@ namespace CK.SemesterProject.Battle.Tests
             Assert.That(result.Hit.ProjectileTargetId, Is.Null);
             Assert.That(Unit(session, "m1").Hp, Is.EqualTo(500));
         }
+
+        [TestCase(BattleElement.Oblivion)]
+        [TestCase(BattleElement.Afterimage)]
+        [TestCase(BattleElement.Imprint)]
+        public void MonsterAwakenedSkillGetsNoExperimentExtras(BattleElement element)
+        {
+            var player = new CombatantData("p", "P", BattleTeam.Player, 1000, 100, 100,
+                new[] { new SkillData("hit", "Hit", 10, criticalChance: 0) });
+            var monster = new CombatantData("monster", "M", BattleTeam.Monster, 1000, 100, 10,
+                new[] { new SkillData("awakened", "각성", 10, element, criticalChance: 0, isAwakened: true) }, element);
+            var session = new BattleSession(randomSeed: 3, rules: new BattleRules(experiment: new BattleExperimentRules()));
+            session.Start(new[] { new BattleParticipant("p", player), new BattleParticipant("m0", monster) });
+            for (int i = 0; i < 20 && session.GetSnapshot().CurrentActorId != "m0"; i++)
+            {
+                BattleSnapshot state = session.GetSnapshot();
+                if (state.Phase == BattlePhase.AwaitingPresentation)
+                {
+                    session.CompletePresentation(session.PendingResult.ActionId);
+                    continue;
+                }
+                session.TrySubmit(new BattleActionRequest(state.TurnId, state.CurrentActorId, BattleActionKind.Wait), out _, out _);
+            }
+            BattleActionResult result = Use(session, "m0", "awakened", "p");
+            Assert.That(result.Hit.ProjectileTargetId, Is.Null);
+            Assert.That(Unit(session, "m0").HasCounterStance, Is.False);
+            // 각인은 기본 규칙의 1회 각인만 남고 각성 다회 도트는 붙지 않는다.
+            Assert.That(Unit(session, "p").ImprintTurns, Is.EqualTo(element == BattleElement.Imprint ? 1 : 0));
+        }
     }
 }

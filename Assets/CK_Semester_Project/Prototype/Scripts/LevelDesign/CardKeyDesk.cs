@@ -1,4 +1,5 @@
 using System.Collections;
+using CK.SemesterProject.Audio;
 using UnityEngine;
 
 namespace CK.SemesterProject.LevelDesign
@@ -14,6 +15,10 @@ namespace CK.SemesterProject.LevelDesign
         private float _raiseSeconds = 0.2f;
         [SerializeField, Tooltip("카드 키를 얻은 뒤 미니맵이 길을 안내할 곳(열 문 등). 비우면 안내선을 숨깁니다.")]
         private Transform _objectiveTarget;
+        [SerializeField, Tooltip("카드 키가 올라올 때 소리")]
+        private AudioClip _raiseSound;
+        [SerializeField, Tooltip("카드 키를 얻었을 때 소리")]
+        private AudioClip _acquiredSound;
 
         public bool IsRaised { get; private set; }
         public override bool CanInteract => IsRaised && !Progress.HasCardKey;
@@ -36,6 +41,7 @@ namespace CK.SemesterProject.LevelDesign
             }
             Vector3 start = _cardKey.position;
             _cardKey.gameObject.SetActive(true);
+            GameSfx.Play(_raiseSound);
             for (float elapsed = 0f; elapsed < _raiseSeconds; elapsed += Time.deltaTime)
             {
                 _cardKey.position = Vector3.Lerp(start, _raisedPoint.position, elapsed / _raiseSeconds);
@@ -48,6 +54,7 @@ namespace CK.SemesterProject.LevelDesign
         public override void Interact()
         {
             _cardKey.gameObject.SetActive(false);
+            GameSfx.Play(_acquiredSound);
             Progress.GiveCardKey();
             Progress.SetObjective("카드 키로 문 열기", _objectiveTarget);
         }

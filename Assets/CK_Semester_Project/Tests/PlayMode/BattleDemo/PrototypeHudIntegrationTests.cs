@@ -490,6 +490,9 @@ namespace CK.SemesterProject.Battle.Tests
                     {
                         continue;
                     }
+                    // 선제공격 모션·히트스톱을 끄면 클릭한 프레임에 바로 진입한다.
+                    _battle.GetType().GetField("_fieldStrikeHitStopSeconds", PrivateInstance).SetValue(_battle, 0f);
+                    _battle.GetType().GetField("_fieldStrikeAnimatorState", PrivateInstance).SetValue(_battle, "");
                     Click("11_Interact_LMB");
                     entered = Snapshot() != null;
                 }
