@@ -203,6 +203,7 @@ namespace CK.SemesterProject.Editor
             rig.transform.SetPositionAndRotation(context.GetTargetCenter(enemyMarker), context.Facing);
             _previewPlayer.position = playerPosition;
             rig.GetComponentInChildren<SlashVanishVisibility>(true)?.Bind(previewAnimator.transform, _camera);
+            rig.GetComponentInChildren<SlashBackgroundFog>(true)?.Bind(_camera);
             enemyMarker.position = enemyPosition;
 
             ConnectTimelineWindow();

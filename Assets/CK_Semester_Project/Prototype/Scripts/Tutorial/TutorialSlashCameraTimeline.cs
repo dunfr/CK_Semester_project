@@ -149,6 +149,7 @@ namespace CK.SemesterProject.Tutorial
             _shot.enabled = true;
             _director.gameObject.SetActive(true);
             _director.GetComponentInChildren<SlashVanishVisibility>(true)?.Bind(_player, _camera);
+            _director.GetComponentInChildren<SlashBackgroundFog>(true)?.Bind(_camera);
             _director.Play();
         }
 
