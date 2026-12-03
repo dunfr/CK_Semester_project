@@ -1240,6 +1240,8 @@ namespace CK.SemesterProject.LevelDesign
             yield return new WaitForSeconds(0.3f);
             yield return _desk.Raise();
             yield return new WaitForSeconds(Mathf.Max(0f, _cardFocusSeconds - 0.5f));
+            // 카메라가 플레이 카메라로 다 돌아온 뒤에 조작을 푼다(돌아오는 도중 움직이면 화면이 끌려간다).
+            yield return new WaitForSeconds(_progress.FocusBlendSeconds);
             _progress.UnlockControls(this);
             _progress.SetObjective("콘솔 데스크에서 카드 키 획득", _desk.transform);
         }

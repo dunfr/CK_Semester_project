@@ -96232,6 +96232,7 @@ MonoBehaviour:
   _storyTitle: 
   _storyTitleEnglish: 
   _isCheckpoint: 1
+  _respawnPoint: {fileID: 0}
   _entered:
     m_PersistentCalls:
       m_Calls: []
@@ -136089,7 +136090,7 @@ MonoBehaviour:
     Title: "\uC804\uD22C \uC21C\uC11C \uAC00\uC774\uB4DC"
   - TutorialId: TT00
     FromPage: 2
-    Title: "\uC57D\uC810 \uC5F0\uC1C4 \uAC00\uC774\uB4DC"
+    Title: "\uC57D\uC810 \uC18D\uC131 \uAC00\uC774\uB4DC"
   - TutorialId: TT01
     FromPage: 0
     Title: "\uBA54\uBAA8\uB9AC \uAC00\uC774\uB4DC"
@@ -136133,7 +136134,7 @@ MonoBehaviour:
   - TutorialId: TT00
     Page: 2
     Target: {fileID: 814597995062917136}
-    Tag: "\uC57D\uC810 \uC21C\uC11C"
+    Tag: "\uC57D\uC810 \uD655\uC778"
   - TutorialId: TT00
     Page: 3
     Target: {fileID: 814597995562121451}
@@ -136157,7 +136158,7 @@ MonoBehaviour:
   - TutorialId: TT02
     Page: 1
     Target: {fileID: 0}
-    Tag: "\uD3ED\uC8FC 100 = \uD589\uB3D9 \uBD88\uAC00"
+    Tag: "\uD3ED\uC8FC 91 = \uD589\uB3D9 \uBD88\uAC00"
   - TutorialId: TT02
     Page: 2
     Target: {fileID: 0}
@@ -173910,6 +173911,7 @@ MonoBehaviour:
   _storyTitle: 
   _storyTitleEnglish: 
   _isCheckpoint: 1
+  _respawnPoint: {fileID: 0}
   _entered:
     m_PersistentCalls:
       m_Calls: []
@@ -175494,6 +175496,7 @@ MonoBehaviour:
   _storyTitle: 
   _storyTitleEnglish: 
   _isCheckpoint: 0
+  _respawnPoint: {fileID: 0}
   _entered:
     m_PersistentCalls:
       m_Calls: []
@@ -373480,6 +373483,7 @@ MonoBehaviour:
   _storyTitle: 
   _storyTitleEnglish: 
   _isCheckpoint: 0
+  _respawnPoint: {fileID: 0}
   _entered:
     m_PersistentCalls:
       m_Calls:
@@ -374085,6 +374089,7 @@ MonoBehaviour:
   _storyTitle: 
   _storyTitleEnglish: 
   _isCheckpoint: 1
+  _respawnPoint: {fileID: 0}
   _entered:
     m_PersistentCalls:
       m_Calls: []
@@ -685381,6 +685386,89 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 4702383042671508638, guid: ffcd059cbc63e2b4784625fe32aa4a98, type: 3}
+--- !u!1 &1358403725
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1358403726}
+  - component: {fileID: 1358403728}
+  - component: {fileID: 1358403727}
+  m_Layer: 2
+  m_Name: Zone05_Railing_Checkpoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1358403726
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1358403725}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -230, y: 31.4, z: -56}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1789962158}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1358403727
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1358403725}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1f22c7156c670549aae8b7150af817c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.LevelDesign.LevelTriggerZone
+  _progress: {fileID: 578325026}
+  _isOnce: 1
+  _message: 
+  _messageSeconds: 3
+  _objective: 
+  _objectiveTarget: {fileID: 0}
+  _areaName: 
+  _areaNameEnglish: 
+  _floor: 
+  _storyNumber: 
+  _storyTitle: 
+  _storyTitleEnglish: 
+  _isCheckpoint: 1
+  _respawnPoint: {fileID: 0}
+  _entered:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!65 &1358403728
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1358403725}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 5, y: 3, z: 5}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &1358488704
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -706065,6 +706153,89 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 3962356837891971866, guid: 6e61f0e81a193fd40bf337dd07d9657f, type: 3}
+--- !u!1 &1367413533
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1367413534}
+  - component: {fileID: 1367413536}
+  - component: {fileID: 1367413535}
+  m_Layer: 2
+  m_Name: Zone05_VentPath_Checkpoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1367413534
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1367413533}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -257.7, y: 32.4, z: -46.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1789962158}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1367413535
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1367413533}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1f22c7156c670549aae8b7150af817c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.LevelDesign.LevelTriggerZone
+  _progress: {fileID: 578325026}
+  _isOnce: 1
+  _message: 
+  _messageSeconds: 3
+  _objective: 
+  _objectiveTarget: {fileID: 0}
+  _areaName: 
+  _areaNameEnglish: 
+  _floor: 
+  _storyNumber: 
+  _storyTitle: 
+  _storyTitleEnglish: 
+  _isCheckpoint: 1
+  _respawnPoint: {fileID: 0}
+  _entered:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!65 &1367413536
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1367413533}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 5, y: 3, z: 5}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &1367757543
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -744910,25 +745081,31 @@ MonoBehaviour:
   _playerSkills:
   - SkillId: SK00
     Sequence: {fileID: 11400000, guid: 8117d9dbd2be4eb4a93daa371614d044, type: 2}
+    SlashCutscene: {fileID: 0}
   - SkillId: SK03
     Sequence: {fileID: 11400000, guid: 0fcef84d4317486fa9f3059b24353ef2, type: 2}
     SlashCutscene: {fileID: 1909412781755269831, guid: c7c6154dfd4ac744fb4d0e4524637f4c, type: 3}
   - SkillId: SK06
     Sequence: {fileID: 11400000, guid: 8117d9dbd2be4eb4a93daa371614d044, type: 2}
+    SlashCutscene: {fileID: 0}
   - SkillId: SK01
     Sequence: {fileID: 11400000, guid: 54497bd5c22134342861174e54f61d7e, type: 2}
+    SlashCutscene: {fileID: 0}
   - SkillId: SK04
     Sequence: {fileID: 11400000, guid: 90d9c7bfc6534e12a193a26a217c9156, type: 2}
     SlashCutscene: {fileID: 1909412781755269831, guid: c7c6154dfd4ac744fb4d0e4524637f4c, type: 3}
   - SkillId: SK07
     Sequence: {fileID: 11400000, guid: 54497bd5c22134342861174e54f61d7e, type: 2}
+    SlashCutscene: {fileID: 0}
   - SkillId: SK02
     Sequence: {fileID: 11400000, guid: 3dafc60939afd6945a23a32a1333cf1c, type: 2}
+    SlashCutscene: {fileID: 0}
   - SkillId: SK05
     Sequence: {fileID: 11400000, guid: 84c3dcf7df2f4d728d00aaf49881ab75, type: 2}
     SlashCutscene: {fileID: 1909412781755269831, guid: c7c6154dfd4ac744fb4d0e4524637f4c, type: 3}
   - SkillId: SK08
     Sequence: {fileID: 11400000, guid: 3dafc60939afd6945a23a32a1333cf1c, type: 2}
+    SlashCutscene: {fileID: 0}
   _monsterSkills:
   - Definition: {fileID: 0}
     Element: 0
@@ -928811,6 +928988,8 @@ Transform:
   - {fileID: 1679041606}
   - {fileID: 338167410}
   - {fileID: 1795712693}
+  - {fileID: 1367413534}
+  - {fileID: 1358403726}
   m_Father: {fileID: 947801323}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1790214384
@@ -931067,6 +931246,7 @@ MonoBehaviour:
   _storyTitle: 
   _storyTitleEnglish: 
   _isCheckpoint: 1
+  _respawnPoint: {fileID: 0}
   _entered:
     m_PersistentCalls:
       m_Calls: []
@@ -1042205,6 +1042385,7 @@ MonoBehaviour:
   _storyTitle: 
   _storyTitleEnglish: 
   _isCheckpoint: 1
+  _respawnPoint: {fileID: 0}
   _entered:
     m_PersistentCalls:
       m_Calls: []
@@ -1151513,6 +1151694,7 @@ MonoBehaviour:
   _storyTitle: 
   _storyTitleEnglish: 
   _isCheckpoint: 0
+  _respawnPoint: {fileID: 0}
   _entered:
     m_PersistentCalls:
       m_Calls:

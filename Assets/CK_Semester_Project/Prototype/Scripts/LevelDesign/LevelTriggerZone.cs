@@ -32,6 +32,8 @@ namespace CK.SemesterProject.LevelDesign
         private string _storyTitleEnglish;
         [SerializeField, Tooltip("전투 패배 시 이 위치(진입 시점의 플레이어 위치)에서 다시 시작합니다.")]
         private bool _isCheckpoint;
+        [SerializeField, Tooltip("체크포인트의 부활 위치. 비우면 진입한 순간의 플레이어 위치를 씁니다.")]
+        private Transform _respawnPoint;
         [SerializeField] private UnityEvent _entered;
 
         private bool _hasFired;
@@ -76,7 +78,7 @@ namespace CK.SemesterProject.LevelDesign
             }
             if (_isCheckpoint)
             {
-                _progress.Battle.SetRespawnPoint(_progress.Player.position);
+                _progress.Battle.SetRespawnPoint(_respawnPoint != null ? _respawnPoint.position : _progress.Player.position);
             }
             _entered.Invoke();
         }

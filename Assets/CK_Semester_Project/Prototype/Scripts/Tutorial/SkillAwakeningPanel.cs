@@ -51,6 +51,8 @@ namespace CK.SemesterProject.Tutorial
         private Color _lockedLinkColor = new Color(.35f, .45f, .6f, .6f);
         [SerializeField, Tooltip("각성 전·후 노드를 잇는 선의 색. 각성 완료")]
         private Color _awakenedLinkColor = new Color(.45f, .9f, 1f, 1f);
+        [SerializeField, Min(0.1f), Tooltip("BP·각성 안내 문구 표시 시간(초)")]
+        private float _hintSeconds = 4f;
 
         [SerializeField] private TutorialBattleController _battle;
         [SerializeField, Tooltip("필드 우측 상단의 스킬 강화 버튼")]
@@ -66,6 +68,8 @@ namespace CK.SemesterProject.Tutorial
         private LevelProgress _progress;
         private float _savedTimeScale = 1f;
         private int _shownPoints = -1;
+        private bool _hasShownPointHint;
+        private bool _hasShownAwakenHint;
 
         // InGameMenu(실행 순서 -200)가 먼저 Esc를 읽으므로, 열려 있는 동안 메뉴가 열리지 않게 막는 데 쓴다.
         public static bool IsOpen { get; private set; }
@@ -182,10 +186,35 @@ namespace CK.SemesterProject.Tutorial
             {
                 return;
             }
+            bool isGained = _shownPoints >= 0 && _battle.PlayerState.BattlePoints > _shownPoints;
             _shownPoints = _battle.PlayerState.BattlePoints;
-            bool canAwaken = _shownPoints >= _battle.SkillEnhancement.AwakeningCost
-                && _battle.PlayerState.AwakenedSkillIds.Count < _nodes.Length;
+            int cost = _battle.SkillEnhancement.AwakeningCost;
+            bool canAwaken = _shownPoints >= cost && _battle.PlayerState.AwakenedSkillIds.Count < _nodes.Length;
             _entryPoints.text = "BP " + _shownPoints + (canAwaken ? "  ·  강화 가능" : "");
+            if (isGained)
+            {
+                ShowAwakeningHint(canAwaken, cost);
+            }
+        }
+
+        // 개편된 성장 방식(승리 → BP → 스킬 각성)을 처음 BP를 얻을 때와 처음 각성할 수 있게 될 때 한 번씩 알려 준다.
+        private void ShowAwakeningHint(bool canAwaken, int cost)
+        {
+            if (_progress == null)
+            {
+                return;
+            }
+            if (canAwaken && !_hasShownAwakenHint)
+            {
+                _hasShownAwakenHint = true;
+                _hasShownPointHint = true;
+                _progress.ShowMessage("BP가 " + cost + " 모였습니다. " + _openKey + " 키로 각성 창을 열어 스킬을 각성하세요.", _hintSeconds);
+            }
+            else if (!_hasShownPointHint)
+            {
+                _hasShownPointHint = true;
+                _progress.ShowMessage("전투 승리로 BP 1을 얻었습니다. BP " + cost + "로 스킬 하나를 각성할 수 있습니다(" + _openKey + " 키).", _hintSeconds);
+            }
         }
 
         private void RefreshNodes()

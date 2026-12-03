@@ -22,6 +22,8 @@ namespace CK.SemesterProject.LevelDesign
         private TutorialBattleController _battle;
         [SerializeField, Tooltip("데스크 등 지정 지점을 비출 때 잠시 켜는 카메라. 평소에는 꺼 둡니다.")]
         private CinemachineCamera _focusCamera;
+        [SerializeField, Min(0f), Tooltip("지정 지점을 비출 때 들어가고 나오는 블렌드 시간(초). 메인 카메라 기본 블렌드(2초)를 쓰면 짧은 비추기 동안 도착하지 못하고 조작이 풀린 뒤에도 끌려 돌아옵니다.")]
+        private float _focusBlendSeconds = 0.5f;
         [SerializeField, Tooltip("상황 안내 문구 패널")]
         private GameObject _feedbackPanel;
         [SerializeField] private TMP_Text _feedbackText;
@@ -70,6 +72,8 @@ namespace CK.SemesterProject.LevelDesign
         private readonly HashSet<object> _lockOwners = new HashSet<object>();
         private float _feedbackUntil;
         private Coroutine _focusRoutine;
+        private CinemachineBrain _focusBrain;
+        private CinemachineBlendDefinition _savedFocusBlend;
         private bool _isReady;
         private string _storyNumber = string.Empty;
         private string _storyTitleEnglish = string.Empty;
@@ -87,6 +91,8 @@ namespace CK.SemesterProject.LevelDesign
         public bool HasCardKey { get; private set; }
         public bool IsControlLocked => _lockOwners.Count > 0;
         public bool IsInBattle => _battle != null && _battle.IsInBattle;
+        /// <summary>FocusCamera가 지정 지점으로 들어가고 플레이 카메라로 돌아오는 블렌드 시간(초).</summary>
+        public float FocusBlendSeconds => _focusBlendSeconds;
         public Transform Player => _movement != null ? _movement.transform : null;
         public TutorialBattleController Battle => _battle;
 
@@ -141,6 +147,7 @@ namespace CK.SemesterProject.LevelDesign
             {
                 _battle.FieldBattleEnded -= OnBattleEnded;
             }
+            RestoreFocusBlend();
         }
 
         public void GiveCardKey()
@@ -313,10 +320,39 @@ namespace CK.SemesterProject.LevelDesign
             Vector3 direction = lookTarget.position - viewPoint.position;
             _focusCamera.transform.SetPositionAndRotation(viewPoint.position,
                 direction.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(direction) : viewPoint.rotation);
+            UseFocusBlend();
             _focusCamera.gameObject.SetActive(true);
             yield return new WaitForSeconds(Mathf.Max(0f, seconds));
             _focusCamera.gameObject.SetActive(false);
+            // 돌아오는 블렌드가 끝난 뒤에 원래 블렌드로 되돌린다.
+            yield return new WaitForSeconds(_focusBlendSeconds);
+            RestoreFocusBlend();
             _focusRoutine = null;
+        }
+
+        // 비추기 동안만 메인 카메라 기본 블렌드를 짧게 바꾼다. 비추기가 겹치면 처음 저장한 값을 유지한다.
+        private void UseFocusBlend()
+        {
+            CinemachineBrain brain = Camera.main != null ? Camera.main.GetComponent<CinemachineBrain>() : null;
+            if (brain == null)
+            {
+                return;
+            }
+            if (_focusBrain == null)
+            {
+                _focusBrain = brain;
+                _savedFocusBlend = brain.DefaultBlend;
+            }
+            _focusBrain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, _focusBlendSeconds);
+        }
+
+        private void RestoreFocusBlend()
+        {
+            if (_focusBrain != null)
+            {
+                _focusBrain.DefaultBlend = _savedFocusBlend;
+                _focusBrain = null;
+            }
         }
 
         private void OnBattleEnded(BattleOutcome outcome)

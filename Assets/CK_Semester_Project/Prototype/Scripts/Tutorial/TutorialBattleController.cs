@@ -1825,11 +1825,19 @@ namespace CK.SemesterProject.Tutorial
         /// </summary>
         public bool RecoverToRespawnPoint()
         {
+            return RecoverToPosition(_spawn);
+        }
+
+        /// <summary>
+        /// 플레이어를 지정한 자리(가까운 NavMesh 위)로 옮긴다. 낙하 직전 서 있던 안전 지점으로 되돌릴 때 FallRecovery가 부른다.
+        /// 전투 중이면 아무것도 하지 않고 false를 돌려준다.
+        /// </summary>
+        public bool RecoverToPosition(Vector3 target)
+        {
             if (IsInBattle || _movement == null || _characterController == null)
             {
                 return false;
             }
-            Vector3 target = _spawn;
             if (NavMesh.SamplePosition(target, out NavMeshHit hit, 2f, NavMesh.AllAreas))
             {
                 target = hit.position;

@@ -60,7 +60,7 @@ namespace CK.SemesterProject.Tutorial
         private PageTitle[] _titles =
         {
             new PageTitle("TT00", 0, "전투 순서 가이드"),
-            new PageTitle("TT00", 2, "약점 연쇄 가이드"),
+            new PageTitle("TT00", 2, "약점 속성 가이드"),
             new PageTitle("TT01", 0, "메모리 가이드"),
             new PageTitle("TT02", 0, "폭주 게이지 가이드"),
             new PageTitle("TT02", 3, "특수 공격 가이드"),
@@ -730,7 +730,7 @@ namespace CK.SemesterProject.Tutorial
 
         private void OnGuideSkillSelected(int index)
         {
-            if (_spotlightStep == SpotlightStep.Skill && !_isOpen && _battle.Skills[index].Id == _spotlightSkillId)
+            if (_spotlightStep == SpotlightStep.Skill && !_isOpen && IsGuideSkill(_battle.Skills[index]))
             {
                 HideWeaknessGuide();
                 _spotlightStep = SpotlightStep.Investment;
@@ -758,12 +758,25 @@ namespace CK.SemesterProject.Tutorial
         {
             for (int index = 0; index < _skillButtons.Length && index < _battle.Skills.Count; index++)
             {
-                if (_battle.Skills[index].Id == _spotlightSkillId)
+                if (IsGuideSkill(_battle.Skills[index]))
                 {
                     return _skillButtons[index];
                 }
             }
             return null;
+        }
+
+        // 약점 연쇄가 빠진 뒤로는 대상의 속성 상성 약점 스킬을 안내한다. 대상 속성을 모르면 지정한 스킬을 쓴다.
+        private bool IsGuideSkill(SkillData skill)
+        {
+            BattleElement weakness = GetTargetWeakness();
+            return weakness != BattleElement.None ? skill.Element == weakness : skill.Id == _spotlightSkillId;
+        }
+
+        private BattleElement GetTargetWeakness()
+        {
+            CombatantState target = _battle.Snapshot?.Combatants.FirstOrDefault(unit => unit.InstanceId == _battle.TargetId);
+            return target == null || target.IsDead ? BattleElement.None : BattleMath.WeaknessOf(target.CurrentElement);
         }
 
         private void UpdateEnemyReticle(bool inBattle)
