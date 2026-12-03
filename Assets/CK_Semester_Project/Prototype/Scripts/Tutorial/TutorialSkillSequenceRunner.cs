@@ -23,6 +23,8 @@ namespace CK.SemesterProject.Tutorial
             [Tooltip("Skill_DT 스킬 ID (예: SK00). 강화 단계 ID(SK03 등)도 따로 연결할 수 있습니다.")]
             public string SkillId;
             public SkillSequenceAsset Sequence;
+            [Tooltip("이 스킬이 쓸 베기 타임라인(Slash Follow 프리팹). 비우면 아래 기본 베기 타임라인을 씁니다.")]
+            public PlayableDirector SlashCutscene;
         }
 
         [Serializable]
@@ -41,7 +43,8 @@ namespace CK.SemesterProject.Tutorial
         [SerializeField, Tooltip("몬스터 공격 시퀀스. 몬스터 정의가 맞는 줄을 먼저, 없으면 속성이 맞는 줄을 씁니다.")]
         private List<MonsterSkillBinding> _monsterSkills = new List<MonsterSkillBinding>();
         [Header("In-game Slash Cutscene")]
-        [SerializeField] private PlayableDirector _slashCutscenePrefab;
+        [SerializeField, Tooltip("기본 베기 타임라인. 스킬 줄에 따로 지정한 타임라인이 없으면 이것을 씁니다.")]
+        private PlayableDirector _slashCutscenePrefab;
 
         private SkillSequencePlayback _playback;
         private SkillSequenceAsset _currentSequence;
@@ -49,7 +52,8 @@ namespace CK.SemesterProject.Tutorial
         private int _hitCount;
 
         private TutorialSlashCameraTimeline _slashCamera;
-        private TutorialSlashCutscenePool _slashPool;
+        private readonly Dictionary<PlayableDirector, TutorialSlashCutscenePool> _slashPools =
+            new Dictionary<PlayableDirector, TutorialSlashCutscenePool>();
         private float _elapsed;
         private float _duration;
         private LevelDesign.MonsterAnimationDriver _teleportAnimationDriver;
@@ -133,16 +137,21 @@ namespace CK.SemesterProject.Tutorial
             }
             var context = new SkillSequenceContext(caster, targets, null, selectedTargetIndex);
             _duration = sequence.Duration;
+            PlayableDirector slashPrefab = casterIsMonster ? null : FindSlashCutscene(sequence);
             if (!casterIsMonster && sequence.UseMovement && sequence.Cutscene == null
-                && _slashCutscenePrefab != null && _slashCutscenePrefab.playableAsset is TimelineAsset timeline
+                && slashPrefab != null && slashPrefab.playableAsset is TimelineAsset timeline
                 && context.SelectedTarget != null
                 && TryGetComponent(out TutorialBattleController controller))
             {
                 double cameraEnd = GetSlashCameraEnd(timeline);
                 if (cameraEnd > 0d && sequence.ReturnEnd > sequence.ApproachStart)
                 {
-                    _slashPool ??= new TutorialSlashCutscenePool(_slashCutscenePrefab, transform);
-                    _slashCamera = new TutorialSlashCameraTimeline(_slashPool, timeline, (float)cameraEnd, sequence,
+                    if (!_slashPools.TryGetValue(slashPrefab, out TutorialSlashCutscenePool pool))
+                    {
+                        pool = new TutorialSlashCutscenePool(slashPrefab, transform);
+                        _slashPools.Add(slashPrefab, pool);
+                    }
+                    _slashCamera = new TutorialSlashCameraTimeline(pool, timeline, (float)cameraEnd, sequence,
                         controller.BattleCamera, controller.BattleBrain, context);
                     // 히트스톱 동안 시퀀스 시간이 거의 멈추므로 그만큼 실시간 길이가 늘어난다.
                     _duration = Mathf.Max(_duration + _slashCamera.ExtraRealSeconds, _slashCamera.Duration);
@@ -167,6 +176,19 @@ namespace CK.SemesterProject.Tutorial
             _hitCount = sequence.HitTimes.Count;
             _playback.HitReached += OnHitReached;
             return _duration;
+        }
+
+        // 강화 스킬처럼 시퀀스를 따로 둔 스킬은 그 시퀀스를 쓰는 줄에 지정한 베기 타임라인을 쓴다.
+        private PlayableDirector FindSlashCutscene(SkillSequenceAsset sequence)
+        {
+            foreach (PlayerSkillBinding binding in _playerSkills)
+            {
+                if (binding != null && binding.Sequence == sequence && binding.SlashCutscene != null)
+                {
+                    return binding.SlashCutscene;
+                }
+            }
+            return _slashCutscenePrefab;
         }
 
         /// <summary>재생 중인 시퀀스를 멈추고 시전자를 제자리로 돌린다.</summary>
@@ -221,7 +243,11 @@ namespace CK.SemesterProject.Tutorial
 
         private void OnDestroy()
         {
-            _slashPool?.Dispose();
+            foreach (TutorialSlashCutscenePool pool in _slashPools.Values)
+            {
+                pool.Dispose();
+            }
+            _slashPools.Clear();
         }
     }
 }

@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f183da8a8364df848ab98b082d884b5a, type: 3}
+  m_Name: Sample_BasicAttack_Blue_Slash2
+  m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.SkillSequence.SkillSequenceAsset
+  _casterClip: {fileID: 7400000, guid: f5ebc6999044ab24b9ac983b9e53bea5, type: 2}
+  _clipStart: 1.2666667
+  _duration: 4
+  _frameRate: 30
+  _isEnemySkill: 0
+  _cutscene: {fileID: 0}
+  _cutsceneStart: 0
+  _useMovement: 1
+  _approachStart: 1.2666667
+  _approachEnd: 1.6666666
+  _attackDistance: 1.2
+  _returnStart: 3.2
+  _returnEnd: 3.3875
+  _moveCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  _vfxEvents:
+  - _name: "\uCC28\uC9D5_\uBE14\uB8E8"
+    _time: 0.1
+    _prefab: {fileID: 5329720332027559207, guid: 48ccbd52c19c0834892053abcbb6f424, type: 3}
+    _anchor: 0
+    _bone: 18
+    _followAnchor: 0
+    _targetMode: 0
+    _positionOffset: {x: 0, y: 0, z: 0}
+    _rotationOffset: {x: 0, y: 0, z: 0}
+    _scale: 1
+    _lifetime: 1.1666666
+    _playbackSpeed: 1
+  - _name: "\uC2AC\uB798\uC26C"
+    _time: 2.1666667
+    _prefab: {fileID: 8709136953253636189, guid: 3fc12edd9581b854f9ad4e367e98f2a7, type: 3}
+    _anchor: 2
+    _bone: 18
+    _followAnchor: 0
+    _targetMode: 0
+    _positionOffset: {x: -0.3, y: -0.8, z: -0.18}
+    _rotationOffset: {x: 3.72, y: 155.98, z: 53.45}
+    _scale: 1.8
+    _lifetime: 1.1666666
+    _playbackSpeed: 1
+    _controlledBySlashTimeline: 1
+  _hitTimes:
+  - 2.1666667
+  - 2.6
+  _shakeEvents: []

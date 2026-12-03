@@ -744606,7 +744606,7 @@ MonoBehaviour:
   - {fileID: 367145893}
   - {fileID: 1948139918}
   - {fileID: 356646322}
-  _isSkillPresentationEnabled: 0
+  _isSkillPresentationEnabled: 1
   _skillCinematics: []
   _skillCutscene: {fileID: 1440850440}
   _transitionPlayer: {fileID: 1690005065}
@@ -744879,7 +744879,7 @@ MonoBehaviour:
     BackOffset: 4
     LandingLocalOffset: {x: -1.03, y: 0, z: -2.38}
   - SkillId: SK10
-    Cutscene: {fileID: 11400000, guid: 99f9dd9e6a7e93140a8fa70cd893bd9e, type: 2}
+    Cutscene: {fileID: 11400000, guid: faa1b1d43aea90f49ae2a02ccae542d1, type: 2}
     BackOffset: 0
     LandingLocalOffset: {x: 0, y: 0, z: 0}
   _fadeOutSeconds: 0.35
@@ -744905,19 +744905,22 @@ MonoBehaviour:
   - SkillId: SK00
     Sequence: {fileID: 11400000, guid: 8117d9dbd2be4eb4a93daa371614d044, type: 2}
   - SkillId: SK03
-    Sequence: {fileID: 11400000, guid: 8117d9dbd2be4eb4a93daa371614d044, type: 2}
+    Sequence: {fileID: 11400000, guid: 0fcef84d4317486fa9f3059b24353ef2, type: 2}
+    SlashCutscene: {fileID: 1909412781755269831, guid: c7c6154dfd4ac744fb4d0e4524637f4c, type: 3}
   - SkillId: SK06
     Sequence: {fileID: 11400000, guid: 8117d9dbd2be4eb4a93daa371614d044, type: 2}
   - SkillId: SK01
     Sequence: {fileID: 11400000, guid: 54497bd5c22134342861174e54f61d7e, type: 2}
   - SkillId: SK04
-    Sequence: {fileID: 11400000, guid: 54497bd5c22134342861174e54f61d7e, type: 2}
+    Sequence: {fileID: 11400000, guid: 90d9c7bfc6534e12a193a26a217c9156, type: 2}
+    SlashCutscene: {fileID: 1909412781755269831, guid: c7c6154dfd4ac744fb4d0e4524637f4c, type: 3}
   - SkillId: SK07
     Sequence: {fileID: 11400000, guid: 54497bd5c22134342861174e54f61d7e, type: 2}
   - SkillId: SK02
     Sequence: {fileID: 11400000, guid: 3dafc60939afd6945a23a32a1333cf1c, type: 2}
   - SkillId: SK05
-    Sequence: {fileID: 11400000, guid: 3dafc60939afd6945a23a32a1333cf1c, type: 2}
+    Sequence: {fileID: 11400000, guid: 84c3dcf7df2f4d728d00aaf49881ab75, type: 2}
+    SlashCutscene: {fileID: 1909412781755269831, guid: c7c6154dfd4ac744fb4d0e4524637f4c, type: 3}
   - SkillId: SK08
     Sequence: {fileID: 11400000, guid: 3dafc60939afd6945a23a32a1333cf1c, type: 2}
   _monsterSkills:

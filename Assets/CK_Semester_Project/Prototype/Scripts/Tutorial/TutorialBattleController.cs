@@ -147,7 +147,6 @@ namespace CK.SemesterProject.Tutorial
         }
 
         [Header("Skill Cinematics")]
-        // TODO: 스킬 연출 재정비 후 다시 켠다(2026-11-30 임시로 끔).
         [SerializeField, Tooltip("끄면 플레이어 스킬의 시퀀스·궁극기 컷신·스킬 모션·공격 클로즈업(줌인) 카메라를 모두 건너뜁니다. 몬스터 공격 연출은 그대로입니다")]
         private bool _isSkillPresentationEnabled;
         [SerializeField, Tooltip("스킬별 타임라인 연출(이펙터 시네머신 연출). 지정하면 사용 시 연출 카메라로 넘겨 재생합니다")]

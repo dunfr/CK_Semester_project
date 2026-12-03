@@ -8,7 +8,7 @@ namespace CK.SemesterProject.SkillSequence
     /// <summary>
     /// 스킬 컷신 재생기. SkillCutscenePlayer.Play(컷신, 시전자, 대상)로 컷신 프리팹을 만들고 타임라인을 재생한다.
     /// - 트랙 이름이 Caster / Target(SkillCutsceneAsset에서 변경 가능)인 트랙은 시전자·대상에 자동 연결한다.
-    /// - Cinemachine 트랙이 비어 있으면 메인 카메라의 CinemachineBrain에 자동 연결한다.
+    /// - Cinemachine·Camera 트랙이 비어 있으면 메인 카메라(CinemachineBrain·Camera)에 자동 연결한다.
     /// - 끝나면 Finished 이벤트를 알리고(설정 시) 프리팹을 지운다.
     /// </summary>
     public sealed class SkillCutscenePlayer : MonoBehaviour
@@ -45,6 +45,10 @@ namespace CK.SemesterProject.SkillSequence
             foreach (SkillCutsceneCasterCamera casterCamera in instance.GetComponentsInChildren<SkillCutsceneCasterCamera>(true))
             {
                 casterCamera.Bind(caster);
+            }
+            foreach (SkillCutsceneCasterSocket casterSocket in instance.GetComponentsInChildren<SkillCutsceneCasterSocket>(true))
+            {
+                casterSocket.Bind(caster);
             }
             var player = instance.AddComponent<SkillCutscenePlayer>();
             player._director = director;
@@ -114,6 +118,12 @@ namespace CK.SemesterProject.SkillSequence
                     && director.GetGenericBinding(binding.sourceObject) == null)
                 {
                     director.SetGenericBinding(binding.sourceObject, brain);
+                }
+                else if (binding.outputTargetType == typeof(Camera) && brain != null
+                    && director.GetGenericBinding(binding.sourceObject) == null)
+                {
+                    // 화면 효과 트랙(흑백 임팩트 플래시 등)은 게임 메인 카메라에 건다.
+                    director.SetGenericBinding(binding.sourceObject, brain.GetComponent<Camera>());
                 }
             }
         }
