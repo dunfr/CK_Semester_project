@@ -39,6 +39,7 @@ namespace CK.SemesterProject.UI
         [SerializeField] private PrototypeHudPresenter _hud;
         [SerializeField] private BattleTutorialDirector _tutorial;
 
+        private TutorialStartSequence _opening;
         private WindPuzzleTerminal[] _puzzles = new WindPuzzleTerminal[0];
         private CutscenePreset[] _cutscenes = new CutscenePreset[0];
         private TutorialSkillCutscene[] _skillCutscenes = new TutorialSkillCutscene[0];
@@ -64,6 +65,7 @@ namespace CK.SemesterProject.UI
             if (_battle == null) _battle = FindAnyObjectByType<TutorialBattleController>(FindObjectsInactive.Include);
             if (_hud == null) _hud = FindAnyObjectByType<PrototypeHudPresenter>(FindObjectsInactive.Include);
             if (_tutorial == null) _tutorial = FindAnyObjectByType<BattleTutorialDirector>(FindObjectsInactive.Include);
+            _opening = FindAnyObjectByType<TutorialStartSequence>(FindObjectsInactive.Include);
             _puzzles = FindObjectsByType<WindPuzzleTerminal>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             _cutscenes = FindObjectsByType<CutscenePreset>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             _skillCutscenes = FindObjectsByType<TutorialSkillCutscene>(FindObjectsInactive.Include, FindObjectsSortMode.None);
@@ -189,6 +191,8 @@ namespace CK.SemesterProject.UI
             if (GameClearPanel.IsOpen || SceneFadeTransition.IsRunning) return false;
             if (SkillAwakeningPanel.IsOpen) return false;
             if (_tutorial != null && _tutorial.IsOpen) return false;
+            // 시작 연출의 영상 화면이 메뉴보다 위에 그려져, 열면 보이지 않는 메뉴가 시간을 멈춘 채 남는다.
+            if (_opening != null && _opening.IsOpeningPlaying) return false;
             foreach (WindPuzzleTerminal puzzle in _puzzles)
                 if (puzzle != null && puzzle.IsActive) return false;
             foreach (CutscenePreset cutscene in _cutscenes)
