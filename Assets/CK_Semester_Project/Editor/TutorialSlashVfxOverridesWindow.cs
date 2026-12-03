@@ -16,7 +16,7 @@ namespace CK.SemesterProject.Editor
         [MenuItem("CK/Slash Follow VFX Overrides")]
         internal static void Open()
         {
-            GetWindow<TutorialSlashVfxOverridesWindow>("Slash Follow VFX");
+            GetWindow<TutorialSlashVfxOverridesWindow>(TutorialSlashTimelineEditor.Current.WindowTitle);
         }
 
         private void OnInspectorUpdate()
@@ -30,11 +30,13 @@ namespace CK.SemesterProject.Editor
             if (director == null)
             {
                 EditorGUILayout.HelpBox("프리뷰가 열려 있지 않습니다. 전투 씬에서 타임라인을 여세요.", MessageType.Info);
-                if (GUILayout.Button("Slash Follow Timeline 열기"))
-                {
-                    EditorApplication.delayCall += () => EditorApplication.ExecuteMenuItem("CK/Slash Follow Timeline");
-                }
+                DrawOpenButton("Slash Follow Timeline 열기", TutorialSlashTimelineEditor.First);
+                DrawOpenButton("Slash Follow Timeline 2 열기", TutorialSlashTimelineEditor.Second);
                 return;
+            }
+            if (titleContent.text != TutorialSlashTimelineEditor.Current.WindowTitle)
+            {
+                titleContent = new GUIContent(TutorialSlashTimelineEditor.Current.WindowTitle);
             }
 
             _scroll = EditorGUILayout.BeginScrollView(_scroll);
@@ -43,6 +45,14 @@ namespace CK.SemesterProject.Editor
             EditorGUILayout.Space();
             DrawEffects(director);
             EditorGUILayout.EndScrollView();
+        }
+
+        private static void DrawOpenButton(string label, TutorialSlashTimelineEditor.Variant variant)
+        {
+            if (GUILayout.Button(label))
+            {
+                EditorApplication.delayCall += () => EditorApplication.ExecuteMenuItem(variant.MenuPath);
+            }
         }
 
         private static void DrawConnection(PlayableDirector director)
@@ -56,8 +66,8 @@ namespace CK.SemesterProject.Editor
             }
 
             EditorGUILayout.HelpBox(
-                "씬의 'Slash Follow Edit Preview' 아래에서 오브젝트·파티클을 수정, 추가, 삭제한 뒤 "
-                + "'프리팹에 저장'을 눌러야 PF_Battle_SlashFollow에 남습니다.",
+                $"씬의 '{TutorialSlashTimelineEditor.Current.PreviewName}' 아래에서 오브젝트·파티클을 수정, 추가, 삭제한 뒤 "
+                + $"'프리팹에 저장'을 눌러야 {TutorialSlashTimelineEditor.Current.PrefabName}에 남습니다.",
                 MessageType.Info);
             if (TimelineEditor.inspectedDirector != director)
             {
@@ -102,7 +112,7 @@ namespace CK.SemesterProject.Editor
         private static void ConfirmDiscard()
         {
             int count = TutorialSlashTimelineEditor.PendingChanges.Count;
-            if (count == 0 || EditorUtility.DisplayDialog("Slash Follow VFX",
+            if (count == 0 || EditorUtility.DisplayDialog(TutorialSlashTimelineEditor.Current.WindowTitle,
                     $"저장하지 않은 변경 {count}개를 버릴까요?", "버리기", "취소"))
             {
                 TutorialSlashTimelineEditor.DiscardAndReopen();

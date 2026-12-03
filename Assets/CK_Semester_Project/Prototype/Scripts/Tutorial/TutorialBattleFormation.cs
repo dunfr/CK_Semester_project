@@ -56,6 +56,13 @@ namespace CK.SemesterProject.Tutorial
             // Agent의 회피·회전과 CharacterController의 충돌 보정이 전투 자리를 밀지 않게 한다.
             _player.enabled = false;
             _enemy.enabled = false;
+            // NavMesh 표면은 실제 바닥보다 최대 한 복셀(약 0.17m) 높다. 전투 중에는 중력이 꺼지므로 발을 실제 바닥에 붙인다.
+            playerSlot = SnapToGround(playerSlot);
+            enemySlot = SnapToGround(enemySlot);
+            for (int i = 0; i < EnemySlots.Length; i++)
+            {
+                EnemySlots[i] = SnapToGround(EnemySlots[i]);
+            }
             Vector3 forward = Vector3.ProjectOnPlane(enemySlot - playerSlot, Vector3.up).normalized;
             _player.transform.SetPositionAndRotation(playerSlot, Quaternion.LookRotation(forward));
             _enemy.transform.SetPositionAndRotation(enemySlot, Quaternion.LookRotation(-forward));
@@ -140,6 +147,23 @@ namespace CK.SemesterProject.Tutorial
                 return true;
             }
             return false;
+        }
+
+        // 자리 바로 아래의 실제 바닥(콜라이더) 높이로 맞춘다. 바닥을 못 찾으면 그대로 둔다.
+        private Vector3 SnapToGround(Vector3 slot)
+        {
+            float bestDistance = float.MaxValue;
+            float groundY = slot.y;
+            foreach (RaycastHit hit in Physics.RaycastAll(slot + Vector3.up * 0.5f, Vector3.down, 1.5f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.distance < bestDistance && !IsParticipant(hit.collider.transform))
+                {
+                    bestDistance = hit.distance;
+                    groundY = hit.point.y;
+                }
+            }
+            slot.y = groundY;
+            return slot;
         }
 
         private bool HasSpace(Vector3 feet, float radius, float height)
