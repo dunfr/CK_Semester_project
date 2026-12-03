@@ -138,6 +138,23 @@ namespace CK.SemesterProject.Tutorial
             return real - extra;
         }
 
+        public bool TryGetHardStop(float real, out float realStart, out float realEnd)
+        {
+            float extra = 0f;
+            foreach (Stop stop in _stops)
+            {
+                realStart = stop.Start + extra;
+                realEnd = realStart + stop.Real;
+                if (real < realStart)
+                    break;
+                if (real < realEnd && stop.Scale == 0f)
+                    return true;
+                extra += stop.Real - stop.Content;
+            }
+            realStart = realEnd = 0f;
+            return false;
+        }
+
         /// <summary>타임라인 시간 → 그 시점에 도달하는 실시간(로컬 초).</summary>
         public float ToReal(float content)
         {
@@ -158,7 +175,8 @@ namespace CK.SemesterProject.Tutorial
         }
 
         /// <summary>실시간(로컬 초)에서의 카메라 흔들림 합(위치 m, 회전 도). 흔들림이 없으면 false.</summary>
-        public bool EvaluateShake(float real, out Vector3 position, out Vector3 rotation)
+        public bool EvaluateShake(float real, out Vector3 position, out Vector3 rotation,
+            bool previewWithoutHitStop = false)
         {
             position = Vector3.zero;
             rotation = Vector3.zero;
@@ -166,8 +184,10 @@ namespace CK.SemesterProject.Tutorial
             for (int i = 0; i < _shakes.Length; i++)
             {
                 Shake shake = _shakes[i];
-                float local = real - ToReal(shake.StartContent);
-                if (shake.Clip.EvaluateShake(local, shake.Duration, shake.HoldTime, i * 13 + 5, out Vector3 shakePosition, out Vector3 shakeRotation))
+                bool useTimelineTime = previewWithoutHitStop && shake.Clip.MatchTimelineFramesInPreview;
+                float local = real - (useTimelineTime ? shake.StartContent : ToReal(shake.StartContent));
+                float hold = useTimelineTime ? 0f : shake.HoldTime;
+                if (shake.Clip.EvaluateShake(local, shake.Duration, hold, i * 13 + 5, out Vector3 shakePosition, out Vector3 shakeRotation))
                 {
                     position += shakePosition;
                     rotation += shakeRotation;

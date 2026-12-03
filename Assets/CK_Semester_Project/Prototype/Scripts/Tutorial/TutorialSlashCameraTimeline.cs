@@ -32,6 +32,7 @@ namespace CK.SemesterProject.Tutorial
         private CinemachineBrain.BrainUpdateMethods _originalBlendUpdate;
         private bool _brainWasEnabled;
         private bool _cameraReleased;
+        private float _sampledHardStop = float.NaN;
 
         public bool IsActive => _director != null && !_cameraReleased;
         public float Duration { get; }
@@ -81,6 +82,10 @@ namespace CK.SemesterProject.Tutorial
                 Start();
             }
             float realLocal = time - _sequence.ApproachStart;
+            bool hardStop = _hitFeel.TryGetHardStop(realLocal, out float stopStart, out _);
+            if (hardStop && _sampledHardStop == stopStart)
+                return;
+            _sampledHardStop = hardStop ? stopStart : float.NaN;
             float contentLocal = _hitFeel.ToContent(realLocal);
             float sequenceTime = _sequence.ApproachStart + contentLocal;
             if (IsActive && (sequenceTime >= _sequence.ReturnEnd || (sequenceTime >= _sequence.ReturnStart && PlayerLeftShot())))
@@ -98,7 +103,7 @@ namespace CK.SemesterProject.Tutorial
             {
                 FollowPlayer(_framing.Frame);
             }
-            ApplyShake(realLocal);
+            ApplyShake(hardStop ? stopStart : realLocal);
             _brain.ManualUpdate();
         }
 
@@ -143,6 +148,7 @@ namespace CK.SemesterProject.Tutorial
             BindBrain(_director, _brain);
             _shot.enabled = true;
             _director.gameObject.SetActive(true);
+            _director.GetComponentInChildren<SlashVanishVisibility>(true)?.Bind(_player, _camera);
             _director.Play();
         }
 
