@@ -18,6 +18,7 @@ namespace CK.SemesterProject.Editor
     /// - 편집용 타임라인(TL_FuchsiaUlt_ReferenceEditable)은 건드리지 않고 게임용 사본을 만든다.
     /// - 캐릭터 트랙은 이름을 Fuchsia로 바꿔 시전자에, Cinemachine·Camera 트랙은 게임 메인 카메라에 재생 시 연결한다.
     /// - 타임라인이 참조하는 연출 오브젝트(카메라·이펙트)를 한 루트 아래로 모으고, 프리뷰용 캐릭터·더미 몬스터·메인 카메라는 뺀다.
+    /// - 빠지는 캐릭터와 더미 몬스터가 서 있던 자리·크기는 컷신 에셋에 적어, 게임에서도 같은 카메라 구도가 나오게 한다.
     /// - 프리뷰 씬은 저장하지 않고 닫는다.
     /// </summary>
     public static class FuchsiaUltGamePrefabBuilder
@@ -73,6 +74,12 @@ namespace CK.SemesterProject.Editor
             {
                 excludedRoots.Add(mainCamera.transform.root);
             }
+            // 더미 몬스터 바인딩은 PrepareTracks가 비우므로 그 전에 찾아 둔다.
+            Transform previewTarget = FindPreviewTarget(director, timeline);
+            if (previewTarget == null)
+            {
+                return Fail("프리뷰 타깃(character_Monster 활성화 트랙)을 찾지 못했습니다.");
+            }
             PrepareTracks(director, timeline, character, mainCamera, brain, excludedRoots);
             AddHitSignal(timeline);
             AssetDatabase.SaveAssets();
@@ -101,7 +108,7 @@ namespace CK.SemesterProject.Editor
             {
                 return Fail("프리팹 저장 실패 " + PrefabPath);
             }
-            SaveCutsceneAsset(prefab);
+            SaveCutsceneAsset(prefab, root.transform, character.transform, previewTarget);
             AssetDatabase.SaveAssets();
 
             string rootNames = string.Join(", ", roots.Select(t => t.name));
@@ -186,6 +193,12 @@ namespace CK.SemesterProject.Editor
         private static bool IsPreviewOnly(Transform bound, HashSet<Transform> excludedRoots)
         {
             return excludedRoots.Contains(bound.root) || bound.root.name.StartsWith("character_Monster");
+        }
+
+        private static Transform FindPreviewTarget(PlayableDirector director, TimelineAsset timeline)
+        {
+            return timeline.GetOutputTracks().Select(track => GetTransform(director.GetGenericBinding(track)))
+                .FirstOrDefault(bound => bound != null && bound.root.name.StartsWith("character_Monster"))?.root;
         }
 
         private static Transform GetTransform(Object value)
@@ -279,7 +292,7 @@ namespace CK.SemesterProject.Editor
             EditorUtility.SetDirty(timeline);
         }
 
-        private static void SaveCutsceneAsset(GameObject prefab)
+        private static void SaveCutsceneAsset(GameObject prefab, Transform stage, Transform character, Transform previewTarget)
         {
             var asset = AssetDatabase.LoadAssetAtPath<SkillCutsceneAsset>(CutscenePath);
             if (asset == null)
@@ -293,6 +306,14 @@ namespace CK.SemesterProject.Editor
             serialized.FindProperty("_casterTrackName").stringValue = CasterTrackName;
             serialized.FindProperty("_targetTrackName").stringValue = "Target";
             serialized.FindProperty("_destroyOnFinish").boolValue = true;
+            Quaternion toStage = Quaternion.Inverse(stage.rotation);
+            serialized.FindProperty("_matchCasterModel").boolValue = true;
+            serialized.FindProperty("_casterModelPosition").vector3Value = stage.InverseTransformPoint(character.position);
+            serialized.FindProperty("_casterModelEuler").vector3Value = (toStage * character.rotation).eulerAngles;
+            serialized.FindProperty("_casterModelScale").vector3Value = character.lossyScale;
+            serialized.FindProperty("_stageTarget").boolValue = true;
+            serialized.FindProperty("_targetPosition").vector3Value = stage.InverseTransformPoint(previewTarget.position);
+            serialized.FindProperty("_targetYaw").floatValue = (toStage * previewTarget.rotation).eulerAngles.y;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(asset);
         }
