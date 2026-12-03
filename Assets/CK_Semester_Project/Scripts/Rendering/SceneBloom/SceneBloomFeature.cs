@@ -175,6 +175,9 @@ namespace CK.SemesterProject.Rendering
             private readonly TextureHandle[][] _up = new TextureHandle[GroupCount][];
             private readonly Vector4[][] _sizes = new Vector4[GroupCount][];
             private readonly TextureHandle[] _results = new TextureHandle[GroupCount];
+            // 텍스처 이름을 매 프레임 조합하면 GC 할당이 생기므로 처음 한 번만 만든다.
+            private readonly string[,] _downNames = new string[GroupCount, MaxMips];
+            private readonly string[,] _upNames = new string[GroupCount, MaxMips];
             private Material[] _materials;
             private bool[] _active;
             private int _maxMips;
@@ -213,6 +216,11 @@ namespace CK.SemesterProject.Rendering
                     _down[i] = new TextureHandle[MaxMips];
                     _up[i] = new TextureHandle[MaxMips];
                     _sizes[i] = new Vector4[MaxMips];
+                    for (int mip = 0; mip < MaxMips; mip++)
+                    {
+                        _downNames[i, mip] = "Scene Bloom Down " + i + "-" + mip;
+                        _upNames[i, mip] = "Scene Bloom Up " + i + "-" + mip;
+                    }
                 }
             }
 
@@ -325,9 +333,9 @@ namespace CK.SemesterProject.Rendering
                     {
                         mipDesc.width = width;
                         mipDesc.height = height;
-                        mipDesc.name = "Scene Bloom Down " + group + "-" + i;
+                        mipDesc.name = _downNames[group, i];
                         down[i] = renderGraph.CreateTexture(mipDesc);
-                        mipDesc.name = "Scene Bloom Up " + group + "-" + i;
+                        mipDesc.name = _upNames[group, i];
                         up[i] = renderGraph.CreateTexture(mipDesc);
                         sizes[i] = new Vector4(width, height, 1f / width, 1f / height);
                         width = Mathf.Max(1, width >> 1);

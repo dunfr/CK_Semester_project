@@ -62,6 +62,8 @@ public sealed class CharacterSelfShadowFeature : ScriptableRendererFeature
 
         private readonly Matrix4x4[] _matrices = new Matrix4x4[CharacterLighting.MaxShadowSlots];
         private readonly Vector4[] _depthScale = new Vector4[CharacterLighting.MaxShadowSlots];
+        // sharedMaterials는 읽을 때마다 배열을 새로 만들므로 목록을 재사용한다.
+        private readonly List<Material> _sharedMaterials = new List<Material>();
         private int _resolution;
         private float _padding;
 
@@ -159,14 +161,17 @@ public sealed class CharacterSelfShadowFeature : ScriptableRendererFeature
                     _matrices[slot] = m;
                     // x: 1/깊이 범위, y: 깊이 범위(m), z: 텍셀 크기(m) — 셰이더의 바이어스·노멀 밀기에 쓴다.
                     _depthScale[slot] = new Vector4(1f / range, range, texelSize, 0f);
-                    foreach (Renderer renderer in character.Renderers)
+                    // IReadOnlyList를 foreach로 돌면 열거자가 박싱되어 매 프레임 GC가 생긴다.
+                    IReadOnlyList<Renderer> renderers = character.Renderers;
+                    for (int r = 0; r < renderers.Count; r++)
                     {
+                        Renderer renderer = renderers[r];
                         if (renderer == null || !renderer.enabled || !renderer.gameObject.activeInHierarchy
                             || renderer.shadowCastingMode == ShadowCastingMode.Off) continue;
-                        Material[] materials = renderer.sharedMaterials;
-                        for (int i = 0; i < materials.Length; i++)
+                        renderer.GetSharedMaterials(_sharedMaterials);
+                        for (int i = 0; i < _sharedMaterials.Count; i++)
                         {
-                            Material material = materials[i];
+                            Material material = _sharedMaterials[i];
                             int pass = material != null ? material.FindPass(PassName) : -1;
                             if (pass >= 0) data.Draws[slot].Add(new Draw { Renderer = renderer, Material = material, SubMesh = i, Pass = pass });
                         }

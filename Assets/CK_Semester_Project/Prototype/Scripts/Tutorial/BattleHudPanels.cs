@@ -468,13 +468,15 @@ namespace CK.SemesterProject.Tutorial
             if (isAttack && pending.ActionId != _shownActionId)
             {
                 _shownActionId = pending.ActionId;
-                CombatantState actor = state.Combatants.FirstOrDefault(unit => unit.InstanceId == pending.Request.ActorId);
-                SkillData skill = actor?.Data.Skills.FirstOrDefault(item => item.Id == pending.Request.SkillId);
+                // 람다가 메서드 첫머리의 pending을 잡으면 클로저가 매 프레임 만들어지므로, 이 블록 안의 지역 변수만 잡게 한다.
+                BattleActionRequest request = pending.Request;
+                CombatantState actor = state.Combatants.FirstOrDefault(unit => unit.InstanceId == request.ActorId);
+                SkillData skill = actor?.Data.Skills.FirstOrDefault(item => item.Id == request.SkillId);
                 // 각성 등으로 바뀐 플레이어 기술 이름은 전투 컨트롤러의 목록이 가지고 있다.
                 bool isPlayer = actor != null && actor.Data.Team == BattleTeam.Player;
                 if (isPlayer)
                 {
-                    skill = _battle.Skills.FirstOrDefault(item => item.Id == pending.Request.SkillId) ?? skill;
+                    skill = _battle.Skills.FirstOrDefault(item => item.Id == request.SkillId) ?? skill;
                 }
                 if (skill != null)
                 {

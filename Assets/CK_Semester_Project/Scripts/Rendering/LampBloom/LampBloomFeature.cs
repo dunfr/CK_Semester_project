@@ -231,6 +231,10 @@ namespace CK.SemesterProject.Rendering
         {
             private readonly TextureHandle[][] _down = new TextureHandle[GroupCount][];
             private readonly TextureHandle[][] _up = new TextureHandle[GroupCount][];
+            // 텍스처 이름을 매 프레임 조합하면 GC 할당이 생기므로 처음 한 번만 만든다.
+            private readonly string[] _sourceNames = new string[GroupCount];
+            private readonly string[,] _downNames = new string[GroupCount, MaxMips];
+            private readonly string[,] _upNames = new string[GroupCount, MaxMips];
             private Material[] _materials;
             private Vector4[] _bucketMasks;
             private int _bucketCount;
@@ -258,6 +262,12 @@ namespace CK.SemesterProject.Rendering
                 {
                     _down[i] = new TextureHandle[MaxMips];
                     _up[i] = new TextureHandle[MaxMips];
+                    _sourceNames[i] = "Lamp Bloom Source " + i;
+                    for (int mip = 0; mip < MaxMips; mip++)
+                    {
+                        _downNames[i, mip] = "Lamp Bloom Down " + i + "-" + mip;
+                        _upNames[i, mip] = "Lamp Bloom Up " + i + "-" + mip;
+                    }
                 }
             }
 
@@ -305,7 +315,7 @@ namespace CK.SemesterProject.Rendering
                     // 깊이 버퍼를 함께 쓰려면 카메라 색 버퍼와 크기·샘플 수가 같아야 한다.
                     var sourceDesc = new TextureDesc(cameraDesc.width, cameraDesc.height)
                     {
-                        name = "Lamp Bloom Source " + bucket,
+                        name = _sourceNames[bucket],
                         colorFormat = format,
                         msaaSamples = cameraDesc.msaaSamples,
                         filterMode = FilterMode.Bilinear,
@@ -350,9 +360,9 @@ namespace CK.SemesterProject.Rendering
                     {
                         mipDesc.width = width;
                         mipDesc.height = height;
-                        mipDesc.name = "Lamp Bloom Down " + bucket + "-" + i;
+                        mipDesc.name = _downNames[bucket, i];
                         down[i] = renderGraph.CreateTexture(mipDesc);
-                        mipDesc.name = "Lamp Bloom Up " + bucket + "-" + i;
+                        mipDesc.name = _upNames[bucket, i];
                         up[i] = renderGraph.CreateTexture(mipDesc);
                         width = Mathf.Max(1, width >> 1);
                         height = Mathf.Max(1, height >> 1);
