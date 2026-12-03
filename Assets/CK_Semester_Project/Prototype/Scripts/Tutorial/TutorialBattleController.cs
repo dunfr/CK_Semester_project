@@ -239,6 +239,8 @@ namespace CK.SemesterProject.Tutorial
 
         private const float HitImpulseDecay = 14f;
         private const float FieldStrikeFadeSeconds = 0.1f;
+        private const float FieldStrikeVanishStart = 2f / 30f;
+        private const float FieldStrikeVanishEnd = 9f / 30f;
         private const float HitShakeFrequency = 55f;
         // 선제공격 히트스톱 동안의 시간 배율. 0이면 코루틴 대기가 멈추지 않도록 실제 시간으로 잰다.
         private const float FieldStrikeTimeScale = 0.05f;
@@ -259,6 +261,7 @@ namespace CK.SemesterProject.Tutorial
         private EnemyStateMachine _fieldStrikeTarget;
         private bool _isFieldStrikePlaying;
         private bool _hasFieldStrikeMotion;
+        private readonly SlashActorVisibility _fieldStrikeVisibility = new();
         private FieldSlashTrail _fieldSlashTrail;
         private float _fieldStrikeAnimatorSpeed = 1f;
         // 선제공격 적중 뒤 전투 전환 화면을 찍을 때까지 확대 구도를 유지할 대상. null이면 유지하지 않는다.
@@ -1309,6 +1312,7 @@ namespace CK.SemesterProject.Tutorial
             _isFieldStrikePlaying = false;
             _isEntryDelayed = false;
             _fieldStrikeTarget = null;
+            _fieldStrikeVisibility.Restore();
             Time.timeScale = 1f;
             CK.SemesterProject.SkillSequence.SkillCameraShake.Clear();
             StopSlashTrail();
@@ -1373,6 +1377,11 @@ namespace CK.SemesterProject.Tutorial
             {
                 yield return null;
                 elapsed += Time.deltaTime;
+                float motionTime = elapsed * _fieldStrikeMotionSpeed;
+                if (enemy != null && elapsed < seconds && motionTime >= FieldStrikeVanishStart && motionTime < FieldStrikeVanishEnd)
+                    _fieldStrikeVisibility.Hide(player);
+                else
+                    _fieldStrikeVisibility.Restore();
                 float progress = Mathf.Clamp01(elapsed / seconds);
                 float target = distance * (1f - (1f - progress) * (1f - progress));
                 if (_characterController != null && _characterController.enabled)
