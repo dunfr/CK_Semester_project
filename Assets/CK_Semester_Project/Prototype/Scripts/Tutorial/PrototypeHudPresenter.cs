@@ -1002,7 +1002,7 @@ namespace CK.SemesterProject.Tutorial
                 CK.SemesterProject.UI.Battle.EnemyHpView headView = bar.Root.GetComponent<CK.SemesterProject.UI.Battle.EnemyHpView>();
                 if (headView != null)
                 {
-                    headView.SetElement((int)unit.Data.Element);
+                    headView.SetElement((int)unit.CurrentElement);
                     headView.SetHp(displayedHp, unit.Data.MaxHp);
                 }
                 HpBarDamageTrail trail = bar.Hp != null ? bar.Hp.GetComponent<HpBarDamageTrail>() : null;
@@ -1050,6 +1050,10 @@ namespace CK.SemesterProject.Tutorial
                 bool isSelectedTarget = _battle.HasSelectedBattleTarget && unit.InstanceId == _battle.TargetId;
                 bar.Root.localScale = Vector3.one * (isSelectedTarget ? 1.12f : 1f);
                 bar.Root.gameObject.SetActive(true);
+                if (isBossBar)
+                {
+                    BossMechanicStrip.Attach(headView != null ? headView.HpFill : null)?.Apply(unit, _battle.ExperimentRules);
+                }
             }
             for (; index < _enemyHeadBars.Length; index++)
             {
@@ -1535,7 +1539,7 @@ namespace CK.SemesterProject.Tutorial
                 _investmentCost.text = "메모리 " + player.Memory + "/" + player.Data.MaxMemory + " 비용 " + investmentCost;
             }
             bool useSkillViews = UsesSkillViews;
-            BattleElement targetWeakness = BattleMath.WeaknessOf(target.Data.Element);
+            BattleElement targetWeakness = BattleMath.WeaknessOf(target.CurrentElement);
             for (int index = 0; index < _investmentGlow.Length; index++)
             {
                 _investmentGlow[index].SetActive(index < _battle.InvestmentStage);

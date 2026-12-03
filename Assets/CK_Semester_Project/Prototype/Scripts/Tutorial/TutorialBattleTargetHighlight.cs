@@ -177,7 +177,7 @@ namespace CK.SemesterProject.Tutorial
             _hasAppliedBlocks = false;
         }
 
-        private static Color GetElementHighlightColor(BattleElement element)
+        internal static Color GetElementHighlightColor(BattleElement element)
         {
             switch (element)
             {

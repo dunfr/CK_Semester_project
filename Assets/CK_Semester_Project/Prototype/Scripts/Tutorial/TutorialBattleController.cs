@@ -374,6 +374,8 @@ namespace CK.SemesterProject.Tutorial
         public bool IsBattleExperimentOn => _useBattleExperiment;
         // BattleExperimentPresenter가 실험 규칙 결과를 연출하기 위한 최소한의 접근.
         public BattleActionResult PendingResult => _session?.PendingResult;
+        // 보스 페이즈(속성 변경) 규칙. 실험 규칙이 꺼져 있으면 null.
+        public BattleExperimentRules ExperimentRules => _session?.Rules.Experiment;
         public bool HasMonsterHitLanded => _hasMonsterHitLanded;
         public PlayerRuntimeState PlayerState => _playerState;
         public IReadOnlyList<SkillData> BaseSkills => _baseSkills;

@@ -138,6 +138,12 @@ namespace CK.SemesterProject.Tutorial
                 yield return null;
             }
             yield return new WaitForSeconds(_projectileDelay);
+            // 적이 하나라 같은 대상에 다시 사출하면 머리 위에서 차오르는 연출 없이 바로 꽂는다(보스가 기를 모으는 것처럼 보이지 않게).
+            if (fromId == toId)
+            {
+                Spawn(_projectileImpactPrefab, toId);
+                yield break;
+            }
             if (_projectilePrefab == null || !TryGetUnit(fromId, out Transform from) || !TryGetUnit(toId, out Transform to))
             {
                 yield break;
@@ -153,8 +159,7 @@ namespace CK.SemesterProject.Tutorial
             }
             orb.transform.localScale = Vector3.one;
             Vector3 lift = Vector3.up * _height;
-            // 적이 하나라 같은 대상에 다시 사출할 때는 위로 튀어 올랐다가 떨어지는 궤적을 그린다.
-            float arc = fromId == toId ? 2.2f : 1.2f;
+            const float arc = 1.2f;
             for (float t = 0f; t < 1f; t += Time.deltaTime / _projectileFlightSeconds)
             {
                 if (to == null)

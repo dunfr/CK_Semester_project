@@ -194,6 +194,8 @@ namespace CK.SemesterProject.Battle
                     ? target.ChainStep + 1 : skill.Element == target.Data.WeaknessChain[0] ? 1 : 0;
             }
             BattleExperimentRules experiment = _rules.Experiment;
+            // 실험 규칙의 각성 추가 효과(망각 사출·잔상 반격·각인 다회 도트)는 플레이어 전용이다.
+            bool hasAwakenedExtras = experiment != null && skill.IsAwakened && actor.Data.Team == BattleTeam.Player;
             double element = chain > 0 ? mechanics.WeaknessMultiplier
                 : BattleMath.ElementMultiplier(skill.Element, target.CurrentElement, mechanics);
             double rageBonus = mechanics.EnableRage ? BattleMath.RageBonus(actor.RageEnergy) : 0;
@@ -207,7 +209,7 @@ namespace CK.SemesterProject.Battle
                 : BattleMath.RoundDamage(damage * element * investment * critical * defense);
             bool isWeaknessKill = hostile && element > 1 && roundedDamage >= target.Hp;
             int counter = GetCounterDamage(experiment, actor, target, roundedDamage);
-            CombatantState projectileTarget = GetProjectileTarget(experiment, snapshot, skill, target);
+            CombatantState projectileTarget = hasAwakenedExtras ? GetProjectileTarget(experiment, snapshot, skill, target) : null;
             int projectile = projectileTarget == null ? 0 : BattleMath.RoundDamage(damage * experiment.OblivionProjectileRatio
                 * BattleMath.ElementMultiplier(skill.Element, projectileTarget.CurrentElement, mechanics)
                 * (projectileTarget.IsDefending ? projectileTarget.DefenseDamageMultiplier ?? _rules.DefenseDamageMultiplier : 1));
@@ -239,13 +241,13 @@ namespace CK.SemesterProject.Battle
             int? imprint = elementEffects && skill.Element == BattleElement.Imprint
                 ? BattleMath.RoundDamage(roundedDamage * imprintRatio) : (int?)null;
             int? imprintTurns = imprint.HasValue ? 1 : (int?)null;
-            if (imprint.HasValue && experiment != null && skill.IsAwakened)
+            if (imprint.HasValue && hasAwakenedExtras)
             {
                 // 실험 규칙: 각성 각인은 1회 대신 상대 행동마다 나눠서 여러 번 피해를 준다.
                 imprint = BattleMath.RoundDamage(roundedDamage * experiment.ImprintTickRatio);
                 imprintTurns = experiment.ImprintTicks;
             }
-            bool counterStance = experiment != null && hostile && skill.IsAwakened && skill.Element == BattleElement.Afterimage;
+            bool counterStance = hasAwakenedExtras && hostile && skill.Element == BattleElement.Afterimage;
             int? skipped = skill.InflictedSkippedTurns > 0
                 ? Math.Max(target.SkippedTurns, skill.InflictedSkippedTurns) : (int?)null;
             int? nextChain = hasChain ? (chain == 4 ? 0 : chain) : (int?)null;
