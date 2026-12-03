@@ -465,6 +465,10 @@ namespace CK.SemesterProject.Tutorial
         private float _memoryFirstCellFill = 0.0583f;
         [SerializeField, Range(0f, 1f), Tooltip("칸 하나가 늘 때마다 더해지는 채움 값(칸 간격 ÷ 그림 높이).")]
         private float _memoryCellStep = 0.04887f;
+        [SerializeField, Tooltip("스킬과 투자 단계를 고르는 동안, 이 행동에 쓰일 메모리 칸을 덮는 색(반투명 흰색).")]
+        private Color _memoryPreviewColor = new Color(1f, 1f, 1f, 0.6f);
+        private Image _memoryPreviewHighlight;
+        private Image _memoryPreviewRemaining;
         [SerializeField, Tooltip("플레이어 폭주 에너지 채움(Filled) 이미지(0~100). 비우면 건너뛴다.")]
         private Image _playerRageFill;
         [SerializeField, Tooltip("적 이름 뒤에 [속성]을 붙일지. 새 배치본은 이름만 쓴다.")]
@@ -1534,6 +1538,14 @@ namespace CK.SemesterProject.Tutorial
             }
             SetFill(_playerHpFill, playerHp, player.Data.MaxHp);
             SetMemoryFill(player.Memory, player.Data.MaxMemory);
+            // 스킬을 고르고 메모리를 투자하는 동안에는 이 행동에 쓰일 칸을 지우지 않고 반투명 흰색으로 덮어 미리 보여 준다.
+            int memoryAfterAction = player.Memory;
+            if (_couldChoose && !IsCommandPhase && _hasSkillSelection && _selectedSkill >= 0 && _selectedSkill < _battle.Skills.Count)
+            {
+                memoryAfterAction = Mathf.Max(0, player.Memory - _battle.Skills[_selectedSkill].MemoryCost
+                    - _battle.GetInvestmentCost(_battle.InvestmentStage));
+            }
+            SetMemoryPreview(player.Memory, memoryAfterAction, player.Data.MaxMemory);
             SetFill(_playerRageFill, player.RageEnergy, 100);
             if (_enemyHp != null)
             {
@@ -2058,15 +2070,87 @@ namespace CK.SemesterProject.Tutorial
             {
                 return;
             }
-            if (_memoryCellCount <= 0 || maximum <= 0)
+            _playerMemoryFill.fillAmount = GetMemoryFillAmount(value, maximum);
+        }
+
+        private float GetMemoryFillAmount(int value, int maximum)
+        {
+            if (maximum <= 0)
             {
-                SetFill(_playerMemoryFill, value, maximum);
-                return;
+                return 0f;
+            }
+            if (_memoryCellCount <= 0)
+            {
+                return Mathf.Clamp01((float)value / maximum);
             }
             int cells = Mathf.Clamp(Mathf.CeilToInt((float)value * _memoryCellCount / maximum), 0, _memoryCellCount);
-            _playerMemoryFill.fillAmount = cells <= 0 ? 0f
+            return cells <= 0 ? 0f
                 : cells >= _memoryCellCount ? 1f
                 : Mathf.Clamp01(_memoryFirstCellFill + (cells - 1) * _memoryCellStep);
+        }
+
+        // 쓰일 칸만 하얗게 보이도록 게이지 위에 두 장을 겹친다: 현재 메모리만큼의 흰 덮개, 그 위에 쓰고 남을 만큼의 원래 그림.
+        private void SetMemoryPreview(int current, int afterAction, int maximum)
+        {
+            if (_playerMemoryFill == null)
+            {
+                return;
+            }
+            float currentFill = GetMemoryFillAmount(current, maximum);
+            float afterFill = GetMemoryFillAmount(afterAction, maximum);
+            bool isShown = afterAction < current && afterFill < currentFill;
+            if (isShown && _memoryPreviewHighlight == null)
+            {
+                _memoryPreviewHighlight = CreateMemoryPreviewLayer("Memory Preview Highlight", 1);
+                Material white = Resources.Load<Material>("UISolidColor");
+                if (white != null)
+                {
+                    _memoryPreviewHighlight.material = white;
+                }
+                _memoryPreviewRemaining = CreateMemoryPreviewLayer("Memory Preview Remaining", 2);
+            }
+            if (_memoryPreviewHighlight == null)
+            {
+                return;
+            }
+            _memoryPreviewHighlight.enabled = isShown;
+            _memoryPreviewRemaining.enabled = isShown;
+            if (isShown)
+            {
+                _memoryPreviewHighlight.color = _memoryPreviewColor;
+                _memoryPreviewHighlight.fillAmount = currentFill;
+                _memoryPreviewRemaining.color = _playerMemoryFill.color;
+                _memoryPreviewRemaining.fillAmount = afterFill;
+            }
+        }
+
+        private Image CreateMemoryPreviewLayer(string layerName, int siblingOffset)
+        {
+            Image source = _playerMemoryFill;
+            var layerObject = new GameObject(layerName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            layerObject.layer = source.gameObject.layer;
+            RectTransform from = source.rectTransform;
+            RectTransform rect = (RectTransform)layerObject.transform;
+            rect.SetParent(from.parent, false);
+            rect.SetSiblingIndex(from.GetSiblingIndex() + siblingOffset);
+            rect.anchorMin = from.anchorMin;
+            rect.anchorMax = from.anchorMax;
+            rect.pivot = from.pivot;
+            rect.anchoredPosition = from.anchoredPosition;
+            rect.sizeDelta = from.sizeDelta;
+            rect.localRotation = from.localRotation;
+            rect.localScale = from.localScale;
+            Image layer = layerObject.GetComponent<Image>();
+            layer.raycastTarget = false;
+            layer.sprite = source.sprite;
+            layer.material = source.material;
+            layer.type = source.type;
+            layer.fillMethod = source.fillMethod;
+            layer.fillOrigin = source.fillOrigin;
+            layer.fillClockwise = source.fillClockwise;
+            layer.preserveAspect = source.preserveAspect;
+            layer.enabled = false;
+            return layer;
         }
 
         private static void SetBar(Slider bar, int value, int maximum)
