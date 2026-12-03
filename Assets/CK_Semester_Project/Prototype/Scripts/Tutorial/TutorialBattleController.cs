@@ -149,6 +149,8 @@ namespace CK.SemesterProject.Tutorial
         [Header("Skill Cinematics")]
         [SerializeField, Tooltip("끄면 플레이어 스킬의 시퀀스·궁극기 컷신·스킬 모션·공격 클로즈업(줌인) 카메라를 모두 건너뜁니다. 몬스터 공격 연출은 그대로입니다")]
         private bool _isSkillPresentationEnabled;
+        [SerializeField, Tooltip("전투에서 쓰러진 적의 퇴장 연출(피격 모션 → 글리치·파편 → 사라짐). 글리치 머티리얼을 비우면 바로 사라집니다")]
+        private EnemyDeathEffect.Settings _enemyDeath = new EnemyDeathEffect.Settings();
         [SerializeField, Tooltip("스킬별 타임라인 연출(이펙터 시네머신 연출). 지정하면 사용 시 연출 카메라로 넘겨 재생합니다")]
         private SkillCinematicBinding[] _skillCinematics = Array.Empty<SkillCinematicBinding>();
 
@@ -698,8 +700,9 @@ namespace CK.SemesterProject.Tutorial
                     float elapsedSinceDamage = Time.unscaledTime - _lastEnemyDamageTime;
                     _finishDelayRemaining = Mathf.Max(0.45f, _finishMinSeconds, _finishDelaySeconds - elapsedSinceDamage);
                 }
-                _finishDelayRemaining -= Time.unscaledDeltaTime;
-                if (_finishDelayRemaining <= 0f)
+                _finishDelayRemaining = Mathf.Max(0f, _finishDelayRemaining - Time.unscaledDeltaTime);
+                // 쓰러진 적의 퇴장 연출(글리치)이 끝난 뒤에 전투를 닫는다.
+                if (_finishDelayRemaining <= 0f && EnemyDeathEffect.PlayingCount == 0)
                 {
                     _finishDelayRemaining = -1f;
                     ReturnToExplorationWithTransition();
@@ -2494,7 +2497,9 @@ namespace CK.SemesterProject.Tutorial
             }
             for (int i = 0; i < _encounterMembers.Length; i++)
             {
-                if (state.Phase != BattlePhase.AwaitingPresentation && monsters[i].Hp <= 0)
+                if (state.Phase != BattlePhase.AwaitingPresentation && monsters[i].Hp <= 0
+                    && !EnemyDeathEffect.Play(_encounterMembers[i].gameObject, _enemyDeath,
+                        TutorialBattleTargetHighlight.GetElementHighlightColor(monsters[i].CurrentElement)))
                 {
                     _encounterMembers[i].gameObject.SetActive(false);
                 }
@@ -2840,6 +2845,7 @@ namespace CK.SemesterProject.Tutorial
             {
                 if (member != null)
                 {
+                    EnemyDeathEffect.Cancel(member.gameObject);
                     member.gameObject.SetActive(!defeated);
                 }
             }

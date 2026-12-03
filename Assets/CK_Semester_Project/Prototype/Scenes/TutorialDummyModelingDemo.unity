@@ -744607,6 +744607,12 @@ MonoBehaviour:
   - {fileID: 1948139918}
   - {fileID: 356646322}
   _isSkillPresentationEnabled: 1
+  _enemyDeath:
+    HitSeconds: 0.45
+    GlitchSeconds: 0.8
+    Glitch: {fileID: 2100000, guid: b86dc049e1b547d0a218abd08e9d264f, type: 2}
+    Shard: {fileID: 2100000, guid: bd6cd50d710d9d44ea875f0833b067a5, type: 2}
+    ShardCount: 40
   _skillCinematics: []
   _skillCutscene: {fileID: 1440850440}
   _transitionPlayer: {fileID: 1690005065}
