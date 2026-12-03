@@ -675,6 +675,11 @@ namespace CK.SemesterProject.LevelDesign.WindPuzzle
 
         private void Flicker()
         {
+            // 화면에 안 보이는 동안(다른 구역·전투 중)은 깜빡임을 계산하지 않는다.
+            if (!_isActive && !IsAnyTintedVisible())
+            {
+                return;
+            }
             // 홀로그램 느낌: 밝기가 아주 조금씩 흔들리고, 가끔 짧게 깜빡인다.
             float noise = Mathf.PerlinNoise(Time.time * 3f, _flickerSeed);
             float glitch = Mathf.PerlinNoise(Time.time * 17f, _flickerSeed + 3f) > 0.82f ? 0.55f : 1f;
@@ -694,6 +699,19 @@ namespace CK.SemesterProject.LevelDesign.WindPuzzle
             {
                 _statusText.alpha = Mathf.Clamp01(0.75f + noise * 0.25f) * glitch;
             }
+        }
+
+        private bool IsAnyTintedVisible()
+        {
+            for (int i = 0; i < _tinted.Count; i++)
+            {
+                Renderer renderer = _tinted[i].renderer;
+                if (renderer != null && renderer.isVisible)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private void SetCollidersEnabled(bool isEnabled)

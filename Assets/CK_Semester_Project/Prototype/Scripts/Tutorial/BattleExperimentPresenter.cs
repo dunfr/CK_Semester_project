@@ -111,7 +111,11 @@ namespace CK.SemesterProject.Tutorial
                 return;
             }
             string id = tick.After.InstanceId;
-            Spawn(_imprintTickPrefab, id);
+            // 이 이펙트는 플레이어 각성 각인용이라, 몬스터 각인 공격이 플레이어에게 남긴 도트에는 피해 숫자와 알림만 띄운다.
+            if (id != "player")
+            {
+                Spawn(_imprintTickPrefab, id);
+            }
             if (_labels != null && TryGetUnit(id, out Transform unit))
             {
                 _labels.Show(unit, -tick.HpDelta, id == "player", false, _controller.BattleCamera);

@@ -86130,6 +86130,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 149147422}
+  - component: {fileID: 149147423}
   m_Layer: 0
   m_Name: Enemies
   m_TagString: Untagged
@@ -86176,6 +86177,26 @@ Transform:
   - {fileID: 1333335403}
   m_Father: {fileID: 1755903954}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &149147423
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 149147421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1001 &150962710
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -300436,6 +300457,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 582963622}
+  - component: {fileID: 582963623}
   m_Layer: 0
   m_Name: Enemies
   m_TagString: Untagged
@@ -300459,6 +300481,26 @@ Transform:
   - {fileID: 1659791691}
   m_Father: {fileID: 1112393106}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &582963623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 582963621}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1 &583861384
 GameObject:
   m_ObjectHideFlags: 0
@@ -573569,7 +573611,7 @@ MonoBehaviour:
   m_VoxelSize: 0.16666667
   m_MinRegionArea: 2
   m_NavMeshData: {fileID: 23800000, guid: 1c634a226677e204492718cdab75e38f, type: 2}
-  m_BuildHeightMesh: 0
+  m_BuildHeightMesh: 1
 --- !u!64 &1132611007
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -729583,6 +729625,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1409056276}
+  - component: {fileID: 1409056277}
   m_Layer: 0
   m_Name: Enemies
   m_TagString: Untagged
@@ -729641,6 +729684,26 @@ Transform:
   - {fileID: 1064870793}
   m_Father: {fileID: 947801323}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1409056277
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1409056275}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!64 &1409072308
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -766828,6 +766891,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1480446228}
+  - component: {fileID: 1480446229}
   m_Layer: 0
   m_Name: Enemies
   m_TagString: Untagged
@@ -766858,6 +766922,26 @@ Transform:
   - {fileID: 529724355}
   m_Father: {fileID: 1043295550}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1480446229
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1480446227}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1001 &1482622506
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1001618,6 +1001702,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1920548695}
+  - component: {fileID: 1920548696}
   m_Layer: 0
   m_Name: Enemies
   m_TagString: Untagged
@@ -1001641,6 +1001726,26 @@ Transform:
   - {fileID: 986871462}
   m_Father: {fileID: 1452028558}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1920548696
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1920548694}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3fdca004f2d45fe8abbed571a8abd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifier
+  m_SerializedVersion: 0
+  m_OverrideArea: 0
+  m_Area: 0
+  m_OverrideGenerateLinks: 0
+  m_GenerateLinks: 0
+  m_IgnoreFromBuild: 1
+  m_ApplyToChildren: 1
+  m_AffectedAgents: ffffffff
 --- !u!1 &1922527309
 GameObject:
   m_ObjectHideFlags: 0

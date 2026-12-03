@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CK.SemesterProject.Rendering
@@ -80,8 +81,11 @@ namespace CK.SemesterProject.Rendering
             Vector3 targetDirection = _baseRotation * Vector3.forward;
             Color targetColor = _baseColor;
             float targetIntensity = _baseIntensity;
-            foreach (RoomKeyLight room in RoomKeyLight.Active)
+            // IReadOnlyList를 foreach로 돌면 열거자가 박싱되어 매 프레임 GC가 생긴다.
+            IReadOnlyList<RoomKeyLight> rooms = RoomKeyLight.Active;
+            for (int i = 0; i < rooms.Count; i++)
             {
+                RoomKeyLight room = rooms[i];
                 float weight = room.GetWeight(position);
                 if (weight <= 0f)
                 {

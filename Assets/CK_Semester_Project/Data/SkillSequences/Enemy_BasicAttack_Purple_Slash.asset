@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f183da8a8364df848ab98b082d884b5a, type: 3}
   m_Name: Enemy_BasicAttack_Purple_Slash
   m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.SkillSequence.SkillSequenceAsset
-  _casterClip: {fileID: 0}
+  _casterClip: {fileID: 7400000, guid: 32c7719f6eb351d42922795238779ce9, type: 2}
   _clipStart: 1.2666667
   _duration: 3.35
   _frameRate: 30
@@ -50,8 +50,8 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   _enemyTeleport:
-    Body: {fileID: 0}
-    Particles: {fileID: 0}
+    Body: {fileID: 2100000, guid: 247b8ec97548a344f82f7da27f286776, type: 2}
+    Particles: {fileID: 2100000, guid: 6fc8cf6289254c543aa2b36bd49fccb6, type: 2}
     DepartureFlash: 0.133
     HiddenTime: 0.067
     ArrivalGlow: 0.43

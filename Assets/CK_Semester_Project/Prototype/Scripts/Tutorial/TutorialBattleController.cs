@@ -2121,7 +2121,9 @@ namespace CK.SemesterProject.Tutorial
             Vector3 row = Quaternion.AngleAxis(_battleCameraAngles.y, Vector3.up) * right;
             for (int i = 0; i < _encounterMembers.Length; i++)
             {
-                float sideOffset = (i - (_encounterMembers.Length - 1) * 0.5f) * ArenaMemberSpacing;
+                // 진형은 '플레이어→첫 적' 방향을 전투 정면으로 삼으므로 첫 적을 정면에 두고 나머지는 진형과 같은 순서(왼쪽, 오른쪽)로 세운다.
+                // 첫 적을 줄 끝에 두면 여러 마리 전투 전체가 경기장에서 20° 넘게 돌아가 화각이 틀어진다.
+                float sideOffset = i == 0 ? 0f : i == 1 ? -ArenaMemberSpacing : ArenaMemberSpacing;
                 Vector3 position = center + forward * (_battleSpacing * 0.5f) + row * sideOffset;
                 WarpEnemy(_encounterMembers[i], position, Quaternion.LookRotation(Vector3.ProjectOnPlane(playerPosition - position, Vector3.up)));
             }

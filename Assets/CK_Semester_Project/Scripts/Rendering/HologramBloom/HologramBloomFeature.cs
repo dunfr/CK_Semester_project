@@ -153,6 +153,9 @@ namespace CK.SemesterProject.Rendering
         {
             private readonly TextureHandle[] _down = new TextureHandle[MaxMips];
             private readonly TextureHandle[] _up = new TextureHandle[MaxMips];
+            // 텍스처 이름을 매 프레임 조합하면 GC 할당이 생기므로 처음 한 번만 만든다.
+            private readonly string[] _downNames = new string[MaxMips];
+            private readonly string[] _upNames = new string[MaxMips];
             private Material _material;
 
             private sealed class SourceData
@@ -173,6 +176,11 @@ namespace CK.SemesterProject.Rendering
             {
                 // 불투명 물체의 깊이가 다 쌓인 뒤라야 캐릭터나 벽에 가린 부분을 뺄 수 있다.
                 renderPassEvent = RenderPassEvent.AfterRenderingTransparents;
+                for (int mip = 0; mip < MaxMips; mip++)
+                {
+                    _downNames[mip] = "Hologram Bloom Down " + mip;
+                    _upNames[mip] = "Hologram Bloom Up " + mip;
+                }
             }
 
             internal void Setup(Material material)
@@ -245,9 +253,9 @@ namespace CK.SemesterProject.Rendering
                 {
                     mipDesc.width = width;
                     mipDesc.height = height;
-                    mipDesc.name = "Hologram Bloom Down " + i;
+                    mipDesc.name = _downNames[i];
                     _down[i] = renderGraph.CreateTexture(mipDesc);
-                    mipDesc.name = "Hologram Bloom Up " + i;
+                    mipDesc.name = _upNames[i];
                     _up[i] = renderGraph.CreateTexture(mipDesc);
                     width = Mathf.Max(1, width >> 1);
                     height = Mathf.Max(1, height >> 1);

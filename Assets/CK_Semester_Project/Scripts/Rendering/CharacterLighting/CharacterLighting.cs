@@ -200,8 +200,11 @@ namespace CK.SemesterProject.Rendering
             CharacterLightSettings baseSettings = _baseProfile != null ? _baseProfile.Settings : CharacterLightSettings.Default;
             Vector3 samplePosition = transform.TransformPoint(_sampleOffset);
             CharacterLightState state = baseSettings.Resolve(mainLight, camera, samplePosition, transform);
-            foreach (CharacterLightZone zone in CharacterLightZone.Active)
+            // IReadOnlyList를 foreach로 돌면 열거자가 박싱되어 매 프레임 GC가 생긴다.
+            IReadOnlyList<CharacterLightZone> zones = CharacterLightZone.Active;
+            for (int i = 0; i < zones.Count; i++)
             {
+                CharacterLightZone zone = zones[i];
                 float weight = zone.GetWeight(samplePosition);
                 if (weight > 0f)
                 {

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CK.SemesterProject.Battle;
 using CK.SemesterProject.LevelDesign;
 using UnityEngine;
@@ -53,7 +54,6 @@ namespace CK.SemesterProject.Tutorial
         private Vector2[] _rightHome;
         // 음수면 들어오는 중이 아니다. 0 이상이면 들어오기 시작한 뒤 지난 시간(초).
         private float _sideElapsed = -1f;
-        private bool _areSidesHidden;
         private bool _revealsSidesAfterBanner;
         private bool _wasInBattle;
 
@@ -184,14 +184,12 @@ namespace CK.SemesterProject.Tutorial
 
         private void HideSides()
         {
-            _areSidesHidden = true;
             _sideElapsed = -1f;
             PlaceSides(-1f);
         }
 
         private void BeginSides(float delay)
         {
-            _areSidesHidden = true;
             _sideElapsed = 0f;
             _sideStartDelay = delay;
             PlaceSides(-1f);
@@ -208,7 +206,6 @@ namespace CK.SemesterProject.Tutorial
             {
                 return;
             }
-            _areSidesHidden = false;
             _sideElapsed = -1f;
             if (_revealsSidesAfterBanner)
             {
@@ -249,7 +246,6 @@ namespace CK.SemesterProject.Tutorial
             int count = Mathf.Max(_leftPanels.Length, _rightPanels.Length);
             if (elapsed >= _sideSeconds + Mathf.Max(0, count - 1) * _sideStagger)
             {
-                _areSidesHidden = false;
                 _sideElapsed = -1f;
             }
         }
@@ -320,8 +316,11 @@ namespace CK.SemesterProject.Tutorial
             BattleSnapshot snapshot = _battle != null ? _battle.Snapshot : null;
             if (snapshot != null)
             {
-                foreach (CombatantState unit in snapshot.Combatants)
+                // IReadOnlyList를 foreach로 돌면 열거자가 박싱되어 매 프레임 GC가 생긴다.
+                IReadOnlyList<CombatantState> units = snapshot.Combatants;
+                for (int i = 0; i < units.Count; i++)
                 {
+                    CombatantState unit = units[i];
                     if (unit.Data.Team == BattleTeam.Player)
                     {
                         rage = unit.RageEnergy;

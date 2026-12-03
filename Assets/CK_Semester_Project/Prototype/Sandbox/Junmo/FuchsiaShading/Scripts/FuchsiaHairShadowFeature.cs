@@ -11,10 +11,13 @@ public sealed class FuchsiaHairShadowFeature : ScriptableRendererFeature
     private string _sceneName = "FuchsiaShadowTest";
 
     private HairDepthPass _pass;
+    private int _checkedSceneHandle;
+    private bool _isTargetScene;
 
     public override void Create()
     {
         _pass = new HairDepthPass();
+        _checkedSceneHandle = 0;
         RenderPipelineManager.beginCameraRendering -= ResetHairDepth;
         RenderPipelineManager.beginCameraRendering += ResetHairDepth;
     }
@@ -22,10 +25,16 @@ public sealed class FuchsiaHairShadowFeature : ScriptableRendererFeature
     public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
     {
         Camera camera = renderingData.cameraData.camera;
-        string sceneName = camera.cameraType == CameraType.SceneView
-            ? UnityEngine.SceneManagement.SceneManager.GetActiveScene().name
-            : camera.gameObject.scene.name;
-        if (sceneName != _sceneName || camera.cameraType == CameraType.Preview)
+        UnityEngine.SceneManagement.Scene scene = camera.cameraType == CameraType.SceneView
+            ? UnityEngine.SceneManagement.SceneManager.GetActiveScene()
+            : camera.gameObject.scene;
+        // Scene.name은 읽을 때마다 문자열을 새로 만들므로 씬이 바뀔 때만 비교한다.
+        if (scene.handle != _checkedSceneHandle)
+        {
+            _checkedSceneHandle = scene.handle;
+            _isTargetScene = scene.name == _sceneName;
+        }
+        if (!_isTargetScene || camera.cameraType == CameraType.Preview)
         {
             return;
         }
