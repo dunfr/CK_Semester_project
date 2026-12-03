@@ -24,6 +24,8 @@ namespace CK.SemesterProject.Battle.Tests
                 }
                 Assert.That(sequence.FindProperty("_enemyTeleport.Body").objectReferenceValue, Is.Not.Null, path);
                 Assert.That(sequence.FindProperty("_enemyTeleport.Particles").objectReferenceValue, Is.Not.Null, path);
+                // 순간이동 중에는 몬스터 자체 공격 모션이 꺼지므로, 시퀀스 클립이 없으면 선 자세로만 베기 이펙트가 나온다.
+                Assert.That(sequence.FindProperty("_casterClip").objectReferenceValue, Is.Not.Null, path);
             }
         }
     }
