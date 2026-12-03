@@ -22,6 +22,8 @@ namespace CK.SemesterProject.LevelDesign
         private string _areaName;
         [SerializeField, Tooltip("진입 시 영문 위치. 비우면 유지합니다.")]
         private string _areaNameEnglish;
+        [SerializeField, Tooltip("진입 시 층 표기(예: 1F). 비우면 유지합니다.")]
+        private string _floor;
         [SerializeField, Tooltip("진입 시 스토리 번호. 비우면 유지합니다.")]
         private string _storyNumber;
         [SerializeField, Tooltip("진입 시 한글 스토리 제목. 비우면 유지합니다.")]
@@ -57,6 +59,8 @@ namespace CK.SemesterProject.LevelDesign
             }
             _hasFired = true;
             _progress.ShowMessage(_message, _messageSeconds);
+            // 층을 먼저 바꿔 두어야 장소가 바뀌며 뜨는 배너에 새 층이 함께 나온다.
+            _progress.SetFloor(_floor);
             if (!string.IsNullOrEmpty(_areaName) || !string.IsNullOrEmpty(_areaNameEnglish))
             {
                 _progress.SetArea(_areaName, _areaNameEnglish);

@@ -375,6 +375,7 @@ namespace CK.SemesterProject.Tutorial
         [SerializeField] private TMP_Text _fieldName;
         // 위치 문구는 LevelProgress가 맡는다. 기존 에디터 도구 호환용으로만 남긴다.
         [SerializeField] private TMP_Text _fieldLocation;
+        // 층 표기도 LevelProgress가 맡는다. 씬에 연결된 참조를 잃지 않도록 필드만 남긴다.
         [SerializeField] private TMP_Text _floorBanner;
         [SerializeField] private TMP_Text _fieldMemory;
         [SerializeField] private Slider _fieldHp;
@@ -1485,8 +1486,7 @@ namespace CK.SemesterProject.Tutorial
             SetBar(_fieldHp, state.Hp, state.MaxHp);
             _fieldName.text = _battle.PlayerData == null ? state.CharacterId : _battle.PlayerData.DisplayName;
             _fieldMemory.text = "HP " + state.Hp + "/" + state.MaxHp + "   메모리 " + state.Memory + "/" + state.MaxMemory;
-            int floor = _floorTravel == null ? 1 : _floorTravel.CurrentFloor;
-            _floorBanner.text = floor + "F";
+            // 배너의 층 표기(4F, 1F)는 장소 이름과 함께 LevelProgress가 정한다. 여기서 쓰면 그 값을 덮어쓴다.
         }
 
         private void RefreshBattle()

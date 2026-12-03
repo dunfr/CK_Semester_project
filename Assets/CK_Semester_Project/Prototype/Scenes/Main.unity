@@ -7347,10 +7347,10 @@ MonoBehaviour:
   m_FillRect: {fileID: 57114415}
   m_HandleRect: {fileID: 161027844}
   m_Direction: 0
-  m_MinValue: 0.2
-  m_MaxValue: 1.8
-  m_WholeNumbers: 0
-  m_Value: 1
+  m_MinValue: 1
+  m_MaxValue: 100
+  m_WholeNumbers: 1
+  m_Value: 50
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -8065,6 +8065,7 @@ MonoBehaviour:
   _antiAliasingNormalText: {r: 1, g: 1, b: 1, a: 1}
   _antiAliasingDisabledText: {r: 1, g: 1, b: 1, a: 0.3}
   _mouseSensitivity: {fileID: 633115182}
+  _mouseSensitivityValue: {fileID: 1804420314}
 --- !u!225 &731030537
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -18508,7 +18509,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 100
+  m_text: 50
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9b9a5e02ddb06704bac269067fc76fcd, type: 2}
   m_sharedMaterial: {fileID: 4891845116382998232, guid: 9b9a5e02ddb06704bac269067fc76fcd, type: 2}

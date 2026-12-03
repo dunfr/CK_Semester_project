@@ -96227,6 +96227,7 @@ MonoBehaviour:
   _objectiveTarget: {fileID: 846338362}
   _areaName: "\uBCF4\uC2A4\uB8F8"
   _areaNameEnglish: BOSS ROOM
+  _floor: 1F
   _storyNumber: 
   _storyTitle: 
   _storyTitleEnglish: 
@@ -114934,7 +114935,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC804\uD22C \uAD6C\uC5ED \uC774\uB984 \uC801\uC5B4\uC8FC\uAE30"
+  m_text: "\uBCF4\uC2A4\uC874"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f4426a856dcff14d98e5ddcdbae386d, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 639d0d96b5cf3cf43ab7c570e02e9c2a, type: 2}
@@ -173904,6 +173905,7 @@ MonoBehaviour:
   _objectiveTarget: {fileID: 1008319277}
   _areaName: "\uC911\uC559 \uBCF5\uB3C4"
   _areaNameEnglish: CENTRAL CORRIDOR
+  _floor: 1F
   _storyNumber: 
   _storyTitle: 
   _storyTitleEnglish: 
@@ -175487,6 +175489,7 @@ MonoBehaviour:
   _objectiveTarget: {fileID: 0}
   _areaName: 
   _areaNameEnglish: 
+  _floor: 
   _storyNumber: 
   _storyTitle: 
   _storyTitleEnglish: 
@@ -194594,7 +194597,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 04
+  m_text: 01
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 38c393e69cd277240a7ec9427042355f, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 516f8a9beac507a408cca09acd658482, type: 2}
@@ -299797,12 +299800,14 @@ MonoBehaviour:
   _areaNameEnglishText: {fileID: 5270048332846077508}
   _bannerAreaNameText: {fileID: 5270048331373526999}
   _bannerAreaNameEnglishText: {fileID: 5270048331055367887}
+  _bannerFloorText: {fileID: 5270048331378071491}
   _storyNumberText: {fileID: 5270048331977642627}
   _storyTitleText: {fileID: 5270048333138237291}
   _storyTitleEnglishText: {fileID: 5270048332602450904}
   _storyObjectiveText: {fileID: 5270048332203332467}
   _startAreaName: "\uD29C\uD1A0\uB9AC\uC5BC \uAD6C\uC5ED"
   _startAreaNameEnglish: TUTORIAL AREA
+  _startFloor: 4F
   _startStoryNumber: '#01'
   _startStoryTitle: "\uC870\uC6A9\uD55C \uC778\uACF5\uB3C4\uC2DC"
   _startStoryTitleEnglish: Quiet Artificial city
@@ -373470,6 +373475,7 @@ MonoBehaviour:
   _objectiveTarget: {fileID: 0}
   _areaName: 
   _areaNameEnglish: 
+  _floor: 
   _storyNumber: 
   _storyTitle: 
   _storyTitleEnglish: 
@@ -374074,6 +374080,7 @@ MonoBehaviour:
   _objectiveTarget: {fileID: 1795712693}
   _areaName: "\uD640"
   _areaNameEnglish: HALL
+  _floor: 1F
   _storyNumber: 
   _storyTitle: 
   _storyTitleEnglish: 
@@ -543377,9 +543384,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC801 \uBAAC\uC2A4\uD130 \uC124\uBA85\uC774 \uAC04\uB2E8\uD558\uAC8C
-    1~2 \uC904 \uB4E4\uC5B4\uAC08 \uC608\uC815\uC785\uB2C8\uB2E4.\n\uC801 \uBAAC\uC2A4\uD130
-    \uC124\uBA85\uC774 \uAC04\uB2E8\uD558\uAC8C 1~2 \uC904 \uB4E4\uC5B4\uAC08 \uC608\uC815\uC785\uB2C8\uB2E4."
+  m_text: "\uC5F0\uAD6C\uC2E4 1\uCE35 \uACBD\uBE44\uB300\uC7A5 \uAC80\uC740 \uB0AB
+    \uC18C\uB098\uC785\uB2C8\uB2E4"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f4426a856dcff14d98e5ddcdbae386d, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 639d0d96b5cf3cf43ab7c570e02e9c2a, type: 2}
@@ -744742,6 +744748,7 @@ MonoBehaviour:
   _memoryCellCount: 20
   _memoryFirstCellFill: 0.0583
   _memoryCellStep: 0.04887
+  _memoryPreviewColor: {r: 1, g: 1, b: 1, a: 0.6}
   _playerRageFill: {fileID: 814597995589157084}
   _enemyNameShowsElement: 0
   _playerTurnOnlyObjects:
@@ -931046,6 +931053,7 @@ MonoBehaviour:
   _objectiveTarget: {fileID: 1047326670}
   _areaName: "\uBCF5\uB3C4 B"
   _areaNameEnglish: CORRIDOR B
+  _floor: 1F
   _storyNumber: 
   _storyTitle: 
   _storyTitleEnglish: 
@@ -1042183,6 +1042191,7 @@ MonoBehaviour:
   _objectiveTarget: {fileID: 1592555116}
   _areaName: "\uC5D8\uB9AC\uBCA0\uC774\uD130 \uBCF5\uB3C4"
   _areaNameEnglish: ELEVATOR CORRIDOR
+  _floor: 4F
   _storyNumber: 
   _storyTitle: 
   _storyTitleEnglish: 
@@ -1134927,7 +1134936,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "AREA-03 : \uC804\uD22C \uAD6C\uC5ED"
+  m_text: "AREA-01 : \uC804\uD22C\uAD6C\uC5ED"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 84851867cbb82f44e8b81ad4d945a4bf, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 703a969382f7bec4d97c74d5c95664ff, type: 2}
@@ -1151490,6 +1151499,7 @@ MonoBehaviour:
   _objectiveTarget: {fileID: 0}
   _areaName: 
   _areaNameEnglish: 
+  _floor: 
   _storyNumber: 
   _storyTitle: 
   _storyTitleEnglish: 
@@ -1161341,8 +1161351,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -162.43304, y: 0.39694333}
-  m_SizeDelta: {x: 65.44691, y: 68.334274}
+  m_AnchoredPosition: {x: -163.43304, y: 0.71197003}
+  m_SizeDelta: {x: 63.668995, y: 68.4924}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &814597995417181918
 MonoBehaviour:
@@ -1161364,7 +1161374,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 4db0dc6a9433f32459c12a99b5b5190f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 733cd9876bb447146ac8101243cc4941, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1192481,8 +1192491,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -162.43304, y: 0.39694333}
-  m_SizeDelta: {x: 65.44691, y: 68.334274}
+  m_AnchoredPosition: {x: -162.73305, y: 3.81197}
+  m_SizeDelta: {x: 80.06859, y: 75.24518}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &814597997066885127
 MonoBehaviour:
@@ -1192504,7 +1192514,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 4db0dc6a9433f32459c12a99b5b5190f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 7a4b6bdc89e8f28468b98cb85eb3fbf6, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1

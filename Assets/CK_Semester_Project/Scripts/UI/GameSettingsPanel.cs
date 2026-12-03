@@ -23,6 +23,8 @@ namespace CK.SemesterProject.UI
 
         [Tooltip("비워 두면 이 패널에서는 마우스 감도 항목을 쓰지 않는다.")]
         [SerializeField] private UnityEngine.UI.Slider _mouseSensitivity;
+        [Tooltip("마우스 감도 단계(1~100)를 숫자로 보여 줄 글자. 비워 두면 숫자는 보여 주지 않는다.")]
+        [SerializeField] private TMP_Text _mouseSensitivityValue;
 
         private bool HasAntiAliasing => _antiAliasingSmaa != null && _antiAliasingFsr2 != null && _antiAliasingOff != null;
 
@@ -63,11 +65,26 @@ namespace CK.SemesterProject.UI
 
             if (_mouseSensitivity != null)
             {
-                _mouseSensitivity.minValue = GameMouseSettings.MinSensitivity;
-                _mouseSensitivity.maxValue = GameMouseSettings.MaxSensitivity;
-                _mouseSensitivity.SetValueWithoutNotify(GameMouseSettings.Sensitivity);
-                _mouseSensitivity.onValueChanged.AddListener(GameMouseSettings.SetSensitivity);
+                // 1~100 단계를 정수로만 고른다. 기본은 50이다.
+                _mouseSensitivity.wholeNumbers = true;
+                _mouseSensitivity.minValue = GameMouseSettings.MinLevel;
+                _mouseSensitivity.maxValue = GameMouseSettings.MaxLevel;
+                _mouseSensitivity.SetValueWithoutNotify(GameMouseSettings.Level);
+                _mouseSensitivity.onValueChanged.AddListener(OnMouseSensitivityChanged);
+                RefreshMouseSensitivityValue();
             }
+        }
+
+        private void OnMouseSensitivityChanged(float value)
+        {
+            GameMouseSettings.SetLevel(value);
+            RefreshMouseSensitivityValue();
+        }
+
+        private void RefreshMouseSensitivityValue()
+        {
+            if (_mouseSensitivityValue != null)
+                _mouseSensitivityValue.text = GameMouseSettings.Level.ToString();
         }
 
         // 지금 적용 중인 방식에 맞춰 세 버튼의 선택 상태와 글자색을 맞춘다.
@@ -115,7 +132,7 @@ namespace CK.SemesterProject.UI
             if (_antiAliasingSmaa != null) _antiAliasingSmaa.onValueChanged.RemoveListener(OnSmaaToggled);
             if (_antiAliasingFsr2 != null) _antiAliasingFsr2.onValueChanged.RemoveListener(OnFsr2Toggled);
             if (_antiAliasingOff != null) _antiAliasingOff.onValueChanged.RemoveListener(OnOffToggled);
-            if (_mouseSensitivity != null) _mouseSensitivity.onValueChanged.RemoveListener(GameMouseSettings.SetSensitivity);
+            if (_mouseSensitivity != null) _mouseSensitivity.onValueChanged.RemoveListener(OnMouseSensitivityChanged);
             if (Application.isPlaying) PlayerPrefs.Save();
         }
 

@@ -41,6 +41,8 @@ namespace CK.SemesterProject.LevelDesign
         private TMP_Text _bannerAreaNameText;
         [SerializeField, Tooltip("배너의 영문 위치 문구. 비워도 동작합니다.")]
         private TMP_Text _bannerAreaNameEnglishText;
+        [SerializeField, Tooltip("배너의 층 표기(예: 4F). 비워도 동작합니다.")]
+        private TMP_Text _bannerFloorText;
         [SerializeField, Tooltip("스토리 번호. 비워도 동작합니다.")]
         private TMP_Text _storyNumberText;
         [SerializeField, Tooltip("한글 스토리 제목. 비워도 동작합니다.")]
@@ -53,6 +55,8 @@ namespace CK.SemesterProject.LevelDesign
         private string _startAreaName;
         [SerializeField, Tooltip("시작 시 영문 위치. 입력한 대소문자를 유지합니다.")]
         private string _startAreaNameEnglish;
+        [SerializeField, Tooltip("시작 시 층 표기(예: 4F). 비우면 배치해 둔 글자를 유지합니다.")]
+        private string _startFloor;
         [SerializeField, Tooltip("시작 시 스토리 번호. 비우면 유지합니다.")]
         private string _startStoryNumber = "#01";
         [SerializeField, Tooltip("시작 시 한글 스토리 제목. 비우면 유지합니다.")]
@@ -74,6 +78,8 @@ namespace CK.SemesterProject.LevelDesign
 
         public string AreaName { get; private set; } = string.Empty;
         public string AreaNameEnglish { get; private set; } = string.Empty;
+        /// <summary>지금 있는 층 표기(예: 4F). 정한 적이 없으면 빈 문자열.</summary>
+        public string Floor { get; private set; } = string.Empty;
         public string StoryTitle { get; private set; } = string.Empty;
         public string Objective { get; private set; } = string.Empty;
         /// <summary>현재 목표 위치. 미니맵이 이곳까지 노란 안내선을 그린다. 없으면 안내선을 숨긴다.</summary>
@@ -91,6 +97,7 @@ namespace CK.SemesterProject.LevelDesign
 
         private void Awake()
         {
+            SetFloor(_startFloor);
             SetArea(_startAreaName, _startAreaNameEnglish);
             SetStory(_startStoryNumber, _startStoryTitle, _startStoryTitleEnglish);
             if (_movement == null || _battle == null || _focusCamera == null || _feedbackPanel == null || _feedbackText == null
@@ -179,6 +186,20 @@ namespace CK.SemesterProject.LevelDesign
 
         /// <summary>HUD 문구에 쓰는 글꼴. 런타임에 만드는 안내 UI가 같은 한글 글꼴을 쓰도록 노출한다.</summary>
         public TMP_FontAsset HudFont => _feedbackText != null ? _feedbackText.font : null;
+
+        /// <summary>배너에 보일 층 표기를 바꾼다. 장소 이름보다 먼저 불러야 새 배너에 함께 나온다.</summary>
+        public void SetFloor(string floor)
+        {
+            if (string.IsNullOrEmpty(floor))
+            {
+                return;
+            }
+            Floor = floor;
+            if (_bannerFloorText != null)
+            {
+                _bannerFloorText.text = Floor;
+            }
+        }
 
         public void SetArea(string name, string englishName)
         {
