@@ -35,6 +35,7 @@ namespace CK.SemesterProject.Tutorial
         private Vector3 _bodyOffset;
         private float _lockedAt;
         private float _targetAimHeight;
+        private Transform _headBone;
         private bool _isShown;
 
         private void Awake()
@@ -73,7 +74,18 @@ namespace CK.SemesterProject.Tutorial
                 _target = target;
                 _bodyOffset = TutorialEnemyReticle.MeasureBodyOffset(target);
                 _lockedAt = Time.unscaledTime;
+                _headBone = FindHeadBone(target);
                 _targetAimHeight = MeasureAimHeight(target);
+            }
+            else
+            {
+                // 조준을 건 순간 몬스터가 숙이거나 움직이는 중이면 키가 낮게 재져 표시가 아래로 내려간다.
+                // 그 뒤 몸을 펴면 표시를 위로만 따라 올린다(내리지는 않으므로 대기 모션에 흔들리지 않는다).
+                float measured = MeasureAimHeight(target);
+                if (measured > _targetAimHeight)
+                {
+                    _targetAimHeight = Mathf.MoveTowards(_targetAimHeight, measured, 2f * Time.unscaledDeltaTime);
+                }
             }
             Camera camera = Camera.main;
             if (camera == null)
@@ -115,19 +127,27 @@ namespace CK.SemesterProject.Tutorial
                 : TutorialBattleTargetHighlight.GetElementHighlightColor(element);
         }
 
-        // 조준을 건 순간의 키로 한 번만 잰다(매 프레임 재면 애니메이션에 따라 표시가 흔들린다).
-        private float MeasureAimHeight(Transform target)
+        private static Transform FindHeadBone(Transform target)
         {
             foreach (Transform bone in target.GetComponentsInChildren<Transform>(true))
             {
                 if (bone.name.EndsWith("Head", System.StringComparison.OrdinalIgnoreCase))
                 {
-                    float headHeight = bone.position.y - target.position.y;
-                    if (headHeight > 0.5f && headHeight < 4f)
-                    {
-                        return headHeight * _aimHeadRatio;
-                    }
-                    break;
+                    return bone;
+                }
+            }
+            return null;
+        }
+
+        // 머리 뼈 높이에 비율을 곱한 조준 높이. 머리 뼈가 없거나 높이가 이상하면 고정 높이를 쓴다.
+        private float MeasureAimHeight(Transform target)
+        {
+            if (_headBone != null)
+            {
+                float headHeight = _headBone.position.y - target.position.y;
+                if (headHeight > 0.5f && headHeight < 4f)
+                {
+                    return headHeight * _aimHeadRatio;
                 }
             }
             return _aimHeight;

@@ -2578,6 +2578,7 @@ namespace CK.SemesterProject.Tutorial
             Transform caster;
             var targets = new List<Transform>();
             int selected = 0;
+            bool usesOwnAttackMotion = false;
             if (request.ActorId == "player")
             {
                 sequence = _isSkillPresentationEnabled ? _sequenceRunner.FindPlayerSequence(request.SkillId) : null;
@@ -2609,6 +2610,8 @@ namespace CK.SemesterProject.Tutorial
                 }
                 TutorialMonster monster = caster.GetComponent<TutorialMonster>();
                 sequence = _sequenceRunner.FindMonsterSequence(monster != null ? monster.Definition : null);
+                // 보스(소나)는 뼈대가 일반 몬스터와 달라 적 기본 공격 시퀀스의 시전 클립이 맞지 않는다. 자기 공격 모션을 그대로 쓴다.
+                usesOwnAttackMotion = monster != null && monster.Definition != null && monster.Definition.IsBoss;
                 if (sequence == null)
                 {
                     return false;
@@ -2617,7 +2620,8 @@ namespace CK.SemesterProject.Tutorial
             }
             // 시퀀스가 끝날 때까지 결과 연출(피해 반영·다음 행동)을 기다린다.
             _playerMotionSeconds = _sequenceRunner.Play(sequence, caster, targets, selected,
-                casterIsMonster: request.ActorId != "player", battleCamera: _camera);
+                casterIsMonster: request.ActorId != "player", battleCamera: _camera,
+                usesOwnAttackMotion: usesOwnAttackMotion);
             _teleportSequenceActionId = _sequenceRunner.UsesEnemyTeleport ? result.ActionId : -1;
             _playerMotionActionId = result.ActionId;
             _playerMotionApproaches = false;

@@ -216,6 +216,14 @@ namespace CK.SemesterProject.Rendering
                 asset.upscalingFilter = original;
                 s_OriginalFilters.Remove(asset);
             }
+#if ENABLE_UPSCALER_FRAMEWORK
+            else if (asset.upscalingFilter == UpscalingFilterSelection.IUpscaler)
+            {
+                // 원래 값을 기억하지 못한 채 FSR 2 필터가 남아 있는 경우(플레이 중 스크립트가 다시 컴파일되면 기억이 지워진다).
+                // 그대로 두면 SMAA나 끄기를 골라도 FSR 2가 계속 돈다. 이 프로젝트의 URP 에셋 기본값인 자동으로 돌린다.
+                asset.upscalingFilter = UpscalingFilterSelection.Auto;
+            }
+#endif
         }
 
         // 게임을 끝낼 때 URP 에셋을 원래대로 돌린다(에디터에서는 에셋이 프로젝트 파일이라 바뀐 채 남지 않게).

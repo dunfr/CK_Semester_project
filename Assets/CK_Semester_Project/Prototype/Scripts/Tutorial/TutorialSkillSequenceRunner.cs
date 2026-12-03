@@ -128,7 +128,7 @@ namespace CK.SemesterProject.Tutorial
         /// 이동·이펙트만 재생해, 몬스터 자신의 공격 모션(MonsterAnimationDriver의 Attack)이 보이게 한다.
         /// </summary>
         public float Play(SkillSequenceAsset sequence, Transform caster, IList<Transform> targets, int selectedTargetIndex,
-            bool casterIsMonster = false, Camera battleCamera = null)
+            bool casterIsMonster = false, Camera battleCamera = null, bool usesOwnAttackMotion = false)
         {
             Abort();
             if (sequence == null || caster == null)
@@ -160,9 +160,14 @@ namespace CK.SemesterProject.Tutorial
             _elapsed = 0f;
             _currentSequence = sequence;
             _playback = new SkillSequencePlayback(sequence, context,
-                playCasterClip: !casterIsMonster || sequence.IsEnemySkill,
+                // usesOwnAttackMotion: 자기 공격 모션을 쓰는 몬스터(보스)는 시전 클립을 덮어쓰지 않고, 순간이동도 하지 않는다.
+                // 순간이동 공격은 몬스터 자체 공격 모션(MonsterAnimationDriver)을 끄기 때문이다.
+                playCasterClip: !casterIsMonster || (sequence.IsEnemySkill && !usesOwnAttackMotion),
                 slashTimelineControlsVfx: _slashCamera != null,
-                enemyTeleportCamera: casterIsMonster ? battleCamera : null);
+                enemyTeleportCamera: casterIsMonster && !usesOwnAttackMotion ? battleCamera : null,
+                // 보스(소나)의 낫 공격에는 일반 몬스터용 베기 이펙트를 넣지 않는다(베는 방향이 맞지 않아 이번 빌드에서 뺌).
+                // 공격하러 움직이기 전에 나오는 차징 이펙트는 그대로 둔다.
+                vfxEndTime: casterIsMonster && usesOwnAttackMotion ? sequence.ApproachStart : float.PositiveInfinity);
             _duration = Mathf.Max(_duration, _playback.Duration);
             if (_playback.UsesEnemyTeleport)
             {

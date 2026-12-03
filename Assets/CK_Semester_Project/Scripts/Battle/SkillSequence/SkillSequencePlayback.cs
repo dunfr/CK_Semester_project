@@ -22,12 +22,15 @@ namespace CK.SemesterProject.SkillSequence
 
         /// <param name="playCasterClip">false면 시전자 클립을 덮어쓰지 않는다(몬스터가 플레이어용 시퀀스를 빌려 쓸 때 자기 공격 모션 유지).</param>
         private readonly bool _slashTimelineControlsVfx;
+        private readonly float _vfxEndTime;
 
         public SkillSequencePlayback(SkillSequenceAsset sequence, SkillSequenceContext context, bool playCasterClip = true,
-            bool slashTimelineControlsVfx = false, Camera enemyTeleportCamera = null)
+            bool slashTimelineControlsVfx = false, Camera enemyTeleportCamera = null,
+            float vfxEndTime = float.PositiveInfinity)
         {
             _sequence = sequence ?? throw new ArgumentNullException(nameof(sequence));
             _slashTimelineControlsVfx = slashTimelineControlsVfx;
+            _vfxEndTime = vfxEndTime;
             _teleportCamera = enemyTeleportCamera;
             _sampler = new SkillSequenceSampler(sequence, context, playCasterClip, enableEnemyTeleport: _teleportCamera != null);
             Duration = sequence.Duration;
@@ -122,7 +125,9 @@ namespace CK.SemesterProject.SkillSequence
         {
             foreach (SkillVfxEvent vfxEvent in _sequence.VfxEvents)
             {
+                // vfxEndTime 이후의 이펙트는 만들지 않는다(예: 차징은 남기고 베기 이펙트만 뺄 때). 이동·타격 시점은 그대로다.
                 if (vfxEvent.Prefab == null || vfxEvent.Time <= previous || vfxEvent.Time > current
+                    || vfxEvent.Time >= _vfxEndTime
                     || (_slashTimelineControlsVfx && vfxEvent.ControlledBySlashTimeline))
                 {
                     continue;
