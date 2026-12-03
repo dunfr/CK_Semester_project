@@ -18,8 +18,6 @@ namespace CK.SemesterProject.Tutorial
         private GameObject _projectileImpactPrefab;
         [SerializeField, Tooltip("각인 도트 피해가 들어갈 때 대상 위치의 이펙트")]
         private GameObject _imprintTickPrefab;
-        [SerializeField, Tooltip("보스 페이즈(속성) 전환 이펙트")]
-        private GameObject _phasePrefab;
         [SerializeField, Min(0f), Tooltip("주 타격이 닿은 뒤 추가 사출이 피어나기 시작하기까지의 지연(초)")]
         private float _projectileDelay = 0.45f;
         [SerializeField, Min(0f), Tooltip("구체가 주 대상 위에서 커지며 모이는 시간(초). 이 시간이 끝나면 날아갑니다")]
@@ -73,7 +71,6 @@ namespace CK.SemesterProject.Tutorial
             {
                 if (change.Before.CurrentElement != change.After.CurrentElement && !change.After.IsDead)
                 {
-                    Spawn(_phasePrefab, change.After.InstanceId);
                     _controller.AppendNotice(change.After.Data.DisplayName + " 페이즈 전환 → "
                         + TutorialMonster.GetElementName(change.After.CurrentElement) + " (약점 "
                         + TutorialMonster.GetElementName(BattleMath.WeaknessOf(change.After.CurrentElement)) + ")");
