@@ -1,3 +1,4 @@
+using CK.SemesterProject.Audio;
 using Semester.Enemies;
 using UnityEngine;
 using UnityEngine.AI;
@@ -23,6 +24,8 @@ namespace CK.SemesterProject.LevelDesign
         [SerializeField, Tooltip("확인하러 가는 적이 지나갈 문(3-6)")]
         private LevelDoor _passageDoor;
         [SerializeField] private NoisePulse _pulse;
+        [SerializeField, Tooltip("덕트 파손음")]
+        private AudioClip _noiseSound;
         [SerializeField, Tooltip("파손음이 났을 때. 적 이동 프리셋의 React()를 연결하면 소리 반응을 프리셋으로 정할 수 있습니다.")]
         private UnityEvent _triggered = new UnityEvent();
 
@@ -45,6 +48,7 @@ namespace CK.SemesterProject.LevelDesign
             }
             _hasTriggered = true;
             Vector3 point = _noisePoint.position;
+            GameSfx.Play(_noiseSound);
             if (_pulse != null)
             {
                 _pulse.Play(point, _pulseRadius);

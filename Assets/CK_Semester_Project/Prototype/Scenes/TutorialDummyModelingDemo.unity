@@ -26,7 +26,7 @@ RenderSettings:
   m_AmbientIntensity: 0
   m_AmbientMode: 0
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_SkyboxMaterial: {fileID: 2100000, guid: 31f6286aa556f3947bbab7fce501693a, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -80762,6 +80762,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa0b58c48f142ff4fa39ff8b4bc35132, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.LevelDesign.DuctCollapse
+  _collapseSound: {fileID: 0}
+  _creakSound: {fileID: 0}
   _progress: {fileID: 578325026}
   _ductParts:
   - {fileID: 884248952}
@@ -136314,6 +136316,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef7d2d7a4c321c046a596c5fc3b95983, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.LevelDesign.WindPuzzle.WindBlastSequence
+  _windSound: {fileID: 0}
   _progress: {fileID: 578325026}
   _windPath:
   - {fileID: 6564428}
@@ -163543,6 +163546,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 08392489ba60cc940910afd6d1662532, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.LevelDesign.WindPuzzle.WindPuzzleTerminal
+  _solvedSound: {fileID: 0}
+  _pressSound: {fileID: 0}
   _prompt: "\uBC14\uB78C\uAE38 \uD37C\uC990 \uC7A5\uCE58 \uC870\uC791"
   _progress: {fileID: 578325026}
   _puzzleCode: P1-WyLqvKzsnbgg7KeA67aVIiw1LDUsIkwtLS03LjctRkYufC58fC58Li58LnwuLnwiLFs5XSxbMTZdLFs5OCwwLDM3LDU0XSxbWyJBIixbMV1dLFsiQiIsWzEsMiw0XV0sWyJDIixbMiwzLDRdXV1d
@@ -324974,6 +324979,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00bd3fcaee9e15743a872a648694a2d9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.LevelDesign.CardKeyDoor
+  _deniedSound: {fileID: 0}
+  _acceptedSound: {fileID: 0}
   _prompt: "\uCE74\uB4DC \uD0A4\uB85C \uBB38 \uC5F4\uAE30"
   _progress: {fileID: 578325026}
   _door: {fileID: 87441732}
@@ -330370,6 +330377,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65297312d8617434097fcd109f399a07, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.LevelDesign.CardKeyDesk
+  _acquiredSound: {fileID: 0}
+  _raiseSound: {fileID: 0}
   _prompt: "\uCE74\uB4DC \uD0A4 \uD68D\uB4DD"
   _progress: {fileID: 578325026}
   _cardKey: {fileID: 4588272}
@@ -443854,6 +443863,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00bd3fcaee9e15743a872a648694a2d9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.LevelDesign.CardKeyDoor
+  _deniedSound: {fileID: 0}
+  _acceptedSound: {fileID: 0}
   _prompt: "\uBB38 \uC5F4\uAE30"
   _progress: {fileID: 578325026}
   _door: {fileID: 10853394}
@@ -511981,6 +511992,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00bd3fcaee9e15743a872a648694a2d9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.LevelDesign.CardKeyDoor
+  _deniedSound: {fileID: 0}
+  _acceptedSound: {fileID: 0}
   _prompt: "\uD478\uC2DC \uBC14 \uB3C4\uC5B4 \uC5F4\uAE30"
   _progress: {fileID: 578325026}
   _door: {fileID: 483575134}
@@ -526353,6 +526366,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b05d6a4cdb5b35149aed77f57424c776, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.LevelDesign.DuctNoiseEvent
+  _noiseSound: {fileID: 0}
   _progress: {fileID: 578325026}
   _noisePoint: {fileID: 1246275607}
   _pulseRadius: 10
@@ -535607,6 +535621,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 51253e56d6368f84884177e60ffbbcc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.LevelDesign.CardKeyDispenser
+  _acquiredSound: {fileID: 0}
+  _ejectSound: {fileID: 0}
   _prompt: "\uCE74\uB4DC \uD0A4 \uB514\uC2A4\uD39C\uC11C \uC0AC\uC6A9"
   _progress: {fileID: 578325026}
   _card: {fileID: 1719151523}
@@ -741689,6 +741705,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b8a5e6bd0463a24ab6bd7e52b666ab9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.LevelDesign.ElevatorRide
+  _arrivalSound: {fileID: 0}
   _prompt: "\uCE35\uC218 \uC870\uC791 (\uD558\uCE35\uC73C\uB85C \uC774\uB3D9)"
   _progress: {fileID: 578325026}
   _carParts:
@@ -741740,6 +741757,7 @@ GameObject:
   - component: {fileID: 1440850500}
   - component: {fileID: 1440850502}
   - component: {fileID: 1440850501}
+  - component: {fileID: 1440850600}
   m_Layer: 0
   m_Name: Tutorial Battle
   m_TagString: Untagged
@@ -741921,6 +741939,9 @@ MonoBehaviour:
   _checkpointCheatKey: 100
   _walkNoiseRadius: 3
   _sprintNoiseRadius: 8
+  _fieldStrikeHitClip: {fileID: 0}
+  _fieldStrikeWhiffClip: {fileID: 0}
+  _fieldSlashTrailMaterial: {fileID: 2100000, guid: c21a1aa49a960da4e8c1e35cf97813d5, type: 2}
 --- !u!114 &1440850439
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -820514,6 +820535,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00bd3fcaee9e15743a872a648694a2d9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.LevelDesign.CardKeyDoor
+  _deniedSound: {fileID: 0}
+  _acceptedSound: {fileID: 0}
   _prompt: "\uCE74\uB4DC \uD0A4\uB85C \uC5D8\uB9AC\uBCA0\uC774\uD130 \uBB38 \uC5F4\uAE30"
   _progress: {fileID: 578325026}
   _door: {fileID: 1837448327}
@@ -872187,6 +872210,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00bd3fcaee9e15743a872a648694a2d9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.LevelDesign.CardKeyDoor
+  _deniedSound: {fileID: 0}
+  _acceptedSound: {fileID: 0}
   _prompt: "\uD30C\uC774\uD504 \uD37C\uC990 \uC7A5\uCE58 \uC870\uC791"
   _progress: {fileID: 578325026}
   _door: {fileID: 1581622767}
@@ -962016,6 +962041,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00bd3fcaee9e15743a872a648694a2d9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.LevelDesign.CardKeyDoor
+  _deniedSound: {fileID: 0}
+  _acceptedSound: {fileID: 0}
   _prompt: "\uCE74\uB4DC \uD0A4\uB85C \uBB38 \uC5F4\uAE30"
   _progress: {fileID: 578325026}
   _door: {fileID: 1729748162}
@@ -1000617,6 +1000644,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f539b7031e7d0f84eba0217e17fb2f86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.Tutorial.PlayerWalkSound
+  _runClips: []
   _movement: {fileID: 77063178}
   _source: {fileID: 1935525112}
   _clips:
@@ -1193604,7 +1193632,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -4.200012, y: -80.599976}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 48, y: 52}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5270048332231318041
@@ -1195627,6 +1195655,29 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1440850600
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1440850436}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee83ee2f42343644e95197f1efe31630, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.Tutorial.TutorialMusicPlayer
+  _fieldMusic: {fileID: 8300000, guid: 176ffc4f45f45a64a83953a14b115231, type: 3}
+  _battleMusic: {fileID: 8300000, guid: 0e48afcb756294042a267d94b8d47ded, type: 3}
+  _bossMusic: {fileID: 8300000, guid: e6852143b80479642ac48461fd1f6598, type: 3}
+  _musicVolume: 0.35
+  _crossfadeSeconds: 1.2
+  _ambience: {fileID: 0}
+  _ambienceVolume: 0.2
+  _battleAmbienceScale: 0.3
+  _battle: {fileID: 1440850438}
+  _bossTrigger: {fileID: 846338363}
+  _opening: {fileID: 902372870}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

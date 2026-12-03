@@ -1,3 +1,4 @@
+using CK.SemesterProject.Audio;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -25,6 +26,10 @@ namespace CK.SemesterProject.LevelDesign
         private string _nextObjective;
         [SerializeField, Tooltip("다음 목표를 미니맵과 화면 길 안내가 가리킬 곳")]
         private Transform _nextObjectiveTarget;
+        [SerializeField, Tooltip("카드 인증 성공 소리(카드 키가 필요한 문만)")]
+        private AudioClip _acceptedSound;
+        [SerializeField, Tooltip("카드 키가 없을 때 인증 실패 소리")]
+        private AudioClip _deniedSound;
 
         public override bool CanInteract => _door != null && !_door.IsOpen;
         public override string Prompt => _requiresCardKey && !HasRequiredCard ? "카드 리더 확인" : base.Prompt;
@@ -45,9 +50,14 @@ namespace CK.SemesterProject.LevelDesign
         {
             if (_requiresCardKey && !HasRequiredCard)
             {
+                GameSfx.Play(_deniedSound);
                 Progress.ShowMessage(_lockedMessage, 2.5f);
                 Progress.FocusCamera(_lockedFocusView, _lockedFocusTarget, _lockedFocusSeconds);
                 return;
+            }
+            if (_requiresCardKey)
+            {
+                GameSfx.Play(_acceptedSound);
             }
             _door.Open();
             _opened.Invoke();

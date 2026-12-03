@@ -1,4 +1,5 @@
 using System.Collections;
+using CK.SemesterProject.Audio;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Events;
@@ -19,6 +20,8 @@ namespace CK.SemesterProject.LevelDesign.WindPuzzle
         [SerializeField, Tooltip("경로를 따라 움직이며 바람 줄기를 남기는 파티클")]
         private ParticleSystem _windGust;
         [SerializeField, Min(0.1f)] private float _windTravelSeconds = 2.2f;
+        [SerializeField, Tooltip("바람이 환풍구 길을 따라 흐를 때 소리")]
+        private AudioClip _windSound;
 
         [Header("Crate")]
         [SerializeField, Tooltip("선반 위에서 떨어질 상자")]
@@ -90,6 +93,7 @@ namespace CK.SemesterProject.LevelDesign.WindPuzzle
                 _progress.FocusCamera(_focusView, _focusTarget, total);
             }
             // 1) 바람이 환풍구 길을 따라 흐른다.
+            GameSfx.Play(_windSound);
             yield return MoveGust();
             // 2) 상자가 선반에서 밀려 떨어진다.
             yield return PushAndDropCrate();

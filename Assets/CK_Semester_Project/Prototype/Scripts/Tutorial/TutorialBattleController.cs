@@ -205,8 +205,64 @@ namespace CK.SemesterProject.Tutorial
         [SerializeField, Min(0f), Tooltip("달리기 발소리 반경(m)")]
         private float _sprintNoiseRadius = 8f;
 
+        [Header("필드 선제공격")]
+        [SerializeField, Min(0.5f), Tooltip("좌클릭 선제공격 사거리(m). 이 안에서 시야가 트인 가장 가까운 몬스터가 외곽선으로 강조되고, 클릭하면 그 앞까지 돌진해 벱니다.")]
+        private float _fieldStrikeRange = 4.5f;
+        [SerializeField, Min(0f), Tooltip("사거리 안에 몬스터가 없을 때 헛스윙하며 앞으로 돌진하는 거리(m). 0이면 제자리에서 휘두릅니다.")]
+        private float _fieldStrikeWhiffDashDistance = 1.5f;
+        [SerializeField, Range(0f, 0.5f), Tooltip("선제공격이 적중한 순간 화면을 멈추고 흔드는 시간(초). 이 뒤에 전투 전환이 시작됩니다. 0이면 바로 진입합니다.")]
+        private float _fieldStrikeHitStopSeconds = 0.18f;
+        [SerializeField, Tooltip("선제공격 적중 소리(선택)")]
+        private AudioClip _fieldStrikeHitClip;
+        [SerializeField, Tooltip("사거리 안에 대상이 없을 때 좌클릭하면 나는 헛스윙 소리(선택)")]
+        private AudioClip _fieldStrikeWhiffClip;
+        [SerializeField, Tooltip("선제공격 때 재생할 플레이어 Animator 상태 이름. 비우거나 컨트롤러에 없으면 모션·돌진 없이 바로 판정합니다. TODO: 애니메이터가 만든 선제공격 모션을 넣고 아래 시점들을 맞춘다.")]
+        private string _fieldStrikeAnimatorState = "";
+        [SerializeField, Min(0f), Tooltip("모션에서 잘라 쓸 구간의 시작(원본 클립 기준 초). 대기 자세와 같은 프레임에서 시작해야 튀지 않고 이어집니다.")]
+        private float _fieldStrikeStartSeconds = 0f;
+        [SerializeField, Min(0f), Tooltip("칼이 닿는 순간(원본 클립 기준 초). 이때 소리·히트스톱이 납니다.")]
+        private float _fieldStrikeImpactSeconds = 0.3f;
+        [SerializeField, Min(0f), Tooltip("칼 궤적을 그만 그리는 시점(원본 클립 기준 초). 내리치기가 끝난 순간에 맞춥니다.")]
+        private float _fieldStrikeSwingEndSeconds = 0.42f;
+        [SerializeField, Min(0f), Tooltip("적중 때 슬로우모션으로 보여 줄 구간의 끝(원본 클립 기준 초). 베고 난 끝 자세에서 멈춘 순간에 맞춥니다.")]
+        private float _fieldStrikeEndSeconds = 0.6f;
+        [SerializeField, Min(0f), Tooltip("헛스윙 때 이동 모션으로 돌아가는 시점(원본 클립 기준 초). 내딛은 발이 대기 자리로 돌아온 순간에 맞춥니다.")]
+        private float _fieldStrikeWhiffEndSeconds = 1.1f;
+        [SerializeField, Tooltip("칼 궤적 재질(CK/FieldSlashTrail). 비우면 궤적을 그리지 않습니다.")]
+        private Material _fieldSlashTrailMaterial;
+        [SerializeField, Range(0.5f, 3f), Tooltip("필드 선제공격 모션 재생 배속. 클수록 클릭 후 타격까지 짧아집니다.")]
+        private float _fieldStrikeMotionSpeed = 1.4f;
+        [SerializeField, Range(0.05f, 1f), Tooltip("선제공격 적중 뒤 남은 베기 모션을 보여 주는 슬로우모션 시간 배율. 1이면 슬로우 없이 바로 전투에 들어갑니다.")]
+        private float _fieldStrikeSlowTimeScale = 0.25f;
+        [SerializeField, Range(0f, 0.8f), Tooltip("적중 연출 동안 카메라가 두 캐릭터 사이로 다가가는 비율(카메라~초점 거리 기준). 0이면 확대하지 않습니다.")]
+        private float _fieldStrikeZoom = 0.3f;
+
         private const float HitImpulseDecay = 14f;
+        private const float FieldStrikeFadeSeconds = 0.1f;
         private const float HitShakeFrequency = 55f;
+        // 선제공격 히트스톱 동안의 시간 배율. 0이면 코루틴 대기가 멈추지 않도록 실제 시간으로 잰다.
+        private const float FieldStrikeTimeScale = 0.05f;
+        private const float MonsterCollisionDistance = 1.15f;
+        // 돌진이 멈추는 몬스터 중심까지의 거리(m). 칼이 닿을 만큼 붙되 몸이 겹치지 않게 한다.
+        private const float StrikeContactDistance = 1.4f;
+        // 적중 연출의 카메라 초점 높이(m)·위치(플레이어 0~적 1)와 초점에 다가갈 수 있는 최소 거리(m), 끝 자세를 보여 주는 시간(실제 초).
+        private const float StrikeFocusHeight = 1.1f;
+        private const float StrikeFocusTowardEnemy = 0.6f;
+        private const float StrikeZoomMinDistance = 2.6f;
+        private const float StrikeZoomRollDegrees = 4f;
+        private const float StrikeEndHoldSeconds = 0.15f;
+        // 적중 순간 화면에 빛줄기가 그어지는 시간(실제 초)과, 전투 전환이 이어받지 못했을 때 더 기다리는 여유(실제 초).
+        private const float StrikeSlashDrawSeconds = 0.3f;
+        private const float StrikeSlashHoldMarginSeconds = 0.3f;
+
+        private AudioSource _fieldStrikeAudio;
+        private EnemyStateMachine _fieldStrikeTarget;
+        private bool _isFieldStrikePlaying;
+        private bool _hasFieldStrikeMotion;
+        private FieldSlashTrail _fieldSlashTrail;
+        private float _fieldStrikeAnimatorSpeed = 1f;
+        // 선제공격 적중 뒤 전투 전환 화면을 찍을 때까지 확대 구도를 유지할 대상. null이면 유지하지 않는다.
+        private EnemyStateMachine _strikeCameraEnemy;
 
         private Vector3 _lockOnPoint;
         private bool _hasLockOnPoint;
@@ -497,6 +553,13 @@ namespace CK.SemesterProject.Tutorial
                 _skillCutscene.HitReached += OnCutsceneHitReached;
             }
             _damageLabels = GetComponent<BattleDamageLabels>();
+            _fieldStrikeAudio = gameObject.AddComponent<AudioSource>();
+            _fieldStrikeAudio.playOnAwake = false;
+            CK.SemesterProject.Audio.GameAudioSettings.Register(_fieldStrikeAudio, CK.SemesterProject.Audio.AudioChannel.Sfx);
+            if (_movement != null)
+            {
+                _fieldSlashTrail = FieldSlashTrail.Create(_movement.transform, _fieldSlashTrailMaterial);
+            }
             _sequenceRunner = GetComponent<TutorialSkillSequenceRunner>();
             if (_sequenceRunner != null)
             {
@@ -710,7 +773,7 @@ namespace CK.SemesterProject.Tutorial
         {
             if (!IsInBattle)
             {
-                _targetHighlight.Clear();
+                UpdateFieldStrikeHighlight();
                 UpdateCameraPreview();
                 return;
             }
@@ -1057,35 +1120,306 @@ namespace CK.SemesterProject.Tutorial
             {
                 EnemyNoise.Emit(position, 12f, _movement.gameObject);
             }
-            EnemyStateMachine nearest = FindNearbyFieldEnemy(2.5f);
-            if (nearest == null)
-            {
-                return;
-            }
             Mouse mouse = Mouse.current;
             if (mouse != null && mouse.leftButton.wasPressedThisFrame
                 && (UnityEngine.EventSystems.EventSystem.current == null
                     || !UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()))
             {
                 TryInitiateNearbyBattle();
+                return;
             }
-            else if (Vector3.Distance(nearest.transform.position, position) <= 1.15f)
+            EnemyStateMachine nearest = FindNearbyFieldEnemy(_fieldStrikeRange);
+            if (nearest != null && Vector3.Distance(nearest.transform.position, position) <= MonsterCollisionDistance)
             {
                 BeginBattle(nearest, BattleEntryCondition.MonsterCollision);
             }
         }
 
-        public bool CanInitiateNearbyBattle => FindNearbyFieldEnemy(2.5f) != null;
+        public bool CanInitiateNearbyBattle => NearbyStrikeTarget != null;
+
+        /// <summary>지금 좌클릭하면 선제공격할 몬스터. 없거나 선제공격 연출 중이면 null.</summary>
+        public Transform NearbyStrikeTarget
+        {
+            get
+            {
+                EnemyStateMachine enemy = FindNearbyFieldEnemy(_fieldStrikeRange);
+                return enemy != null ? enemy.transform : null;
+            }
+        }
 
         public bool TryInitiateNearbyBattle()
         {
-            EnemyStateMachine enemy = FindNearbyFieldEnemy(2.5f);
-            return enemy != null && BeginBattle(enemy, BattleEntryCondition.PlayerInitiated);
+            if (!CanFieldStrike)
+            {
+                return false;
+            }
+            EnemyStateMachine enemy = FindNearbyFieldEnemy(_fieldStrikeRange);
+            if (!isActiveAndEnabled)
+            {
+                return enemy != null && BeginBattle(enemy, BattleEntryCondition.PlayerInitiated);
+            }
+            // 모션·히트스톱이 0이면 코루틴이 첫 yield 전에 끝나 이 프레임에 바로 진입한다.
+            StartCoroutine(PlayFieldStrike(enemy));
+            return enemy != null;
         }
+
+        // 공격 모션을 재생하고 칼이 닿는 순간 판정을 보여 준다. 맞으면 번쩍임·히트스톱·흔들림 뒤 슬로우모션·확대로 베기를 끝까지 보여 주고 전투에 들어가며,
+        // 사거리 안에 대상이 없었으면 헛스윙 소리만 내고 모션이 끝나면 이동 모션으로 돌아간다.
+        private System.Collections.IEnumerator PlayFieldStrike(EnemyStateMachine enemy)
+        {
+            _isFieldStrikePlaying = true;
+            _isEntryDelayed = true;
+            _fieldStrikeTarget = enemy;
+            // 휘두르는 동안 WASD로 모션이 끊기거나 미끄러지지 않게 이동 입력을 막는다(EndFieldStrike에서 푼다).
+            _movement.SetInputLocked(true);
+            if (enemy != null)
+            {
+                FacePlayerToward(enemy.transform.position);
+            }
+            bool hasMotion = PlayFieldStrikeMotion();
+            float impactSeconds = ToStrikeSeconds(hasMotion, _fieldStrikeStartSeconds, _fieldStrikeImpactSeconds);
+            if (impactSeconds > 0f)
+            {
+                if (_fieldSlashTrail != null)
+                {
+                    _fieldSlashTrail.Begin();
+                }
+                yield return DashUntilImpact(enemy, impactSeconds);
+            }
+            if (enemy == null)
+            {
+                PlayFieldStrikeSound(_fieldStrikeWhiffClip);
+                float swingSeconds = ToStrikeSeconds(hasMotion, _fieldStrikeImpactSeconds, _fieldStrikeSwingEndSeconds);
+                if (swingSeconds > 0f)
+                {
+                    yield return new WaitForSeconds(swingSeconds);
+                }
+                StopSlashTrail();
+                float recoverSeconds = ToStrikeSeconds(hasMotion, Mathf.Max(_fieldStrikeImpactSeconds, _fieldStrikeSwingEndSeconds), _fieldStrikeWhiffEndSeconds);
+                if (recoverSeconds > 0f)
+                {
+                    yield return new WaitForSeconds(recoverSeconds);
+                }
+                EndFieldStrike();
+                _movement.ReplayStateAnimation();
+                yield break;
+            }
+            PlayFieldStrikeSound(_fieldStrikeHitClip);
+            _targetHighlight.TriggerSelectPulse(enemy.transform);
+            PlayEnemyHitReaction(enemy);
+            // 맞는 순간 멈췄다가, 슬로우모션으로 남은 베기를 끝까지 보여 주며 카메라를 밀어 넣는다.
+            bool isSlowMotion = _fieldStrikeSlowTimeScale < 1f;
+            float followSeconds = isSlowMotion
+                ? ToStrikeSeconds(hasMotion, _fieldStrikeImpactSeconds, _fieldStrikeEndSeconds) / _fieldStrikeSlowTimeScale + StrikeEndHoldSeconds
+                : 0f;
+            float zoomSeconds = _fieldStrikeHitStopSeconds + followSeconds;
+            // 베는 순간 화면에 대각선 빛줄기를 긋고, 전투 전환이 그 선을 따라 화면을 가른다(필드 UI 닫힘 대기까지 유지).
+            if (_transitionPlayer != null)
+            {
+                _transitionPlayer.ShowSlashLines(StrikeSlashDrawSeconds, zoomSeconds + _fieldCloseSeconds + StrikeSlashHoldMarginSeconds);
+            }
+            if (_fieldStrikeHitStopSeconds > 0f)
+            {
+                Time.timeScale = FieldStrikeTimeScale;
+            }
+            float startedAt = Time.unscaledTime;
+            while (Time.unscaledTime - startedAt < _fieldStrikeHitStopSeconds)
+            {
+                float impulse = 1f - (Time.unscaledTime - startedAt) / _fieldStrikeHitStopSeconds;
+                float time = Time.unscaledTime * HitShakeFrequency;
+                Vector3 shake = new Vector3(Mathf.Sin(time), Mathf.Cos(time * 1.3f) * 0.6f, 0f) * (_hitShake * impulse);
+                ApplyStrikeCamera(enemy, (Time.unscaledTime - startedAt) / zoomSeconds, shake);
+                yield return null;
+            }
+            if (followSeconds > 0f)
+            {
+                Time.timeScale = _fieldStrikeSlowTimeScale;
+                while (Time.unscaledTime - startedAt < zoomSeconds)
+                {
+                    ApplyStrikeCamera(enemy, (Time.unscaledTime - startedAt) / zoomSeconds, Vector3.zero);
+                    yield return null;
+                }
+            }
+            EndFieldStrike();
+            // 필드 UI 닫힘을 기다리는 동안과 전투 전환 화면을 찍는 순간까지 확대 구도를 유지한다(BeginBattleNow에서 푼다).
+            if (zoomSeconds > 0f)
+            {
+                _strikeCameraEnemy = enemy;
+                ApplyStrikeCamera(enemy, 1f, Vector3.zero);
+            }
+            BeginBattle(enemy, BattleEntryCondition.PlayerInitiated);
+        }
+
+        // 적중 연출 카메라: 플레이어와 적 사이 초점으로 다가가며 바라보고 살짝 기운다. Cinemachine이 정한 자리에
+        // 렌더링 때만 더하는 오프셋이라 연출이 끝나면 원래 카메라로 그대로 돌아간다.
+        private void ApplyStrikeCamera(EnemyStateMachine enemy, float progress, Vector3 shake)
+        {
+            if (!GetStrikeCameraPose(enemy, progress, out Vector3 position, out Quaternion rotation))
+            {
+                return;
+            }
+            Transform cameraTransform = _camera.transform;
+            Quaternion inverse = Quaternion.Inverse(cameraTransform.rotation);
+            Vector3 localRotation = (inverse * rotation).eulerAngles;
+            CK.SemesterProject.SkillSequence.SkillCameraShake.SetOffset(_camera, inverse * (position - cameraTransform.position) + shake, localRotation);
+        }
+
+        private bool GetStrikeCameraPose(EnemyStateMachine enemy, float progress, out Vector3 position, out Quaternion rotation)
+        {
+            position = default;
+            rotation = default;
+            if (_camera == null || enemy == null)
+            {
+                return false;
+            }
+            float eased = 1f - Mathf.Pow(1f - Mathf.Clamp01(progress), 3f);
+            Transform cameraTransform = _camera.transform;
+            Vector3 focus = Vector3.Lerp(_movement.transform.position, enemy.transform.position, StrikeFocusTowardEnemy)
+                + Vector3.up * StrikeFocusHeight;
+            Vector3 toFocus = focus - cameraTransform.position;
+            float approach = Mathf.Min(toFocus.magnitude * _fieldStrikeZoom, Mathf.Max(0f, toFocus.magnitude - StrikeZoomMinDistance)) * eased;
+            position = cameraTransform.position + toFocus.normalized * approach;
+            Quaternion look = Quaternion.LookRotation(focus - position) * Quaternion.Euler(0f, 0f, StrikeZoomRollDegrees * eased);
+            rotation = Quaternion.Slerp(cameraTransform.rotation, look, eased);
+            return true;
+        }
+
+        // 맞은 적이 플레이어 쪽을 보고 피격 모션을 재생한다(필드 AI는 그대로 두고 모션만 바꾼다).
+        private void PlayEnemyHitReaction(EnemyStateMachine enemy)
+        {
+            Vector3 toPlayer = _movement.transform.position - enemy.transform.position;
+            toPlayer.y = 0f;
+            if (toPlayer.sqrMagnitude > 0.0001f)
+            {
+                enemy.transform.rotation = Quaternion.LookRotation(toPlayer);
+            }
+            var driver = enemy.GetComponentInChildren<CK.SemesterProject.LevelDesign.MonsterAnimationDriver>();
+            if (driver != null)
+            {
+                driver.PlayHit();
+            }
+        }
+
+        private void EndFieldStrike()
+        {
+            if (!_isFieldStrikePlaying)
+            {
+                return;
+            }
+            _isFieldStrikePlaying = false;
+            _isEntryDelayed = false;
+            _fieldStrikeTarget = null;
+            Time.timeScale = 1f;
+            CK.SemesterProject.SkillSequence.SkillCameraShake.Clear();
+            StopSlashTrail();
+            _movement.SetInputLocked(false);
+            // 전투 진입이 지금 Animator 속도를 저장했다가 되돌리므로, 그 전에 원래 속도로 돌려 둔다.
+            if (_hasFieldStrikeMotion && _animator != null)
+            {
+                _animator.speed = _fieldStrikeAnimatorSpeed;
+            }
+            _hasFieldStrikeMotion = false;
+        }
+
+        // 전투 스킬 모션에서 베는 구간만 잘라 배속으로 재생한다. 재생할 모션이 없으면 false.
+        private bool PlayFieldStrikeMotion()
+        {
+            if (_animator == null || !_animator.isActiveAndEnabled || string.IsNullOrEmpty(_fieldStrikeAnimatorState))
+            {
+                return false;
+            }
+            int hash = Animator.StringToHash(_fieldStrikeAnimatorState);
+            if (!_animator.HasState(0, hash))
+            {
+                return false;
+            }
+            _fieldStrikeAnimatorSpeed = _animator.speed;
+            _hasFieldStrikeMotion = true;
+            _animator.speed = _fieldStrikeMotionSpeed;
+            _animator.CrossFadeInFixedTime(hash, FieldStrikeFadeSeconds, 0, _fieldStrikeStartSeconds);
+            return true;
+        }
+
+        // 원본 클립의 두 시점 사이가 실제로 몇 초 걸리는지(배속 반영). 모션이 없으면 0.
+        private float ToStrikeSeconds(bool hasMotion, float fromClipSeconds, float toClipSeconds)
+        {
+            return hasMotion ? Mathf.Max(0f, toClipSeconds - fromClipSeconds) / _fieldStrikeMotionSpeed : 0f;
+        }
+
+        private void StopSlashTrail()
+        {
+            if (_fieldSlashTrail != null)
+            {
+                _fieldSlashTrail.Stop();
+            }
+        }
+
+        // 칼이 닿는 순간까지 적 앞(없으면 바라보는 방향)으로 달려든다. 처음에 빠르고 닿을 때 감속하며, 벽·지형은 CharacterController가 막는다.
+        private System.Collections.IEnumerator DashUntilImpact(EnemyStateMachine enemy, float seconds)
+        {
+            Transform player = _movement.transform;
+            Vector3 direction = player.forward;
+            float distance = _fieldStrikeWhiffDashDistance;
+            if (enemy != null)
+            {
+                Vector3 toEnemy = enemy.transform.position - player.position;
+                toEnemy.y = 0f;
+                direction = toEnemy.normalized;
+                distance = Mathf.Max(0f, toEnemy.magnitude - StrikeContactDistance);
+            }
+            float elapsed = 0f;
+            float travelled = 0f;
+            while (elapsed < seconds)
+            {
+                yield return null;
+                elapsed += Time.deltaTime;
+                float progress = Mathf.Clamp01(elapsed / seconds);
+                float target = distance * (1f - (1f - progress) * (1f - progress));
+                if (_characterController != null && _characterController.enabled)
+                {
+                    _characterController.Move(direction * (target - travelled));
+                }
+                travelled = target;
+            }
+        }
+
+        private void FacePlayerToward(Vector3 point)
+        {
+            Vector3 direction = point - _movement.transform.position;
+            direction.y = 0f;
+            if (direction.sqrMagnitude > 0.0001f)
+            {
+                _movement.transform.rotation = Quaternion.LookRotation(direction);
+            }
+        }
+
+        private void PlayFieldStrikeSound(AudioClip clip)
+        {
+            if (clip != null && _fieldStrikeAudio != null)
+            {
+                _fieldStrikeAudio.PlayOneShot(clip);
+            }
+        }
+
+        // 필드에서는 선제공격 대상(연출 중이면 맞은 몬스터)에 전투 타깃과 같은 외곽선·림 강조를 씌운다.
+        private void UpdateFieldStrikeHighlight()
+        {
+            Transform target = _isFieldStrikePlaying && _fieldStrikeTarget != null ? _fieldStrikeTarget.transform
+                : _automaticEncounters ? NearbyStrikeTarget : null;
+            if (target == null)
+            {
+                _targetHighlight.Clear();
+                return;
+            }
+            _targetHighlight.UpdateHighlight(target, default, true, true);
+        }
+
+        private bool CanFieldStrike => enabled && !IsInBattle && !_isEntryDelayed && _movement.isActiveAndEnabled
+            && Time.time >= _encounterCooldown && !IsFieldEventPlaying();
 
         private EnemyStateMachine FindNearbyFieldEnemy(float range)
         {
-            if (!enabled || IsInBattle || !_movement.isActiveAndEnabled || Time.time < _encounterCooldown || IsFieldEventPlaying())
+            if (!CanFieldStrike)
             {
                 return null;
             }
@@ -1155,6 +1489,10 @@ namespace CK.SemesterProject.Tutorial
             float until = Time.unscaledTime + _fieldCloseSeconds;
             while (Time.unscaledTime < until)
             {
+                if (_strikeCameraEnemy != null)
+                {
+                    ApplyStrikeCamera(_strikeCameraEnemy, 1f, Vector3.zero);
+                }
                 yield return null;
             }
             _isEntryDelayed = false;
@@ -1167,6 +1505,12 @@ namespace CK.SemesterProject.Tutorial
         private bool BeginBattleNow(EnemyStateMachine enemy, BattleEntryCondition entry,
             IReadOnlyList<EnemyStateMachine> members = null)
         {
+            EnemyStateMachine strikeCameraEnemy = _strikeCameraEnemy;
+            _strikeCameraEnemy = null;
+            if (strikeCameraEnemy != null)
+            {
+                CK.SemesterProject.SkillSequence.SkillCameraShake.Clear();
+            }
             if (!IsBattleStartAllowed(enemy))
             {
                 return false;
@@ -1214,6 +1558,11 @@ namespace CK.SemesterProject.Tutorial
             session.Start(participants, entry, entry == BattleEntryCondition.PlayerInitiated ? "player"
                 : entry == BattleEntryCondition.MonsterCollision ? GetMonsterId(0) : null);
             // 전투 무대로 옮기기 전의 필드 화면을 찍어 두고, 진입이 확정되면 그 위에서 깨짐·갈라짐 전환을 재생한다.
+            // 선제공격 확대 구도는 렌더링 때만 더하는 오프셋이라 이 캡처에는 붙지 않으므로, 카메라를 그 자리로 실제로 옮긴다.
+            if (strikeCameraEnemy != null && GetStrikeCameraPose(strikeCameraEnemy, 1f, out Vector3 zoomPosition, out Quaternion zoomRotation))
+            {
+                _camera.transform.SetPositionAndRotation(zoomPosition, zoomRotation);
+            }
             bool hasTransitionCapture = _transitionPlayer != null && _transitionPlayer.CaptureCameraView(_camera);
             MoveToBattleArena();
             var formation = new TutorialBattleFormation(_characterController,
@@ -2561,6 +2910,7 @@ namespace CK.SemesterProject.Tutorial
 
         private void OnDisable()
         {
+            EndFieldStrike();
             _debugBattleCamera = false;
             EndCameraPreview();
             if (IsInBattle && _camera != null && _movement != null && _orbit != null && _brain != null)

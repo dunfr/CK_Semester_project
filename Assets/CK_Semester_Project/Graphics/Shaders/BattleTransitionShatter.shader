@@ -1,5 +1,6 @@
 // 전투 진입 전환 B: 멈춘 직전 화면(_MainTex)에 금이 가고, 대각선으로 갈라진 조각들이 서로 반대로 미끄러지며 새 화면을 드러낸다.
 // 화면 전체를 덮는 UI(RawImage)에 쓰며, 조각이 없는 곳은 투명해서 아래의 실제 화면이 보인다.
+// _LinesOnly = 1이면 캡처 없이 자를 선을 따라 그어지는 빛줄기(베기 궤적)만 그린다(살아 있는 화면 위에 겹침).
 Shader "CK/UI/BattleTransitionShatter"
 {
     Properties
@@ -27,6 +28,9 @@ Shader "CK/UI/BattleTransitionShatter"
         _LightCoreWidth ("Light Core Width (screen height)", Float) = 0.28
         _LightSpread ("Light Halo Spread (core width 배수)", Float) = 3
         _LightEdgeBloom ("Light Bloom On Piece Edges (작을수록 넓게)", Float) = 10
+        _LinesOnly ("Lines Only (0 = shatter, 1 = slash lines over live screen)", Range(0, 1)) = 0
+        _SlashGlow ("Slash Line Glow", Range(0, 1)) = 0
+        _SlashReach ("Slash Line Reach (0 = not drawn, 1 = across screen)", Range(0, 1)) = 0
         _Aspect ("Aspect (w/h)", Float) = 1.7778
         _Seed ("Seed", Float) = 0
     }
@@ -85,6 +89,9 @@ Shader "CK/UI/BattleTransitionShatter"
             float _LightCoreWidth;
             float _LightSpread;
             float _LightEdgeBloom;
+            float _LinesOnly;
+            float _SlashGlow;
+            float _SlashReach;
             float _Aspect;
             float _Seed;
 
@@ -238,6 +245,33 @@ Shader "CK/UI/BattleTransitionShatter"
                 return float4(color, alpha);
             }
 
+            // 자를 선을 따라 왼쪽 아래 → 오른쪽 위로 그어지는 빛줄기. 선마다 조금씩 늦게 출발하고, 긋는 동안 머리에 섬광이 붙는다.
+            float SlashLines(float2 p, float2 along, float2 across)
+            {
+                float halfLength = 0.55 * sqrt(_Aspect * _Aspect + 1.0);
+                float alongCoord = dot(p, along);
+                float acrossCoord = dot(p, across);
+                float total = 0.0;
+                int count = CutCount();
+                for (int k = 0; k < 3; k++)
+                {
+                    if (k < count)
+                    {
+                        float reach = saturate(_SlashReach * 1.5 - k * 0.25);
+                        float head = lerp(-halfLength, halfLength, reach);
+                        float distanceToLine = abs(acrossCoord - CutOffset(k));
+                        float drawn = (1.0 - smoothstep(head - 0.01, head + 0.01, alongCoord)) * step(0.0001, reach);
+                        float trail = lerp(0.6, 1.0, saturate(1.0 - (head - alongCoord) / (halfLength * 2.0)));
+                        float core = exp(-distanceToLine / 0.0018);
+                        float glow = exp(-distanceToLine / 0.02) * 0.45;
+                        float drawing = step(0.0001, reach) * (1.0 - step(0.9999, reach));
+                        float flare = exp(-length(float2((alongCoord - head) * 0.3, distanceToLine)) / 0.018) * drawing;
+                        total += (core + glow) * drawn * trail + flare * 1.5;
+                    }
+                }
+                return total;
+            }
+
             Varyings Vert(Attributes input)
             {
                 Varyings output;
@@ -253,6 +287,13 @@ Shader "CK/UI/BattleTransitionShatter"
                 float rad = radians(_CutAngle);
                 float2 along = float2(cos(rad), sin(rad));
                 float2 across = float2(-along.y, along.x);
+
+                if (_LinesOnly > 0.5)
+                {
+                    float lines = SlashLines(p, along, across);
+                    float3 lineColor = lerp(_LightColor.rgb, float3(1, 1, 1), saturate(lines - 0.5));
+                    return float4(lineColor, saturate(lines) * _SlashGlow * input.color.a);
+                }
 
                 // 이 화면 위치에 와 있는 조각을 거꾸로 찾는다. 원래 자리로 되돌렸을 때 같은 조각이면 그 조각의 픽셀이다.
                 float2 source = p;
@@ -298,6 +339,11 @@ Shader "CK/UI/BattleTransitionShatter"
                 float bloom = exp(-edgeDistance * _LightEdgeBloom) * _Light;
                 color = lerp(color, float3(1, 1, 1), saturate(bloom * 0.6));
                 color += _LightColor.rgb * bloom;
+
+                // 살아 있는 화면에 그어 둔 빛줄기를 이어받는다. 선이 곧 조각의 잘린 면이라 조각과 함께 벌어진다.
+                float slash = SlashLines(source, along, across) * _SlashGlow;
+                color = lerp(color, float3(1, 1, 1), saturate(slash * 0.7));
+                color += _LightColor.rgb * slash * 0.5;
 
                 color = lerp(color, float3(1, 1, 1), _Flash);
                 return float4(color, input.color.a);

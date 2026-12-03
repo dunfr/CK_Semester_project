@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using CK.SemesterProject.Audio;
 using TMPro;
 using Unity.Cinemachine;
 using UnityEngine;
@@ -50,6 +51,12 @@ namespace CK.SemesterProject.LevelDesign.WindPuzzle
         [Header("Events")]
         [SerializeField, Tooltip("퍼즐을 풀었을 때(바람 연출 시작)")]
         private UnityEvent _solved = new UnityEvent();
+
+        [Header("Sound")]
+        [SerializeField, Tooltip("버튼을 누르거나 파이프를 돌릴 때 소리")]
+        private AudioClip _pressSound;
+        [SerializeField, Tooltip("퍼즐을 풀었을 때 소리")]
+        private AudioClip _solvedSound;
 
         private WindPuzzleLevel _level;
         private WindPuzzleScreen _screen;
@@ -121,6 +128,7 @@ namespace CK.SemesterProject.LevelDesign.WindPuzzle
             }
             _undo.Add(_state);
             _state = WindPuzzleEngine.Rotate(_state, x, y);
+            GameSfx.Play(_pressSound);
             BuildPipes(x, y);
             _screen.RefreshPipe(_state, x, y);
         }
@@ -260,6 +268,7 @@ namespace CK.SemesterProject.LevelDesign.WindPuzzle
                     {
                         _undo.Add(_state);
                         _state = WindPuzzleEngine.Rotate(_state, cell.x, cell.y);
+                        GameSfx.Play(_pressSound);
                         BuildPipes(cell.x, cell.y);
                     }
                     return;
@@ -288,6 +297,7 @@ namespace CK.SemesterProject.LevelDesign.WindPuzzle
         private IEnumerator Press(string key)
         {
             _isBusy = true;
+            GameSfx.Play(_pressSound);
             if (_buttonRenderers.TryGetValue(key, out Renderer buttonRenderer))
             {
                 SetBaseColor(buttonRenderer, _windColor);
@@ -369,6 +379,7 @@ namespace CK.SemesterProject.LevelDesign.WindPuzzle
         {
             _isSolved = true;
             _isBusy = true;
+            GameSfx.Play(_solvedSound);
             SetStatus("바람길 개방");
             _screen.FlashSolved();
             for (int i = 0; i < 3; i++)

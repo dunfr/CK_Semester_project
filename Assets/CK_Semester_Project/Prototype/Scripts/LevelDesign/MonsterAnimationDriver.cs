@@ -31,6 +31,11 @@ namespace CK.SemesterProject.LevelDesign
         private string _attackState = "Attack";
         [SerializeField, Min(0f), Tooltip("공격 모션에서 타격이 상대에게 닿는 프레임(클립 첫 프레임을 0으로 센 번호). 이 순간에 플레이어 체력이 줄고 피격 모션이 나옵니다. 0이면 지정하지 않은 것으로 보고 기존 연출 타이밍을 씁니다.")]
         private float _attackHitFrame;
+        [Header("피격")]
+        [SerializeField, Tooltip("맞았을 때 재생할 Animator 상태 이름(필드 선제공격 등). Animator에 없으면 피격 모션 없이 넘어갑니다.")]
+        private string _hitState = "Hit";
+
+        private const float HitFadeSeconds = 0.05f;
 
         // 트리거를 당기고 이 시간(초) 안에 공격 상태로 들어가지 못하면 닿은 것으로 처리해 전투가 멈추지 않게 한다.
         private const float AttackStateWaitSeconds = 0.5f;
@@ -38,6 +43,8 @@ namespace CK.SemesterProject.LevelDesign
         private readonly System.Collections.Generic.List<AnimatorClipInfo> _clipInfos = new System.Collections.Generic.List<AnimatorClipInfo>();
         private int _attackStateHash;
         private bool _hasAttackState;
+        private int _hitStateHash;
+        private bool _hasHitState;
         private bool _isWatchingHit;
         private bool _sawAttackState;
         private float _watchSeconds;
@@ -75,6 +82,19 @@ namespace CK.SemesterProject.LevelDesign
             }
             _attackStateHash = Animator.StringToHash(_attackState);
             _hasAttackState = !string.IsNullOrEmpty(_attackState) && _animator.HasState(0, _attackStateHash);
+            _hitStateHash = Animator.StringToHash(_hitState);
+            _hasHitState = !string.IsNullOrEmpty(_hitState) && _animator.HasState(0, _hitStateHash);
+        }
+
+        /// <summary>피격 모션을 처음부터 재생한다. 끝나면 Animator 전이로 이동·전투 대기 자세에 돌아간다. 피격 상태가 없으면 false.</summary>
+        public bool PlayHit()
+        {
+            if (!_hasHitState || !isActiveAndEnabled)
+            {
+                return false;
+            }
+            _animator.CrossFadeInFixedTime(_hitStateHash, HitFadeSeconds, 0, 0f);
+            return true;
         }
 
         private void OnEnable()

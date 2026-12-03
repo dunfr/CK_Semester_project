@@ -64,8 +64,10 @@ sealed partial class ReadmeEditor : Editor
         var readme = (Readme)target;
 
         VisualElement root = new();
-        root.styleSheets.Add(readme.commonStyle);
-        root.styleSheets.Add(EditorGUIUtility.isProSkin ? readme.darkStyle : readme.lightStyle);
+        // 템플릿 스크립트만 갱신되고 USS 파일은 없어 Readme.asset의 스타일 참조가 비어 있을 수 있습니다.
+        StyleSheet themeStyle = EditorGUIUtility.isProSkin ? readme.darkStyle : readme.lightStyle;
+        if (readme.commonStyle != null) root.styleSheets.Add(readme.commonStyle);
+        if (themeStyle != null) root.styleSheets.Add(themeStyle);
 
         VisualElement ChainWithClass(VisualElement created, string className)
         {

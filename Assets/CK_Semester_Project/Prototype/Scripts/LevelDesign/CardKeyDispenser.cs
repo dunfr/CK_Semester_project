@@ -1,4 +1,5 @@
 using System.Collections;
+using CK.SemesterProject.Audio;
 using UnityEngine;
 
 namespace CK.SemesterProject.LevelDesign
@@ -21,6 +22,10 @@ namespace CK.SemesterProject.LevelDesign
         private string _nextObjective = "카드 키로 다음 문 열기";
         [SerializeField, Tooltip("카드를 얻은 뒤 미니맵이 길을 안내할 곳(다음 문 등). 비우면 안내선을 숨깁니다.")]
         private Transform _nextObjectiveTarget;
+        [SerializeField, Tooltip("카드가 튀어나올 때 소리")]
+        private AudioClip _ejectSound;
+        [SerializeField, Tooltip("카드를 얻었을 때 소리")]
+        private AudioClip _acquiredSound;
 
         private bool _isDispensing;
 
@@ -41,6 +46,7 @@ namespace CK.SemesterProject.LevelDesign
         private IEnumerator Dispense()
         {
             _isDispensing = true;
+            GameSfx.Play(_ejectSound);
             if (_card != null)
             {
                 _card.gameObject.SetActive(true);
@@ -57,6 +63,7 @@ namespace CK.SemesterProject.LevelDesign
             }
             HasCard = true;
             _isDispensing = false;
+            GameSfx.Play(_acquiredSound);
             Progress.ShowMessage(_acquiredMessage, 2.5f);
             if (!string.IsNullOrEmpty(_nextObjective))
             {

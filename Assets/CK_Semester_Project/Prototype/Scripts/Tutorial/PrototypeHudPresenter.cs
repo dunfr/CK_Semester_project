@@ -606,6 +606,10 @@ namespace CK.SemesterProject.Tutorial
         private Camera _mapCamera;
         private RenderTexture _mapTexture;
         private float _nextMapFrame;
+        // 필드 선제공격 대상 머리 위 안내. 머리 위치는 적 HP 바와 같은 방식으로 잡는다.
+        private TMP_Text _strikePrompt;
+        private Canvas _strikePromptCanvas;
+        private readonly EnemyHeadBar _strikePromptAnchor = new EnemyHeadBar();
 
         private bool _holdsMenus;
 
@@ -732,6 +736,7 @@ namespace CK.SemesterProject.Tutorial
             _areaBanner.blocksRaycasts = false;
             _sprint.onClick.AddListener(_movement.ToggleSprint);
             _fieldAttack.onClick.AddListener(InitiateFieldBattle);
+            CreateStrikePrompt();
             if (_execute != null)
             {
                 _execute.onClick.AddListener(ExecuteSelectedSkill);
@@ -755,6 +760,54 @@ namespace CK.SemesterProject.Tutorial
             if (_minimap.GetComponent<FieldMinimapBlueprint>() == null)
             {
                 CreateMapCamera();
+            }
+        }
+
+        private void CreateStrikePrompt()
+        {
+            var promptObject = new GameObject("Field Strike Prompt", typeof(RectTransform), typeof(TextMeshProUGUI));
+            promptObject.transform.SetParent(_fieldRoot.transform, false);
+            _strikePrompt = promptObject.GetComponent<TMP_Text>();
+            _strikePrompt.font = _fieldName.font;
+            _strikePrompt.fontSize = 24f;
+            _strikePrompt.fontStyle = FontStyles.Bold;
+            _strikePrompt.alignment = TextAlignmentOptions.Center;
+            _strikePrompt.textWrappingMode = TextWrappingModes.NoWrap;
+            _strikePrompt.color = new Color(1f, 0.9f, 0.4f);
+            _strikePrompt.outlineWidth = 0.25f;
+            _strikePrompt.outlineColor = new Color32(20, 16, 30, 255);
+            _strikePrompt.raycastTarget = false;
+            _strikePrompt.text = "좌클릭  선제공격";
+            _strikePrompt.rectTransform.sizeDelta = new Vector2(260f, 40f);
+            Canvas canvas = _fieldRoot.GetComponentInParent<Canvas>(true);
+            _strikePromptCanvas = canvas != null ? canvas.rootCanvas : null;
+            promptObject.SetActive(false);
+        }
+
+        // 카메라가 움직인 뒤(캔버스 그리기 직전)에 위치를 잡아야 머리 위에서 떨리지 않는다.
+        private void UpdateStrikePrompt()
+        {
+            if (_strikePrompt == null)
+            {
+                return;
+            }
+            Transform target = _fieldRoot.activeInHierarchy ? _battle.NearbyStrikeTarget : null;
+            Camera camera = Camera.main;
+            RectTransform parent = _strikePrompt.rectTransform.parent as RectTransform;
+            Vector2 local = default;
+            bool isShown = target != null && camera != null && parent != null && _strikePromptCanvas != null;
+            if (isShown)
+            {
+                Vector3 screen = camera.WorldToScreenPoint(_strikePromptAnchor.GetWorldPosition(target, _enemyHeadBarHeight));
+                Camera uiCamera = _strikePromptCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : _strikePromptCanvas.worldCamera;
+                isShown = screen.z > 0f && RectTransformUtility.ScreenPointToLocalPointInRectangle(parent,
+                    (Vector2)screen + _enemyHeadBarScreenOffset, uiCamera, out local);
+            }
+            _strikePrompt.gameObject.SetActive(isShown);
+            if (isShown)
+            {
+                _strikePrompt.rectTransform.localPosition = new Vector3(local.x, local.y, 0f);
+                _strikePrompt.rectTransform.localScale = Vector3.one * (1f + 0.06f * Mathf.Sin(Time.unscaledTime * 6f));
             }
         }
 
@@ -805,6 +858,7 @@ namespace CK.SemesterProject.Tutorial
         private void OnEnable()
         {
             Canvas.willRenderCanvases += UpdateEnemyHeadBars;
+            Canvas.willRenderCanvases += UpdateStrikePrompt;
             PlayerSessionState.Current.Changed += RefreshField;
             RefreshField();
         }
@@ -1130,6 +1184,7 @@ namespace CK.SemesterProject.Tutorial
         private void OnDisable()
         {
             Canvas.willRenderCanvases -= UpdateEnemyHeadBars;
+            Canvas.willRenderCanvases -= UpdateStrikePrompt;
             HideEnemyHeadBars();
             PlayerSessionState.Current.Changed -= RefreshField;
             UpdateTurnSlotPositions(true);

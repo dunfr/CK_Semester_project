@@ -27,6 +27,47 @@
 | AMB-03 | 넓은 홀 | 홀 구간 | P2 | 30초 루프 | Lib | large empty hall ambience, long reverb, distant footsteps echo, low drone, loopable |
 | AMB-04 | 전투 아레나 | `BattleArenaAtmosphere` | P2 | 30초 루프 | AI | ethereal battle arena ambience, soft magical shimmer, low wind, floating particles, loopable |
 
+### 적용된 BGM·환경음
+
+재생: `Prototype/Scripts/Tutorial/TutorialMusicPlayer`(튜토리얼 씬 전투 컨트롤러 오브젝트). 필드 ↔ 전투·보스전은 교차 페이드, 전투가 끝나면 바로 필드 BGM으로 돌아간다(승리 징글은 분위기와 맞지 않아 뺌). 파일은 `Assets/CK_Semester_Project/Audio/`.
+
+| ID | 파일 | 곡 | 작가 | 라이선스 | 출처 |
+|---|---|---|---|---|---|
+| BGM-02 | `BGM/bgm_field_eyes_in_the_shadows.wav` | Eyes in the Shadows (loop) | Tsorthan Grove | CC0 | https://opengameart.org/content/eyes-in-the-shadows |
+| BGM-03 | `BGM/bgm_battle_determined_pursuit.wav` | Determined Pursuit (Epic Orchestra Loop) | Emma_MA | CC0 | https://opengameart.org/content/determined-pursuit-epic-orchestra-loop |
+| BGM-04 | `BGM/bgm_boss_colossus.wav` | Colossal Boss Battle Theme (Blackmoor Colossus Loop) | Matthew Pablo (http://www.matthewpablo.com) | CC-BY 3.0 (크레딧 표기 필수) | https://opengameart.org/content/colossal-boss-battle-theme |
+
+CC0는 표기 의무가 없지만 크레딧에 작가명을 넣는다. CC-BY 곡(BGM-04)은 게임 크레딧에 곡명·작가를 반드시 넣는다. BGM-01(타이틀)은 보류. AI 환경음(AMB-01)은 지직거림·웅웅거림이 거슬려 뺐다. 필드 곡은 저음 펄스뿐인 Espionage에서, 전투 곡은 분위기가 맞지 않던 록풍 Determination에서 교체했다(필드 곡은 +4dB 맞춤). 보스 곡은 칩튠풍 Epic Boss Battle에서 교체했고, 루프 이음매 틱을 없애려고 끝 10ms를 보정했다. 시작 연출(영상~캡슐 탈출) 중에는 BGM이 나오지 않는다.
+
+### 적용된 효과음
+
+재생: 레벨 오브젝트는 `Scripts/Audio/GameSfx.Play`(2D, 효과음 음량 설정 적용), 시작 연출은 `TutorialStartSequence` 사운드 칸, UI 패널은 각 프리셋(`Animations/UI/*Panel.controller`)의 열기·닫기 `_sound`. 파일은 `Assets/CK_Semester_Project/Audio/SFX/`. 모두 OpenGameArt CC0.
+
+| ID | 파일 | 연결 위치 | 원본 파일 | 팩 | 작가 |
+|---|---|---|---|---|---|
+| START-ALARM | `Level/sfx_capsule_alarm.ogg` | `TutorialStartSequence._alarmLoopSound` | alarm_0.ogg | Short alarm | yd |
+| START-GAS | `Level/sfx_capsule_gas.wav` | `TutorialStartSequence._gasSound` | steam hisses - Marker #1.wav | Steam release sounds | bart |
+| START-MALF | `Level/sfx_capsule_malfunction.wav` | `TutorialStartSequence._malfunctionSound` | crackleelectricityloop.wav | Electricity Game Sound Pack | faxcorp |
+| START-LID | `Level/sfx_capsule_lid_burst.ogg` | `TutorialStartSequence._lidBurstSound` | slam_01.ogg | 100 CC0 SFX | rubberduck |
+| START-LAND | `Player/sfx_player_land.wav` | `TutorialStartSequence._landSound` | jumpland.wav | Jump Landing Sound | qubodup |
+| UI-04 | `UI/sfx_ui_panel_open.ogg` | 메뉴·설정·팀 패널 프리셋 열기 | maximize_003.ogg | Interface Sounds | Kenney |
+| UI-05 | `UI/sfx_ui_panel_close.ogg` | 메뉴·설정·팀 패널 프리셋 닫기 | minimize_003.ogg | Interface Sounds | Kenney |
+| FLD-02 | `Player/sfx_player_run_step.ogg` | `PlayerWalkSound._runClips` | steps_platform.ogg | Platformer Sounds: Terminal, Interaction, Door, Shots, Bang and Footsteps | yd |
+| AMB-OUT | `Ambience/amb_outdoor_wind.ogg` | 미연결(바깥 필드 구역 필요) | Wind.ogg | Wind | IgnasD |
+| LVL-05 | `Level/sfx_cardkey_eject.ogg` | `CardKeyDesk._raiseSound`, `CardKeyDispenser._ejectSound` | machine_02.ogg | 100 CC0 SFX | rubberduck |
+| LVL-06 | `Level/sfx_cardkey_acquire.mp3` | `CardKeyDesk`·`CardKeyDispenser._acquiredSound` | powerUp2.mp3 | 63 Digital sound effects | Kenney |
+| LVL-07 | `Level/sfx_cardkey_accept.ogg` | `CardKeyDoor._acceptedSound` | beep_01.ogg | 50 CC0 Sci-Fi SFX | rubberduck |
+| LVL-08 | `Level/sfx_cardkey_denied.ogg` | `CardKeyDoor._deniedSound` | error_006.ogg | Interface Sounds | Kenney |
+| LVL-13 | `Level/sfx_elevator_arrive.ogg` | `ElevatorRide._arrivalSound` | elevatording_0.ogg | Elevator ding | fvcalderan |
+| LVL-14 | `Level/sfx_duct_bang.ogg` | `DuctNoiseEvent._noiseSound` | metal_03.ogg | 100 CC0 SFX | rubberduck |
+| LVL-15 | `Level/sfx_duct_creak.ogg` | `DuctCollapse._creakSound`(하강 시작) | creak1.ogg | 50 RPG sound effects | Kenney |
+| LVL-16 | `Level/sfx_duct_collapse.ogg` | `DuctCollapse._collapseSound`(바닥 도달) | bfh1_metal_falling_02.ogg | 75 CC0 breaking / falling / hit sfx | rubberduck |
+| LVL-18 | `Level/sfx_wind_blast.ogg` | `WindBlastSequence._windSound` | Wind2.ogg | Wind | IgnasD |
+| LVL-19 | `Level/sfx_terminal_press.ogg` | `WindPuzzleTerminal._pressSound` | click_002.ogg | Interface Sounds | Kenney |
+| LVL-20 | `Level/sfx_puzzle_solved.ogg` | `WindPuzzleTerminal._solvedSound` | confirmation_004.ogg | Interface Sounds | Kenney |
+
+고르지 않은 항목(AMB-01 시설 환경음, ENM-01 발각, BTL-01·02 전투 전환, BTL-05 록온, BTL-06 메모리 투자)은 사용하지 않음. 나머지 33개 항목은 Stable Audio Open 생성 후보에서 고르는 중.
+
 ## 필드 플레이어
 
 | ID | 용도 | 트리거 | 우선 | 변형 | 소스 | 프롬프트 |

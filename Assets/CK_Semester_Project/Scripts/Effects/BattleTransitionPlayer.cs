@@ -23,6 +23,8 @@ namespace CK.SemesterProject.Effects
         private const int DefaultSortingOrder = 31000;
         // 긴 프레임 하나가 연출 구간을 통째로 건너뛰지 않게 한다.
         private const float MaxStep = 0.05f;
+        // 빛줄기만 그어 두고 갈라짐이 이어지지 않았을 때(전투 진입 취소 등) 사라지는 시간(초)
+        private const float SlashLinesFadeSeconds = 0.2f;
 
         [Header("Shaders")]
         [Tooltip("CK/UI/BattleTransitionStripe")]
@@ -101,6 +103,8 @@ namespace CK.SemesterProject.Effects
         // 화면 캡처(Texture2D) 또는 카메라 렌더 결과(RenderTexture)
         private Texture _capturedScreen;
         private bool _isPlaying;
+        // 살아 있는 화면 위에 빛줄기만 그리는 중인 코루틴. 갈라짐이 시작되면 그 선을 이어받는다.
+        private Coroutine _slashLines;
 
         private static readonly int ProgressId = Shader.PropertyToID("_Progress");
         private static readonly int[] LayerColorIds =
@@ -127,6 +131,9 @@ namespace CK.SemesterProject.Effects
         private static readonly int CutAngleId = Shader.PropertyToID("_CutAngle");
         private static readonly int CutOffsetsId = Shader.PropertyToID("_CutOffsets");
         private static readonly int CutCountId = Shader.PropertyToID("_CutCount");
+        private static readonly int LinesOnlyId = Shader.PropertyToID("_LinesOnly");
+        private static readonly int SlashGlowId = Shader.PropertyToID("_SlashGlow");
+        private static readonly int SlashReachId = Shader.PropertyToID("_SlashReach");
 
         public bool IsPlaying => _isPlaying;
 
@@ -166,6 +173,7 @@ namespace CK.SemesterProject.Effects
                 return false;
             }
 
+            StopSlashLines();
             _isPlaying = true;
             IEnumerator routine = style == BattleTransitionStyle.LayeredStripe
                 ? PlayLayeredStripe(onCovered, onFinished)
@@ -230,6 +238,48 @@ namespace CK.SemesterProject.Effects
             return true;
         }
 
+        /// <summary>
+        /// 살아 있는 화면 위에 자를 선을 따라 빛줄기를 drawSeconds 동안 긋는다(필드 선제공격 슬로우 등).
+        /// 이어서 PlayShatterFromCapture를 부르면 같은 선을 따라 화면이 갈라지고, 부르지 않으면 holdSeconds 뒤 사라진다.
+        /// 전환 재생 중이거나 셰이더가 없으면 false.
+        /// </summary>
+        public bool ShowSlashLines(float drawSeconds, float holdSeconds)
+        {
+            if (_isPlaying || _shatterMaterial == null)
+            {
+                return false;
+            }
+
+            StopSlashLines();
+            Material material = _shatterMaterial;
+            ApplyCutSettings(material);
+            material.SetFloat(LinesOnlyId, 1f);
+            material.SetFloat(SlashGlowId, 1f);
+            material.SetFloat(SlashReachId, 0f);
+            ShowOverlay(material, null);
+            _slashLines = StartCoroutine(AnimateSlashLines(drawSeconds, holdSeconds));
+            return true;
+        }
+
+        private IEnumerator AnimateSlashLines(float drawSeconds, float holdSeconds)
+        {
+            Material material = _shatterMaterial;
+            yield return Animate(drawSeconds, t => material.SetFloat(SlashReachId, EaseOut(t)));
+            yield return WaitUnscaled(holdSeconds);
+            yield return Animate(SlashLinesFadeSeconds, t => material.SetFloat(SlashGlowId, 1f - t));
+            _slashLines = null;
+            FinishPlayback();
+        }
+
+        private void StopSlashLines()
+        {
+            if (_slashLines != null)
+            {
+                StopCoroutine(_slashLines);
+                _slashLines = null;
+            }
+        }
+
         /// <summary>찍어 둔 화면을 쓰지 않게 됐을 때(전환을 취소할 때) 정리한다.</summary>
         public void DiscardCapture()
         {
@@ -267,16 +317,18 @@ namespace CK.SemesterProject.Effects
         private IEnumerator AnimateShatter(Action onCovered, Action onFinished)
         {
             Material material = _shatterMaterial;
-            material.SetFloat(AspectId, ScreenAspect());
-            material.SetFloat(SeedId, UnityEngine.Random.Range(0f, 100f));
-            float cutAngle = _cutAlongScreenDiagonal ? Mathf.Atan2(1f, ScreenAspect()) * Mathf.Rad2Deg : _cutAngle;
-            material.SetFloat(CutAngleId, cutAngle);
-            material.SetFloat(SlideModeId, _slideHorizontally ? 1f : 0f);
-            ApplyCutOffsets(material);
+            // 빛줄기를 그어 두었으면 그 선을 이어받고, 살아 있던 화면에서 바로 이어지므로 검정 페이드 인을 건너뛴다.
+            bool continuesSlash = _slashLines != null;
+            StopSlashLines();
+            ApplyCutSettings(material);
+            material.SetFloat(LinesOnlyId, 0f);
+            material.SetFloat(SlashGlowId, continuesSlash ? 1f : 0f);
+            material.SetFloat(SlashReachId, 1f);
+            float preFadeSeconds = continuesSlash ? 0f : _preFadeInSeconds;
             material.SetFloat(CrackId, 0f);
             material.SetFloat(FlashId, 0f);
             material.SetFloat(SplitId, 0f);
-            material.SetFloat(DimId, _preFadeDim);
+            material.SetFloat(DimId, continuesSlash ? 0f : _preFadeDim);
             material.SetFloat(LightId, 0f);
             material.SetColor(LightColorId, _lightColor);
             material.SetFloat(LightCoreWidthId, _lightCoreWidth);
@@ -288,7 +340,7 @@ namespace CK.SemesterProject.Effects
             onCovered?.Invoke();
 
             // 시작에만 검정 → 멈춘 화면 페이드 인. 끝은 조각이 갈라지며 바로 새 화면이 드러난다.
-            yield return Animate(_preFadeInSeconds, t => material.SetFloat(DimId, _preFadeDim * (1f - EaseInOut(t))));
+            yield return Animate(preFadeSeconds, t => material.SetFloat(DimId, _preFadeDim * (1f - EaseInOut(t))));
 
             yield return Animate(_crackSeconds, t =>
             {
@@ -303,6 +355,10 @@ namespace CK.SemesterProject.Effects
             {
                 material.SetFloat(SplitId, t * t);
                 material.SetFloat(LightId, EaseOut(Mathf.Clamp01(t / _lightBurstPortion)));
+                if (continuesSlash)
+                {
+                    material.SetFloat(SlashGlowId, 1f - t);
+                }
             });
             yield return Animate(_lightSettleSeconds, t => material.SetFloat(LightId, 1f - EaseInOut(t)));
 
@@ -374,6 +430,16 @@ namespace CK.SemesterProject.Effects
                 // 비어 있는 겹은 보이지 않게 둔다.
                 material.SetColor(LayerColorIds[i], hasColor ? colors[i] : Color.clear);
             }
+        }
+
+        private void ApplyCutSettings(Material material)
+        {
+            material.SetFloat(AspectId, ScreenAspect());
+            material.SetFloat(SeedId, UnityEngine.Random.Range(0f, 100f));
+            float cutAngle = _cutAlongScreenDiagonal ? Mathf.Atan2(1f, ScreenAspect()) * Mathf.Rad2Deg : _cutAngle;
+            material.SetFloat(CutAngleId, cutAngle);
+            material.SetFloat(SlideModeId, _slideHorizontally ? 1f : 0f);
+            ApplyCutOffsets(material);
         }
 
         private void ApplyCutOffsets(Material material)
