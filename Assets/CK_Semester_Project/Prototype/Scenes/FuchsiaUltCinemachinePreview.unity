@@ -31907,6 +31907,14 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 0.006
       objectReference: {fileID: 0}
+    - target: {fileID: 5837119792957733256, guid: 53d43c162d0e88d4bbf1246d889dcba1, type: 3}
+      propertyPath: InitialModule.startSizeY.minMaxState
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 5837119792957733256, guid: 53d43c162d0e88d4bbf1246d889dcba1, type: 3}
+      propertyPath: InitialModule.startSizeZ.minMaxState
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 6900474545211957255, guid: 53d43c162d0e88d4bbf1246d889dcba1, type: 3}
       propertyPath: m_LocalScale.x
       value: 2
@@ -119586,7 +119594,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1120656153}
-  m_LocalEulerAnglesHint: {x: 3.5668178, y: 164.6787, z: -0.025231184}
+  m_LocalEulerAnglesHint: {x: 3.5668178, y: 164.6787, z: -0.025231648}
 --- !u!114 &2063721512
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -187801,7 +187809,7 @@ Transform:
   m_GameObject: {fileID: 7230400000000000011}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.1129062, y: -0.21, z: -0.324524}
+  m_LocalPosition: {x: 0.17198837, y: -0.21, z: 0.027744178}
   m_LocalScale: {x: 4, y: 4, z: 4}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -189890,7 +189898,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6091062788024446138, guid: d53a15c004152174fa231b206debad54, type: 3}
       propertyPath: m_Intensity
-      value: 2.09
+      value: 1.3156
       objectReference: {fileID: 0}
     - target: {fileID: 6209280873798374346, guid: d53a15c004152174fa231b206debad54, type: 3}
       propertyPath: m_IsActive
@@ -190278,7 +190286,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7426673593355552896, guid: d53a15c004152174fa231b206debad54, type: 3}
       propertyPath: m_Intensity
-      value: 1.9200001
+      value: 1.3440002
       objectReference: {fileID: 0}
     - target: {fileID: 7428404136852843083, guid: d53a15c004152174fa231b206debad54, type: 3}
       propertyPath: EmissionModule.m_Bursts.Array.data[0].repeatInterval
