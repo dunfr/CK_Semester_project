@@ -120,6 +120,8 @@ namespace CK.SemesterProject.Tutorial
         private Slider _fieldMemoryBar;
         [SerializeField, Tooltip("필드 HP·메모리 수치 표시")]
         private TMP_Text _fieldVitals;
+        [SerializeField, Tooltip("필드 HP·메모리 글자(_fieldVitals)가 비어 있을 때 HP 바 위에 새로 만든다. 글자를 뺀 배치에서는 끈다.")]
+        private bool _createsFieldVitalsLabel = true;
         [SerializeField, Tooltip("전투 전용 스킬 버튼 3개")]
         private Button[] _skillButtons;
         [SerializeField, Tooltip("투자 단계 버튼")]
@@ -3145,7 +3147,7 @@ namespace CK.SemesterProject.Tutorial
                 return;
             }
             _fieldHpBar.interactable = false;
-            if (_fieldVitals != null)
+            if (_fieldVitals != null || !_createsFieldVitalsLabel)
             {
                 return;
             }

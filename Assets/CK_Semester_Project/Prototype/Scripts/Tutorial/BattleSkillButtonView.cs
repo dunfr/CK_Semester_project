@@ -26,7 +26,7 @@ namespace CK.SemesterProject.Tutorial
         [SerializeField, Tooltip("메모리가 모자랄 때의 비용 글자색. 충분하면 디자인 색을 그대로 쓴다.")]
         private Color _insufficientCostColor = new Color(1f, 0.4f, 0.4f);
 
-        [Header("레벨 별 (왼쪽부터 3개씩)")]
+        [Header("레벨 벚꽃 (왼쪽부터. 각성 전 1칸, 각성하면 전부 채워진다)")]
         [SerializeField] private Image[] _normalStars = new Image[0];
         [SerializeField] private Image[] _selectedStars = new Image[0];
         [SerializeField] private Sprite _starOn;
@@ -97,10 +97,9 @@ namespace CK.SemesterProject.Tutorial
                 label.color = isAffordable ? _costColors[index] : _insufficientCostColor;
             }
 
-            // 별 1개는 각성 전, 별 3개는 각성 후.
-            int starsOn = isAwakened ? 3 : 1;
-            ApplyStars(_normalStars, _normalStarSizes, starsOn);
-            ApplyStars(_selectedStars, _selectedStarSizes, starsOn);
+            // 스킬 강화(각성)는 한 번뿐이다. 각성 전에는 첫 벚꽃만, 각성하면 모든 칸이 채워진다.
+            ApplyStars(_normalStars, _normalStarSizes, isAwakened ? _normalStars.Length : 1);
+            ApplyStars(_selectedStars, _selectedStarSizes, isAwakened ? _selectedStars.Length : 1);
 
             for (int index = 0; index < _investmentGlow.Length; index++)
             {

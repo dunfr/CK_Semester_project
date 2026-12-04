@@ -705,7 +705,13 @@ namespace CK.SemesterProject.Tutorial
             for (int index = 0; index < _targetActions.Length; index++)
             {
                 int targetIndex = index;
-                _targetActions[index] = () => _battle.SelectTarget(targetIndex);
+                _targetActions[index] = () =>
+                {
+                    if (!BattleWaveControls.IsPaused)
+                    {
+                        _battle.SelectTarget(targetIndex);
+                    }
+                };
                 if (_targets[index] != null)
                 {
                     _targets[index].onClick.AddListener(_targetActions[index]);
@@ -871,7 +877,8 @@ namespace CK.SemesterProject.Tutorial
         private void Update()
         {
             RefreshBattleIfChanged();
-            if (_holdsMenus)
+            // 웨이브 패널의 일시정지 중에는 전투 입력을 받지 않는다.
+            if (_holdsMenus || BattleWaveControls.IsPaused)
             {
                 return;
             }
@@ -943,9 +950,8 @@ namespace CK.SemesterProject.Tutorial
                     _areaBanner.gameObject.SetActive(false);
                 }
             }
+            // 버튼 색(입력 중 파란색)은 InputKeyHighlight가 맡는다.
             _sprint.interactable = _movement.isActiveAndEnabled;
-            _sprint.targetGraphic.color = _movement.IsSprinting || _movement.IsSprintToggled
-                ? new Color(.35f, 1f, 1f) : Color.white;
             _fieldAttack.interactable = _battle.CanInitiateNearbyBattle;
             if (_fieldRoot.activeInHierarchy && _minimapPlayerMarker != null && _player != null)
             {
@@ -1280,7 +1286,7 @@ namespace CK.SemesterProject.Tutorial
 
         private void OnCommandHovered(int index)
         {
-            if (_holdsMenus || !IsCommandPhase || !GameInputFocus.HasFocus || index == _selectedCommand || !_battle.CanChooseAction
+            if (_holdsMenus || BattleWaveControls.IsPaused || !IsCommandPhase || !GameInputFocus.HasFocus || index == _selectedCommand || !_battle.CanChooseAction
                 || !_battle.HasSelectedBattleTarget || index < 0 || index >= _commands.Length
                 || _commands[index] == null || !_commands[index].gameObject.activeSelf)
             {
@@ -1292,7 +1298,7 @@ namespace CK.SemesterProject.Tutorial
 
         private void OnSkillButtonHovered(int index)
         {
-            if (IsCommandPhase || !GameInputFocus.HasFocus || (_hasSkillSelection && index == _selectedSkill))
+            if (BattleWaveControls.IsPaused || IsCommandPhase || !GameInputFocus.HasFocus || (_hasSkillSelection && index == _selectedSkill))
             {
                 return;
             }
@@ -1352,6 +1358,10 @@ namespace CK.SemesterProject.Tutorial
         // 실행 버튼이 따로 없는 배치본에서는 이미 고른 스킬을 한 번 더 누르면 사용한다.
         private void OnSkillButtonClicked(int index)
         {
+            if (BattleWaveControls.IsPaused)
+            {
+                return;
+            }
             if (_execute == null && UsesSkillViews && !IsCommandPhase && _hasSkillSelection && index == _selectedSkill)
             {
                 ExecuteSelectedSkill();
@@ -1362,7 +1372,7 @@ namespace CK.SemesterProject.Tutorial
 
         public void SelectSkill(int index)
         {
-            if (!_battle.HasSelectedBattleTarget || !_battle.CanChooseAction
+            if (BattleWaveControls.IsPaused || !_battle.HasSelectedBattleTarget || !_battle.CanChooseAction
                 || index < 0 || index >= Mathf.Min(_battle.Skills.Count, _skills.Length))
             {
                 return;
@@ -1375,6 +1385,10 @@ namespace CK.SemesterProject.Tutorial
 
         private void CycleInvestment()
         {
+            if (BattleWaveControls.IsPaused)
+            {
+                return;
+            }
             int previous = _battle.InvestmentStage;
             _battle.CycleInvestment();
             if (_battle.InvestmentStage != previous)
@@ -1395,7 +1409,7 @@ namespace CK.SemesterProject.Tutorial
 
         public void ExecuteSelectedSkill()
         {
-            if (_battle.HasSelectedBattleTarget && _battle.CanChooseAction)
+            if (!BattleWaveControls.IsPaused && _battle.HasSelectedBattleTarget && _battle.CanChooseAction)
             {
                 RefreshBattle();
                 if (IsCommandPhase)
@@ -1410,7 +1424,7 @@ namespace CK.SemesterProject.Tutorial
         public void ExecuteCommand(int index)
         {
             RefreshBattle();
-            if (_holdsMenus || !IsCommandPhase || !_battle.HasSelectedBattleTarget || !_battle.CanChooseAction
+            if (_holdsMenus || BattleWaveControls.IsPaused || !IsCommandPhase || !_battle.HasSelectedBattleTarget || !_battle.CanChooseAction
                 || index < 0 || index >= _commands.Length || !_commands[index].interactable)
             {
                 return;
@@ -1448,7 +1462,7 @@ namespace CK.SemesterProject.Tutorial
         public void ReturnToCommands()
         {
             RefreshBattle();
-            if (!HasCommandMenu)
+            if (!HasCommandMenu || BattleWaveControls.IsPaused)
             {
                 return;
             }
@@ -1485,7 +1499,11 @@ namespace CK.SemesterProject.Tutorial
             }
             SetBar(_fieldHp, state.Hp, state.MaxHp);
             _fieldName.text = _battle.PlayerData == null ? state.CharacterId : _battle.PlayerData.DisplayName;
-            _fieldMemory.text = "HP " + state.Hp + "/" + state.MaxHp + "   메모리 " + state.Memory + "/" + state.MaxMemory;
+            // 캐릭터 카드 아래의 HP·메모리 글자는 배치에서 뺐다. 남아 있는 씬에서만 채운다.
+            if (_fieldMemory != null)
+            {
+                _fieldMemory.text = "HP " + state.Hp + "/" + state.MaxHp + "   메모리 " + state.Memory + "/" + state.MaxMemory;
+            }
             // 배너의 층 표기(4F, 1F)는 장소 이름과 함께 LevelProgress가 정한다. 여기서 쓰면 그 값을 덮어쓴다.
         }
 

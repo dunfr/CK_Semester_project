@@ -55,7 +55,7 @@ namespace CK.SemesterProject.Tutorial
         private float _hintSeconds = 4f;
 
         [SerializeField] private TutorialBattleController _battle;
-        [SerializeField, Tooltip("필드 우측 상단의 스킬 강화 버튼")]
+        [SerializeField, Tooltip("필드의 스킬 강화 버튼(K)")]
         private Button _entryButton;
         [SerializeField] private TMP_Text _entryPoints;
         [SerializeField, Tooltip("어두운 배경과 노드 창의 루트. 닫혀 있으면 비활성")]
@@ -190,7 +190,11 @@ namespace CK.SemesterProject.Tutorial
             _shownPoints = _battle.PlayerState.BattlePoints;
             int cost = _battle.SkillEnhancement.AwakeningCost;
             bool canAwaken = _shownPoints >= cost && _battle.PlayerState.AwakenedSkillIds.Count < _nodes.Length;
-            _entryPoints.text = "BP " + _shownPoints + (canAwaken ? "  ·  강화 가능" : "");
+            // 새 스킬 강화 버튼(K)에는 BP 글자가 없다. 글자가 있는 배치에서만 채운다.
+            if (_entryPoints != null)
+            {
+                _entryPoints.text = "BP " + _shownPoints + (canAwaken ? "  ·  강화 가능" : "");
+            }
             if (isGained)
             {
                 ShowAwakeningHint(canAwaken, cost);
