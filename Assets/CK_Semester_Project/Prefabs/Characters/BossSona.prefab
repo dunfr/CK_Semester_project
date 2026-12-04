@@ -105,6 +105,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2100000, guid: 0469e5db0d0e90f4484ab6e1b53dcef3, type: 2}
     - target: {fileID: 6677322510034477745, guid: ccafbacc1fc49b84caa2a33516676daf, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: b7027c04fc85f6540903d730df76db83, type: 2}
+    - target: {fileID: 6677322510034477745, guid: ccafbacc1fc49b84caa2a33516676daf, type: 3}
       propertyPath: m_UpdateWhenOffscreen
       value: 1
       objectReference: {fileID: 0}
@@ -133,7 +137,36 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ccafbacc1fc49b84caa2a33516676daf, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5433909682304253009}
+    - targetCorrespondingSourceObject: {fileID: 8540762849855351454, guid: ccafbacc1fc49b84caa2a33516676daf, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7819517612326265167}
   m_SourcePrefab: {fileID: 100100000, guid: ccafbacc1fc49b84caa2a33516676daf, type: 3}
+--- !u!1 &1616495079640517194 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8540762849855351454, guid: ccafbacc1fc49b84caa2a33516676daf, type: 3}
+  m_PrefabInstance: {fileID: 6982852364136407252}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7819517612326265167
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1616495079640517194}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad449579840a7da4d8b613c590d53174, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.Prototype.FuchsiaStyleAxes
+  _head: {fileID: 7908027024038758885}
+  _renderers:
+  - {fileID: 4342189446163841637}
+  _bindHeadRotation: {x: -0.5, y: 0.4999994, z: 0.5000001, w: -0.5000008}
+--- !u!137 &4342189446163841637 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6677322510034477745, guid: ccafbacc1fc49b84caa2a33516676daf, type: 3}
+  m_PrefabInstance: {fileID: 6982852364136407252}
+  m_PrefabAsset: {fileID: 0}
 --- !u!137 &6565124363266889245 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: 4320098735860348617, guid: ccafbacc1fc49b84caa2a33516676daf, type: 3}
@@ -189,6 +222,7 @@ MonoBehaviour:
   _speedSmoothing: 8
   _attackState: Attack
   _attackHitFrame: 27
+  _hitState: Hit
 --- !u!114 &5433909682304253009
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -308,8 +342,35 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1744711005302659950, guid: a7b32d6837284774589a90433d5fabba, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7449703955642550079}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8039367751120745896, guid: a7b32d6837284774589a90433d5fabba, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3765999392237448310}
   m_SourcePrefab: {fileID: 100100000, guid: a7b32d6837284774589a90433d5fabba, type: 3}
+--- !u!1 &1577748115271178858 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8039367751120745896, guid: a7b32d6837284774589a90433d5fabba, type: 3}
+  m_PrefabInstance: {fileID: 8823919381475995586}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3765999392237448310
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1577748115271178858}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4df698a54087c3e43af926ff1d271469, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.Rendering.CharacterLighting::CK.SemesterProject.Rendering.CharacterLighting
+  _sampleOffset: {x: 0, y: 1, z: 0}
+  _smoothTime: 0.35
+  _baseProfile: {fileID: 11400000, guid: af0694390eed7304c854496e02283b67, type: 2}
+  _selfShadowCenter: {x: 0, y: 1.05, z: 0}
+  _selfShadowRadius: 1.15
+  _overrideProfile: {fileID: 0}
+  _overrideWeight: 0
 --- !u!4 &7080413461058434220 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1744711005302659950, guid: a7b32d6837284774589a90433d5fabba, type: 3}
