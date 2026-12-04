@@ -7,6 +7,7 @@ namespace CK.SemesterProject.Tutorial
     /// <summary>
     /// 키 안내 버튼(SHIFT, Left-click, ESC, K)을 해당 입력이 눌린 동안 파랗게 물들인다.
     /// 입력이 들어온 프레임에 바로 켜지고, 떼는 프레임에 바로 꺼진다.
+    /// 게임이 멈춰 있는 동안(Esc 메뉴, 스킬 강화 창, 전투 일시정지, 안내 팝업)에는 켜지 않는다.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class InputKeyHighlight : MonoBehaviour
@@ -69,6 +70,11 @@ namespace CK.SemesterProject.Tutorial
 
         private bool IsPressed()
         {
+            // 게임이 멈춘 동안의 입력은 메뉴·창을 조작하는 것이지 이 버튼의 동작이 아니다.
+            if (Time.timeScale <= 0f)
+            {
+                return false;
+            }
             if (_sprintToggle != null && _sprintToggle.IsSprintToggled)
             {
                 return true;
