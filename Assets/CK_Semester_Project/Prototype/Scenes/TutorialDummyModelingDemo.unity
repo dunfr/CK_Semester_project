@@ -99704,6 +99704,7 @@ Transform:
   m_Children:
   - {fileID: 575933786}
   - {fileID: 444034326}
+  - {fileID: 350299256}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!64 &190816172
@@ -166263,6 +166264,61 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -5325277050125873056, guid: 24943c520705f5b4c83f92af3108910d, type: 3}
+--- !u!1 &350299255
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 350299256}
+  - component: {fileID: 350299257}
+  m_Layer: 0
+  m_Name: RoomKeyLight_BattleArena
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &350299256
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 350299255}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -18.35, y: 12.72, z: -236.21}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 189398521}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &350299257
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 350299255}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b451f6fb9fbd2b94f80e7f30888e0525, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.Rendering.CharacterLighting::CK.SemesterProject.Rendering.RoomKeyLight
+  _size: {x: 30, y: 12, z: 30}
+  _blendDistance: 3
+  _priority: 0
+  _lightEulerAngles: {x: 60, y: 351.7, z: 0}
+  _color: {r: 0.86, g: 0.95, b: 1, a: 1}
+  _overrideIntensity: 0
+  _intensity: 0.3
+  _lightSource: {fileID: 740396555}
+  _followTarget: 0
+  _minElevation: 28
+  _maxElevation: 60
 --- !u!1001 &351358358
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1197714,7 +1197770,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 153.57007, y: -60.489227}
+  m_AnchoredPosition: {x: 153.57031, y: -60.489258}
   m_SizeDelta: {x: 277, y: 87}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!225 &5270048332125422062
