@@ -44,6 +44,7 @@ Material:
     - _AmbientStrength: 0.95
     - _BacklightHighlightFade: 0.85
     - _BacklightShadeDim: 0.25
+    - _CameraFade: 1
     - _CharacterShadowSlot: -1
     - _Cull: 0
     - _DeepShadeStep: 0.25
@@ -99,6 +100,7 @@ Material:
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _CharacterBrightness: {r: 1, g: 0.35, b: 1.15, a: 0}
+    - _CharacterIndirect: {r: 1, g: 1, b: 1, a: 1}
     - _CharacterKeyColor: {r: 1, g: 1, b: 1, a: 0}
     - _CharacterKeyDirection: {r: 0, g: 1, b: 0, a: 0}
     - _CharacterRimTint: {r: 1, g: 1, b: 1, a: 1}
