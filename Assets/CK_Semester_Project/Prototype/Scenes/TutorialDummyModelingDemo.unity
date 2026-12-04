@@ -38460,6 +38460,7 @@ MonoBehaviour:
   _entryButton: {fileID: 40793653}
   _entryPoints: {fileID: 0}
   _window: {fileID: 1386435561}
+  _windowAnimation: {fileID: 2142013243}
   _points: {fileID: 356339056}
   _closeButton: {fileID: 2105973151}
   _nodes:
@@ -1145335,6 +1145336,9 @@ GameObject:
   - component: {fileID: 2142013238}
   - component: {fileID: 2142013240}
   - component: {fileID: 2142013239}
+  - component: {fileID: 2142013242}
+  - component: {fileID: 2142013241}
+  - component: {fileID: 2142013243}
   m_Layer: 5
   m_Name: Window
   m_TagString: Untagged
@@ -1145409,6 +1145413,82 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2142013237}
   m_CullTransparentMesh: 1
+--- !u!95 &2142013241
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2142013237}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: b454f4a2dd396de499729116922f4609, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 2
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!225 &2142013242
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2142013237}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &2142013243
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2142013237}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 012d25c135012114aaf65e1afb3b2cc0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.UI.Animation::CK.SemesterProject.UIAnimation.UIAnimationPlayer
+  _preset: {fileID: 8293503252682887850, guid: b454f4a2dd396de499729116922f4609, type: 2}
+  _openDelay: 0
+  _closeDelay: 0
+  _followers: []
+  _openStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _openFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _closeFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _hideFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _showStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  _showFinished:
+    m_PersistentCalls:
+      m_Calls: []
+  _animatedOffset: {x: 0, y: 0}
+  _animatedRotation: 0
 --- !u!1001 &2142048012
 PrefabInstance:
   m_ObjectHideFlags: 0

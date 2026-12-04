@@ -3,6 +3,7 @@ using System.Linq;
 using CK.SemesterProject.Battle;
 using CK.SemesterProject.LevelDesign;
 using CK.SemesterProject.UI;
+using CK.SemesterProject.UIAnimation;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -60,6 +61,8 @@ namespace CK.SemesterProject.Tutorial
         [SerializeField] private TMP_Text _entryPoints;
         [SerializeField, Tooltip("어두운 배경과 노드 창의 루트. 닫혀 있으면 비활성")]
         private GameObject _window;
+        [SerializeField, Tooltip("노드 창의 열림·닫힘 애니메이션(TeamPanel·OptionPanel과 같은 것). 비우면 바로 켜고 끈다")]
+        private UIAnimationPlayer _windowAnimation;
         [SerializeField] private TMP_Text _points;
         [SerializeField] private Button _closeButton;
         [SerializeField, Tooltip("BasicSkillEnhancement의 기본 스킬 순서(잔상·각인·망각)와 같은 순서")]
@@ -78,6 +81,10 @@ namespace CK.SemesterProject.Tutorial
         {
             _progress = FindAnyObjectByType<LevelProgress>(FindObjectsInactive.Include);
             _window.SetActive(false);
+            if (_windowAnimation != null)
+            {
+                _windowAnimation.CloseFinished.AddListener(OnWindowCloseFinished);
+            }
             _entryButton.onClick.AddListener(Open);
             _closeButton.onClick.AddListener(Close);
             for (int i = 0; i < _nodes.Length; i++)
@@ -122,6 +129,25 @@ namespace CK.SemesterProject.Tutorial
         private void OnDisable()
         {
             Close();
+            // 필드 HUD가 꺼지며 같이 꺼질 때는 닫힘 애니메이션을 기다리지 않고 바로 치운다.
+            _window.SetActive(false);
+        }
+
+        private void OnDestroy()
+        {
+            if (_windowAnimation != null)
+            {
+                _windowAnimation.CloseFinished.RemoveListener(OnWindowCloseFinished);
+            }
+        }
+
+        // 닫힘 애니메이션이 끝나면 어두운 배경까지 끈다. 닫히는 도중 다시 열었으면 그대로 둔다.
+        private void OnWindowCloseFinished()
+        {
+            if (!IsOpen)
+            {
+                _window.SetActive(false);
+            }
         }
 
         public void Open()
@@ -139,6 +165,11 @@ namespace CK.SemesterProject.Tutorial
             }
             GameCursor.Show();
             _window.SetActive(true);
+            if (_windowAnimation != null)
+            {
+                // 꺼져 있으면 켜면서 열림 애니메이션을 재생하고, 닫히는 중이었으면 다시 연다.
+                _windowAnimation.Open();
+            }
             RefreshNodes();
         }
 
@@ -149,7 +180,15 @@ namespace CK.SemesterProject.Tutorial
                 return;
             }
             IsOpen = false;
-            _window.SetActive(false);
+            if (_windowAnimation != null && _windowAnimation.isActiveAndEnabled && _windowAnimation.Preset != null)
+            {
+                // 닫힘 애니메이션이 끝나면 OnWindowCloseFinished가 배경까지 끈다.
+                _windowAnimation.Close();
+            }
+            else
+            {
+                _window.SetActive(false);
+            }
             Time.timeScale = _savedTimeScale > 0f ? _savedTimeScale : 1f;
             if (_progress != null)
             {
