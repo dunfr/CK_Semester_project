@@ -234,16 +234,21 @@ namespace CK.SemesterProject.SkillSequence
                 bounds = MakeCapsuleBounds(controller.transform, controller.center, controller.radius, controller.height, 1);
                 return true;
             }
-            foreach (CapsuleCollider capsule in target.GetComponentsInChildren<CapsuleCollider>())
+            // 조우 동료 몬스터는 몸 캡슐이 트리거라, 일반 캡슐이 없으면 트리거 캡슐을 몸으로 쓴다.
+            // 건너뛰면 렌더러 대체 계산으로 넘어가 몸 중심이 발밑에 잡힌다(슬래시가 바닥에 깔림).
+            CapsuleCollider[] capsules = target.GetComponentsInChildren<CapsuleCollider>();
+            CapsuleCollider body = System.Array.Find(capsules, capsule => !capsule.isTrigger);
+            if (body == null && capsules.Length > 0)
             {
-                if (!capsule.isTrigger)
-                {
-                    bounds = MakeCapsuleBounds(capsule.transform, capsule.center, capsule.radius, capsule.height, capsule.direction);
-                    return true;
-                }
+                body = capsules[0];
             }
-            bounds = default;
-            return false;
+            if (body == null)
+            {
+                bounds = default;
+                return false;
+            }
+            bounds = MakeCapsuleBounds(body.transform, body.center, body.radius, body.height, body.direction);
+            return true;
         }
 
         private static Bounds MakeCapsuleBounds(Transform owner, Vector3 center, float radius, float height, int direction)
