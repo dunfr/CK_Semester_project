@@ -1,3 +1,4 @@
+using CK.SemesterProject.UIAnimation;
 using System;
 using System.Linq;
 using CK.SemesterProject.Battle;
@@ -41,7 +42,7 @@ namespace CK.SemesterProject.Tutorial
             {
                 BindTarget(target);
             }
-            _pulseStartTime = Time.unscaledTime;
+            _pulseStartTime = UIAnimationTime.Now;
         }
 
         public void UpdateHighlight(Transform target, BattleElement element, bool isVisible, bool applyRendererHighlight)
@@ -55,11 +56,11 @@ namespace CK.SemesterProject.Tutorial
             if (target != _currentTarget)
             {
                 BindTarget(target);
-                _pulseStartTime = Time.unscaledTime;
+                _pulseStartTime = UIAnimationTime.Now;
             }
 
             Color primaryColor = GetElementHighlightColor(element);
-            float elapsed = Time.unscaledTime;
+            float elapsed = UIAnimationTime.Now;
             float pulseAge = Mathf.Max(0f, elapsed - _pulseStartTime);
             float pulseNormalized = Mathf.Clamp01(pulseAge / PulseDuration);
             float clickFlash = 1f - Mathf.SmoothStep(0f, 1f, pulseNormalized);

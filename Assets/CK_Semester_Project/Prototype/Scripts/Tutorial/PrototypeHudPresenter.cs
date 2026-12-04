@@ -346,13 +346,13 @@ namespace CK.SemesterProject.Tutorial
                     ApplyAlpha(1f);
                     return;
                 }
-                _moveElapsed += Time.unscaledDeltaTime;
+                _moveElapsed += UIAnimationTime.DeltaTime;
                 float progress = seconds <= 0f ? 1f : Mathf.Clamp01(_moveElapsed / seconds);
                 Vector2 position = Vector2.Lerp(_moveStart, _moveTarget, Mathf.SmoothStep(0f, 1f, progress));
                 if (_introElapsed >= 0f)
                 {
                     // 전투에 들어가며 생긴 긴 프레임 하나가 등장 연출을 통째로 건너뛰지 않게 한다.
-                    _introElapsed += Mathf.Min(Time.unscaledDeltaTime, MaxIntroStep);
+                    _introElapsed += Mathf.Min(UIAnimationTime.DeltaTime, MaxIntroStep);
                     float duration = _hasShift ? _shiftSeconds : introSeconds;
                     float intro = duration <= 0f ? 1f : Mathf.Clamp01((_introElapsed - _introDelay) / duration);
                     // 빠르게 들어와 끝에서 느려진다.

@@ -127,7 +127,7 @@ namespace CK.SemesterProject.UIAnimation
                 _animator.enabled = true;
             }
             _openWait = 0f;
-            _animator.speed = 1f;
+            _animator.speed = UIAnimationTime.Scale;
             RestorePose();
         }
 
@@ -178,7 +178,7 @@ namespace CK.SemesterProject.UIAnimation
             _openPendingBeforeClose = _openPending;
             _openPending = false;
             _openWait = 0f;
-            _animator.speed = 1f;
+            _animator.speed = UIAnimationTime.Scale;
             foreach (UIAnimationPlayer follower in _followers)
             {
                 if (follower != null)
@@ -205,7 +205,7 @@ namespace CK.SemesterProject.UIAnimation
             _visibilityFinished = false;
             _openPending = false;
             _openWait = 0f;
-            _animator.speed = 1f;
+            _animator.speed = UIAnimationTime.Scale;
             BlockInput();
             bool wasParked = _parked;
             bool animatorWasEnabled = _animator.enabled;
@@ -448,13 +448,18 @@ namespace CK.SemesterProject.UIAnimation
         private void TickWaits()
         {
             // 씬을 불러오며 생긴 긴 프레임 하나가 순차 등장의 지연을 건너뛰지 않게 한다.
-            float elapsed = Mathf.Min(Time.unscaledDeltaTime, MaxWaitStep);
+            float elapsed = Mathf.Min(Time.unscaledDeltaTime, MaxWaitStep) * UIAnimationTime.Scale;
+            // 전투 배속이 바뀌면 재생 중인 애니메이션 속도도 따라간다(등장 대기 중에는 멈춘 모습을 유지한다).
+            if (_openWait <= 0f && !Mathf.Approximately(_animator.speed, UIAnimationTime.Scale))
+            {
+                _animator.speed = UIAnimationTime.Scale;
+            }
             if (_openWait > 0f)
             {
                 _openWait -= elapsed;
                 if (_openWait <= 0f)
                 {
-                    _animator.speed = 1f;
+                    _animator.speed = UIAnimationTime.Scale;
                     BeginOpen();
                 }
             }

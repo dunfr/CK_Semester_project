@@ -1,3 +1,4 @@
+using CK.SemesterProject.UIAnimation;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -132,6 +133,7 @@ namespace CK.SemesterProject.Tutorial
             if (IsPaused)
             {
                 Time.timeScale = 0f;
+                UIAnimationTime.Scale = 1f;
                 return;
             }
             float speed = CurrentSpeed;
@@ -139,6 +141,9 @@ namespace CK.SemesterProject.Tutorial
             {
                 Time.timeScale = speed;
             }
+            // UI 애니메이션은 실제 시간으로 움직이므로 배속을 따로 알려 준다.
+            // 시간이 멈췄거나(Esc 메뉴, 안내 팝업) 슬로모션인 동안에는 UI를 평소 속도로 둔다.
+            UIAnimationTime.Scale = Time.timeScale >= 0.999f ? speed : 1f;
         }
 
         private void ResetToDefault()
@@ -149,6 +154,7 @@ namespace CK.SemesterProject.Tutorial
             _speedIndex = 0;
             _wasInBattle = false;
             _battleIdentity = null;
+            UIAnimationTime.Scale = 1f;
             // 이 기능이 바꿔 둔 시간만 되돌린다(다른 화면이 멈춘 시간은 건드리지 않는다).
             if (wasPaused || (wasFast && Time.timeScale > 1.001f))
             {

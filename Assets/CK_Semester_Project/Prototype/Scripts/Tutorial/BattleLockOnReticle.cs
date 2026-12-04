@@ -1,3 +1,4 @@
+using CK.SemesterProject.UIAnimation;
 using CK.SemesterProject.Battle;
 using UnityEngine;
 
@@ -73,7 +74,7 @@ namespace CK.SemesterProject.Tutorial
             {
                 _target = target;
                 _bodyOffset = TutorialEnemyReticle.MeasureBodyOffset(target);
-                _lockedAt = Time.unscaledTime;
+                _lockedAt = UIAnimationTime.Now;
                 _headBone = FindHeadBone(target);
                 _targetAimHeight = MeasureAimHeight(target);
             }
@@ -84,7 +85,7 @@ namespace CK.SemesterProject.Tutorial
                 float measured = MeasureAimHeight(target);
                 if (measured > _targetAimHeight)
                 {
-                    _targetAimHeight = Mathf.MoveTowards(_targetAimHeight, measured, 2f * Time.unscaledDeltaTime);
+                    _targetAimHeight = Mathf.MoveTowards(_targetAimHeight, measured, 2f * UIAnimationTime.DeltaTime);
                 }
             }
             Camera camera = Camera.main;
@@ -104,7 +105,7 @@ namespace CK.SemesterProject.Tutorial
             }
             Show();
             _reticle.localPosition = new Vector3(local.x, local.y, 0f);
-            _graphic.SetFrame(_diameter, GetTargetColor(), _glow, Time.unscaledTime - _lockedAt);
+            _graphic.SetFrame(_diameter, GetTargetColor(), _glow, UIAnimationTime.Now - _lockedAt);
         }
 
         // 보스는 HP에 따라 속성이 바뀌므로 매 프레임 현재 속성을 따른다.

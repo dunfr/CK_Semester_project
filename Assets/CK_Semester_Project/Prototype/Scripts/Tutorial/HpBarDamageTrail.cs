@@ -1,3 +1,4 @@
+using CK.SemesterProject.UIAnimation;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -91,7 +92,7 @@ namespace CK.SemesterProject.Tutorial
         private void LateUpdate()
         {
             float value = _slider.normalizedValue;
-            float now = Time.unscaledTime;
+            float now = UIAnimationTime.Now;
             if (_trailValue < 0f)
             {
                 _trailValue = value;

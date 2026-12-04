@@ -108,7 +108,7 @@ namespace CK.SemesterProject.Tutorial
         /// 전투 UI가 아직 뜨지 않았거나 막 열리는 중이면 true. 전투 안내 팝업은 이것이 끝난 뒤에 띄운다.
         /// </summary>
         public static bool IsEntryAnimating => s_isEntryPending || s_isCameraReturning
-            || Time.unscaledTime < s_entryShownAt + EntrySettleSeconds;
+            || UIAnimationTime.Now < s_entryShownAt + EntrySettleSeconds;
 
         // 보스 설명을 닫고 카메라가 전투 구도로 돌아가는 동안에도 안내 팝업을 미룬다.
         private static bool s_isCameraReturning;
@@ -225,7 +225,7 @@ namespace CK.SemesterProject.Tutorial
             s_isEntryPending = true;
             _stableFrames = 0;
             _entryAt = -1f;
-            _entryBeganAt = Time.unscaledTime;
+            _entryBeganAt = UIAnimationTime.Now;
             foreach (GameObject panel in _entryPanels)
             {
                 PrototypeHudPresenter.SetActiveIfNeeded(panel, false);
@@ -265,7 +265,7 @@ namespace CK.SemesterProject.Tutorial
             float progress = 0f;
             if (_cameraPhase == 2)
             {
-                _cameraReturnElapsed += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                _cameraReturnElapsed += Mathf.Min(UIAnimationTime.DeltaTime, 0.05f);
                 progress = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(_cameraReturnElapsed / _bossCameraReturnSeconds));
             }
             Vector3 pivot = bossTransform.position + Vector3.up * _bossPivotHeight;
@@ -284,7 +284,7 @@ namespace CK.SemesterProject.Tutorial
             float sway = 0f;
             if (_cameraPhase == 1)
             {
-                _cameraHoldTime += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                _cameraHoldTime += Mathf.Min(UIAnimationTime.DeltaTime, 0.05f);
                 sway = Mathf.Sin(_cameraHoldTime * 0.55f) * _bossCameraSway;
             }
             if (_cameraPhase == 2 && _cameraReturnElapsed >= _bossCameraReturnSeconds)
@@ -391,7 +391,7 @@ namespace CK.SemesterProject.Tutorial
                 return;
             }
             // 진입 화면 전환이 화면을 덮고 있는 동안에는 기다린다. 전환이 다 걷힌 뒤에 켜야 열림 애니메이션이 보인다.
-            if (_battle.IsTransitionPlaying && Time.unscaledTime - _entryBeganAt < MaxTransitionWaitSeconds)
+            if (_battle.IsTransitionPlaying && UIAnimationTime.Now - _entryBeganAt < MaxTransitionWaitSeconds)
             {
                 _stableFrames = 0;
                 return;
@@ -403,9 +403,9 @@ namespace CK.SemesterProject.Tutorial
             }
             if (_entryAt < 0f)
             {
-                _entryAt = Time.unscaledTime + _entryDelay + (StartsWithDescription ? _descriptionDelay : 0f);
+                _entryAt = UIAnimationTime.Now + _entryDelay + (StartsWithDescription ? _descriptionDelay : 0f);
             }
-            if (Time.unscaledTime < _entryAt)
+            if (UIAnimationTime.Now < _entryAt)
             {
                 return;
             }
@@ -429,7 +429,7 @@ namespace CK.SemesterProject.Tutorial
         {
             _isEntryPending = false;
             s_isEntryPending = false;
-            s_entryShownAt = Time.unscaledTime;
+            s_entryShownAt = UIAnimationTime.Now;
             foreach (GameObject panel in _entryPanels)
             {
                 PrototypeHudPresenter.SetShown(panel, true);
@@ -493,11 +493,11 @@ namespace CK.SemesterProject.Tutorial
                     PrototypeHudPresenter.SetActiveIfNeeded(_skillNamePanel, false);
                     PrototypeHudPresenter.SetShown(_skillNamePanel, true);
                     _isSkillNameShown = true;
-                    _skillNameUntil = Time.unscaledTime + _skillNameMinSeconds;
+                    _skillNameUntil = UIAnimationTime.Now + _skillNameMinSeconds;
                 }
             }
             bool isStillActing = isAttack && pending.ActionId == _shownActionId && !isFinished;
-            if (_isSkillNameShown && !isStillActing && Time.unscaledTime >= _skillNameUntil)
+            if (_isSkillNameShown && !isStillActing && UIAnimationTime.Now >= _skillNameUntil)
             {
                 _isSkillNameShown = false;
                 PrototypeHudPresenter.SetShown(_skillNamePanel, false);
@@ -512,11 +512,11 @@ namespace CK.SemesterProject.Tutorial
                 _isBossIntroPending = false;
                 if (_battleInfoPanel != null)
                 {
-                    _bossIntroUntil = Time.unscaledTime + _battleInfoSeconds;
+                    _bossIntroUntil = UIAnimationTime.Now + _battleInfoSeconds;
                     PrototypeHudPresenter.SetShown(_battleInfoPanel, true);
                 }
             }
-            if (_bossIntroUntil >= 0f && (Time.unscaledTime >= _bossIntroUntil || isFinished))
+            if (_bossIntroUntil >= 0f && (UIAnimationTime.Now >= _bossIntroUntil || isFinished))
             {
                 _bossIntroUntil = -1f;
                 PrototypeHudPresenter.SetShown(_battleInfoPanel, false);
@@ -546,7 +546,7 @@ namespace CK.SemesterProject.Tutorial
                 PrototypeHudPresenter.SetActiveIfNeeded(child.gameObject, true);
             }
             PrototypeHudPresenter.SetActiveIfNeeded(_enemyDescriptionPanel, true);
-            _descriptionUntil = _descriptionSeconds > 0f ? Time.unscaledTime + _descriptionSeconds : float.PositiveInfinity;
+            _descriptionUntil = _descriptionSeconds > 0f ? UIAnimationTime.Now + _descriptionSeconds : float.PositiveInfinity;
             _descriptionOffAt = -1f;
             SetMenusHeld(true);
             if (_descriptionBackButton != null)
@@ -557,7 +557,7 @@ namespace CK.SemesterProject.Tutorial
 
         private void UpdateDescription(bool isFinished)
         {
-            if (_descriptionOffAt >= 0f && Time.unscaledTime >= _descriptionOffAt)
+            if (_descriptionOffAt >= 0f && UIAnimationTime.Now >= _descriptionOffAt)
             {
                 // 설명이 다 닫혔다. 이제 전투 UI가 켜지고 전투가 진행된다.
                 _descriptionOffAt = -1f;
@@ -578,7 +578,7 @@ namespace CK.SemesterProject.Tutorial
             Keyboard keyboard = Keyboard.current;
             bool isDismissed = GameInputFocus.HasFocus && keyboard != null
                 && (keyboard.rKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame);
-            if (isDismissed || isFinished || Time.unscaledTime >= _descriptionUntil)
+            if (isDismissed || isFinished || UIAnimationTime.Now >= _descriptionUntil)
             {
                 CloseDescription();
             }
@@ -596,7 +596,7 @@ namespace CK.SemesterProject.Tutorial
             {
                 player.Close();
             }
-            _descriptionOffAt = Time.unscaledTime + DescriptionCloseSeconds;
+            _descriptionOffAt = UIAnimationTime.Now + DescriptionCloseSeconds;
             if (_descriptionBackButton != null)
             {
                 PrototypeHudPresenter.SetShown(_descriptionBackButton.gameObject, false);

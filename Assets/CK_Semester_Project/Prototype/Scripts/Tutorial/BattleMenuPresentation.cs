@@ -1,3 +1,4 @@
+using CK.SemesterProject.UIAnimation;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
@@ -139,7 +140,7 @@ namespace CK.SemesterProject.Tutorial
 
         private void LateUpdate()
         {
-            float now = Time.unscaledTime;
+            float now = UIAnimationTime.Now;
             bool isSkillOpen = IsShown(_skillPanel);
             bool isCommandOpen = IsShown(_commandPanel);
             bool isDetailsOpen = IsShown(_detailsPanel);
@@ -194,7 +195,7 @@ namespace CK.SemesterProject.Tutorial
                 return;
             }
             float target = isSkillOpen ? _dimAlpha : 0f;
-            _dimCurrent = Mathf.MoveTowards(_dimCurrent, target, Time.unscaledDeltaTime * _dimAlpha / _dimSeconds);
+            _dimCurrent = Mathf.MoveTowards(_dimCurrent, target, UIAnimationTime.DeltaTime * _dimAlpha / _dimSeconds);
             SetDim(_dimCurrent);
         }
 

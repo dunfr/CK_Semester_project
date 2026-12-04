@@ -1,3 +1,4 @@
+using CK.SemesterProject.UIAnimation;
 using CK.SemesterProject.UI.Battle;
 using UnityEngine;
 using UnityEngine.UI;
@@ -135,7 +136,7 @@ namespace CK.SemesterProject.Tutorial
                 return;
             }
             float value = _fill.fillAmount;
-            float now = Time.unscaledTime;
+            float now = UIAnimationTime.Now;
             if (_trailValue < 0f)
             {
                 _trailValue = value;
