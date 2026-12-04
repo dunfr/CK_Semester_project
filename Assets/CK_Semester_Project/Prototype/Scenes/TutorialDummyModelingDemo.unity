@@ -744705,6 +744705,7 @@ GameObject:
   - component: {fileID: 1440850501}
   - component: {fileID: 1440850600}
   - component: {fileID: 1440850601}
+  - component: {fileID: 1440850602}
   m_Layer: 0
   m_Name: Tutorial Battle
   m_TagString: Untagged
@@ -745398,6 +745399,23 @@ MonoBehaviour:
   - 2
   - 4
   _speedPrefix: X
+--- !u!114 &1440850602
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1440850436}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca8af5e34b5cc9b42890583c88118f5c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.Tutorial.BattleFog
+  _battle: {fileID: 1440850438}
+  _fogColor: {r: 0.07, g: 0.1, b: 0.22, a: 1}
+  _startDistance: 6
+  _endDistance: 38
+  _fillsSkyWithFog: 1
 --- !u!1001 &1441913960
 PrefabInstance:
   m_ObjectHideFlags: 0
