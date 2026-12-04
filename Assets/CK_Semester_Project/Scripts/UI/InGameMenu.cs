@@ -118,7 +118,7 @@ namespace CK.SemesterProject.UI
             {
                 _paused = true;
                 _savedTimeScale = Time.timeScale;
-                if (_progress != null) _progress.LockControls(this);
+                if (_progress != null) _progress.LockControlsWhileTimeFrozen(this);
                 // 전투 HUD는 Esc·방향키·Enter를 직접 읽으므로 메뉴가 떠 있는 동안 끈다(튜토리얼 팝업과 같은 방식).
                 if (_hud != null && _hud.enabled && _battle != null && _battle.IsInBattle)
                 {

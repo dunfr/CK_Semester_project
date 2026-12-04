@@ -70,6 +70,8 @@ namespace CK.SemesterProject.LevelDesign
 
         private readonly List<LevelInteractable> _candidates = new List<LevelInteractable>();
         private readonly HashSet<object> _lockOwners = new HashSet<object>();
+        // 시간을 멈추는 화면(Esc 메뉴, 스킬 강화 창)의 잠금. 필드 몬스터 AI는 끄지 않는다.
+        private readonly HashSet<object> _timeFrozenLockOwners = new HashSet<object>();
         private float _feedbackUntil;
         private Coroutine _focusRoutine;
         private CinemachineBrain _focusBrain;
@@ -90,6 +92,8 @@ namespace CK.SemesterProject.LevelDesign
         public Transform ObjectiveTarget { get; private set; }
         public bool HasCardKey { get; private set; }
         public bool IsControlLocked => _lockOwners.Count > 0;
+        /// <summary>필드 몬스터 AI까지 꺼야 하는 잠금(컷신·연출)이 걸려 있으면 true. 시간을 멈추는 화면의 잠금은 세지 않는다.</summary>
+        public bool PausesFieldEnemies => _lockOwners.Count > _timeFrozenLockOwners.Count;
         public bool IsInBattle => _battle != null && _battle.IsInBattle;
         /// <summary>FocusCamera가 지정 지점으로 들어가고 플레이 카메라로 돌아오는 블렌드 시간(초).</summary>
         public float FocusBlendSeconds => _focusBlendSeconds;
@@ -163,8 +167,20 @@ namespace CK.SemesterProject.LevelDesign
             }
         }
 
+        /// <summary>
+        /// 시간을 멈추는 화면(Esc 메뉴, 스킬 강화 창)용 잠금. 플레이어 조작만 막고 필드 몬스터 AI는 끄지 않는다.
+        /// 시간이 멈춰 있어 몬스터는 어차피 움직이지 않는다. AI를 껐다 켜면 순찰 상태로 처음부터 다시 시작해서
+        /// 화면을 닫은 직후 몬스터가 잠깐 기본 자세로 섰다가 다시 움직이는 문제가 생긴다.
+        /// </summary>
+        public void LockControlsWhileTimeFrozen(object owner)
+        {
+            _timeFrozenLockOwners.Add(owner);
+            LockControls(owner);
+        }
+
         public void UnlockControls(object owner)
         {
+            _timeFrozenLockOwners.Remove(owner);
             if (_lockOwners.Remove(owner))
             {
                 ApplyControlLock();
@@ -370,7 +386,7 @@ namespace CK.SemesterProject.LevelDesign
             _movement.enabled = !IsControlLocked;
             if (_battle != null)
             {
-                _battle.SetEnemiesCutscenePaused(IsControlLocked);
+                _battle.SetEnemiesCutscenePaused(PausesFieldEnemies);
             }
         }
 

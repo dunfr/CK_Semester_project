@@ -135,7 +135,7 @@ namespace CK.SemesterProject.Tutorial
             Time.timeScale = 0f;
             if (_progress != null)
             {
-                _progress.LockControls(this);
+                _progress.LockControlsWhileTimeFrozen(this);
             }
             GameCursor.Show();
             _window.SetActive(true);

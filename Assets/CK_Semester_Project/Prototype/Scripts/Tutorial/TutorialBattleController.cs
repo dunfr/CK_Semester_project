@@ -2834,7 +2834,10 @@ namespace CK.SemesterProject.Tutorial
                 return;
             }
             // 컷신과 연출 잠금은 따로 끝나므로, 한쪽이 끝나도 다른 쪽이 남아 있으면 계속 멈춰 둔다.
-            isPaused |= IsFieldEventPlaying();
+            // Esc 메뉴·스킬 강화 창처럼 시간을 멈추는 화면의 잠금은 몬스터 AI를 끄지 않는다(껐다 켜면 순찰이 처음부터 다시 시작된다).
+            bool isFieldEvent = IsFieldEventPlaying();
+            isPaused |= isFieldEvent && (_levelProgress == null || _levelProgress.PausesFieldEnemies
+                || LevelDesign.CutsceneDialogueView.IsShowing || LevelDesign.CutscenePreset.IsAnyCutscenePlaying);
             SetEnemiesPaused(isPaused);
             if (isPaused)
             {
