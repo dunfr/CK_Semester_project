@@ -315,7 +315,7 @@ namespace CK.SemesterProject.UIAnimation
 
             if (_submitWait > 0f)
             {
-                _submitWait -= UIAnimationTime.DeltaTime;
+                _submitWait -= Time.unscaledDeltaTime * UIAnimationTime.Scale;
                 if (_submitWait <= 0f && !_player.IsClosing)
                 {
                     PlayEffect(IsHighlighted ? UIPointerEffect.Hover : UIPointerEffect.Exit);
@@ -328,7 +328,7 @@ namespace CK.SemesterProject.UIAnimation
         {
             if (_effect != null)
             {
-                _effectElapsed += UIAnimationTime.DeltaTime;
+                _effectElapsed += Time.unscaledDeltaTime * UIAnimationTime.Scale;
                 float t = Mathf.Clamp01(_effectElapsed / _effect.Duration);
                 UIVector2Track scale = _effect.Scale;
                 UIVector2Track offset = _effect.Offset;

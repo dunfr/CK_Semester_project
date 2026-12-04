@@ -12,6 +12,7 @@ namespace CK.SemesterProject.UIAnimation
         private static float s_scale = 1f;
         private static float s_now;
         private static float s_lastRealTime = -1f;
+        private static bool s_isFrozen;
 
         /// <summary>UI 애니메이션 배율. 1이 평소 속도.</summary>
         public static float Scale
@@ -25,8 +26,23 @@ namespace CK.SemesterProject.UIAnimation
             }
         }
 
+        /// <summary>
+        /// true인 동안 아래 시계(DeltaTime, Now)가 멈춘다. 전투 일시정지 버튼이 켠다.
+        /// 조준 표시·타겟 강조·HP 잔상처럼 전투 화면에 붙은 연출을 멈추는 데 쓰고,
+        /// 버튼 호버 같은 UI 애니메이션(Scale)은 멈추지 않는다(일시정지를 풀 버튼은 계속 반응해야 한다).
+        /// </summary>
+        public static bool IsFrozen
+        {
+            get => s_isFrozen;
+            set
+            {
+                Advance();
+                s_isFrozen = value;
+            }
+        }
+
         /// <summary>배율이 곱해진 이번 프레임 시간. Time.unscaledDeltaTime 대신 쓴다.</summary>
-        public static float DeltaTime => Time.unscaledDeltaTime * s_scale;
+        public static float DeltaTime => s_isFrozen ? 0f : Time.unscaledDeltaTime * s_scale;
 
         /// <summary>배율이 곱해져 흐르는 시계. Time.unscaledTime 대신 쓴다(같은 시계끼리만 비교한다).</summary>
         public static float Now
@@ -47,7 +63,7 @@ namespace CK.SemesterProject.UIAnimation
             }
             else
             {
-                s_now += (realTime - s_lastRealTime) * s_scale;
+                s_now += s_isFrozen ? 0f : (realTime - s_lastRealTime) * s_scale;
             }
             s_lastRealTime = realTime;
         }
@@ -57,6 +73,7 @@ namespace CK.SemesterProject.UIAnimation
         private static void ResetOnLoad()
         {
             s_scale = 1f;
+            s_isFrozen = false;
             s_now = 0f;
             s_lastRealTime = -1f;
         }

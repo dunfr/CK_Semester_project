@@ -93,6 +93,7 @@ namespace CK.SemesterProject.Tutorial
                 return;
             }
             IsPaused = !IsPaused;
+            UIAnimationTime.IsFrozen = IsPaused;
             RefreshVisuals();
             if (IsPaused)
             {
@@ -134,6 +135,7 @@ namespace CK.SemesterProject.Tutorial
             {
                 Time.timeScale = 0f;
                 UIAnimationTime.Scale = 1f;
+                UIAnimationTime.IsFrozen = true;
                 return;
             }
             float speed = CurrentSpeed;
@@ -155,6 +157,7 @@ namespace CK.SemesterProject.Tutorial
             _wasInBattle = false;
             _battleIdentity = null;
             UIAnimationTime.Scale = 1f;
+            UIAnimationTime.IsFrozen = false;
             // 이 기능이 바꿔 둔 시간만 되돌린다(다른 화면이 멈춘 시간은 건드리지 않는다).
             if (wasPaused || (wasFast && Time.timeScale > 1.001f))
             {
