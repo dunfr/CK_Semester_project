@@ -36,7 +36,7 @@ CBUFFER_START(UnityPerMaterial)
     half _DepthRimWidth, _DepthRimThreshold, _DepthRimStrength, _DepthRimShadowFade;
     half _ShadeEdgeSaturation, _ShadeEdgeHardness, _BacklightShadeDim, _BacklightHighlightFade;
     half _OutlineDarkWiden, _OutlineShadeWiden, _OutlineUseThickness, _OutlineThinScale;
-    half _OutlineMinScale, _OutlineMaxScale;
+    half _OutlineMinScale, _OutlineMaxScale, _OutlineFarDistance;
     // CharacterLighting 컴포넌트가 렌더러별로 채운다. x 기준 광량, y 최소, z 최대, w 반응 정도.
     half4 _CharacterBrightness;
     // 구역/보스 연출용 림 색조. rgb 색, a 세기 배율.
@@ -401,7 +401,7 @@ half4 FuchsiaFrag(Varyings i)
     return half4(color, 1);
 }
 
-// 뒷면 확장 외곽선. 시선 거리에 비례해 화면에서 거의 일정한 굵기를 유지하고,
+// 뒷면 확장 외곽선. 가까운 거리(_OutlineFarDistance까지)에서는 시선 거리에 비례해 화면에서 거의 일정한 굵기를 유지하고,
 // 법선의 z를 눌러 정면 쪽 면에 선이 비쳐 나오지 않게 한다.
 struct OutlineAttributes
 {
@@ -441,7 +441,11 @@ OutlineVaryings OutlineVert(OutlineAttributes v)
     widthScale = clamp(widthScale, _OutlineMinScale, _OutlineMaxScale);
 
     // _OutlineWidth 1 ≈ 시야각 60도, 1080p에서 약 1픽셀
-    float width = _OutlineWidth * widthScale * .00107 * clamp(distanceScale, .35, 8.0);
+    // _OutlineFarDistance(시야각 60도 기준 m)까지는 화면에서 같은 굵기를 유지하고, 그보다 멀어지면 선도 캐릭터와 같은 비율로 가늘어진다.
+    // 예전에는 8m까지 같은 굵기라서, 전투 카메라 거리의 작은 캐릭터에서 머리카락·속눈썹 선만 굵게 남아 얼굴을 덮었다.
+    // 이 속성이 없는 재질(값 0)은 예전 한계(8)를 쓴다.
+    float farScale = _OutlineFarDistance > .01 ? _OutlineFarDistance : 8.0;
+    float width = _OutlineWidth * widthScale * .00107 * clamp(distanceScale, min(.35, farScale), farScale);
     positionVS += normalize(normalVS) * width;
     positionVS.z -= _OutlineZOffset * .01;
     o.positionCS = _OutlineWidth > .001 ? TransformWViewToHClip(positionVS) : float4(0, 0, 0, 0);

@@ -67,6 +67,7 @@ Shader "Semester/Fuchsia/Cloth Toon"
         _OutlineThinScale("Outline: width at thinnest part", Range(0,1)) = .25
         _OutlineMinScale("Outline: min width scale", Range(0,1)) = .2
         _OutlineMaxScale("Outline: max width scale", Range(1,4)) = 3
+        _OutlineFarDistance("Outline: same screen width up to this distance (m at 60 FOV), thinner beyond", Range(.5,8)) = 3
         [Header(Silhouette Rim)]
         [HDR] _DepthRimColor("Rim color", Color) = (1,.96,1,1)
         _DepthRimStrength("Rim strength", Range(0,1)) = .6
