@@ -14,8 +14,10 @@ namespace CK.SemesterProject.UI
         [SerializeField] private UnityEngine.UI.Slider _sfxVolume;
         [SerializeField] private TMP_Dropdown _resolution;
         [Header("안티앨리어싱 (라디오 버튼, 셋 다 비워 두면 쓰지 않는다)")]
-        [SerializeField] private UnityEngine.UI.Toggle _antiAliasingSmaa;
         [SerializeField] private UnityEngine.UI.Toggle _antiAliasingFsr2;
+        [Tooltip("FSR 2보다 품질이 높은 방식(슈퍼샘플링). FSR 2 버튼의 오른쪽에 둔다.")]
+        [UnityEngine.Serialization.FormerlySerializedAs("_antiAliasingSmaa")]
+        [SerializeField] private UnityEngine.UI.Toggle _antiAliasingSuperSampling;
         [SerializeField] private UnityEngine.UI.Toggle _antiAliasingOff;
         [SerializeField] private Color _antiAliasingSelectedText = Color.black;
         [SerializeField] private Color _antiAliasingNormalText = new Color(1f, 1f, 1f, 0.8f);
@@ -26,7 +28,7 @@ namespace CK.SemesterProject.UI
         [Tooltip("마우스 감도 단계(1~100)를 숫자로 보여 줄 글자. 비워 두면 숫자는 보여 주지 않는다.")]
         [SerializeField] private TMP_Text _mouseSensitivityValue;
 
-        private bool HasAntiAliasing => _antiAliasingSmaa != null && _antiAliasingFsr2 != null && _antiAliasingOff != null;
+        private bool HasAntiAliasing => _antiAliasingSuperSampling != null && _antiAliasingFsr2 != null && _antiAliasingOff != null;
 
         private void OnEnable()
         {
@@ -58,8 +60,8 @@ namespace CK.SemesterProject.UI
             if (HasAntiAliasing)
             {
                 RefreshAntiAliasing();
-                _antiAliasingSmaa.onValueChanged.AddListener(OnSmaaToggled);
                 _antiAliasingFsr2.onValueChanged.AddListener(OnFsr2Toggled);
+                _antiAliasingSuperSampling.onValueChanged.AddListener(OnSuperSamplingToggled);
                 _antiAliasingOff.onValueChanged.AddListener(OnOffToggled);
             }
 
@@ -90,14 +92,13 @@ namespace CK.SemesterProject.UI
         // 지금 적용 중인 방식에 맞춰 세 버튼의 선택 상태와 글자색을 맞춘다.
         private void RefreshAntiAliasing()
         {
-            // 저장된 방식을 이 기기에서 못 쓰면 실제로 적용 중인 방식을 보여 준다.
+            // FSR 2를 못 쓰는 기기에서도 FSR 2 항목은 고를 수 있다(URP TAA가 대신 돈다).
             AntiAliasingMode mode = AntiAliasingSettings.AppliedMode;
-            _antiAliasingFsr2.interactable = AntiAliasingSettings.IsSupported(AntiAliasingMode.Fsr2);
-            _antiAliasingSmaa.SetIsOnWithoutNotify(mode == AntiAliasingMode.Smaa);
             _antiAliasingFsr2.SetIsOnWithoutNotify(mode == AntiAliasingMode.Fsr2);
+            _antiAliasingSuperSampling.SetIsOnWithoutNotify(mode == AntiAliasingMode.SuperSampling);
             _antiAliasingOff.SetIsOnWithoutNotify(mode == AntiAliasingMode.Off);
-            RefreshAntiAliasingText(_antiAliasingSmaa);
             RefreshAntiAliasingText(_antiAliasingFsr2);
+            RefreshAntiAliasingText(_antiAliasingSuperSampling);
             RefreshAntiAliasingText(_antiAliasingOff);
         }
 
@@ -110,8 +111,8 @@ namespace CK.SemesterProject.UI
                 : _antiAliasingNormalText;
         }
 
-        private void OnSmaaToggled(bool isOn) => OnAntiAliasingToggled(AntiAliasingMode.Smaa, isOn);
         private void OnFsr2Toggled(bool isOn) => OnAntiAliasingToggled(AntiAliasingMode.Fsr2, isOn);
+        private void OnSuperSamplingToggled(bool isOn) => OnAntiAliasingToggled(AntiAliasingMode.SuperSampling, isOn);
         private void OnOffToggled(bool isOn) => OnAntiAliasingToggled(AntiAliasingMode.Off, isOn);
 
         private void OnAntiAliasingToggled(AntiAliasingMode mode, bool isOn)
@@ -129,8 +130,8 @@ namespace CK.SemesterProject.UI
             if (_bgmVolume != null) _bgmVolume.onValueChanged.RemoveListener(GameAudioSettings.SetBgmVolume);
             if (_sfxVolume != null) _sfxVolume.onValueChanged.RemoveListener(GameAudioSettings.SetSfxVolume);
             if (_resolution != null) _resolution.onValueChanged.RemoveListener(GameResolutionSettings.SetResolutionIndex);
-            if (_antiAliasingSmaa != null) _antiAliasingSmaa.onValueChanged.RemoveListener(OnSmaaToggled);
             if (_antiAliasingFsr2 != null) _antiAliasingFsr2.onValueChanged.RemoveListener(OnFsr2Toggled);
+            if (_antiAliasingSuperSampling != null) _antiAliasingSuperSampling.onValueChanged.RemoveListener(OnSuperSamplingToggled);
             if (_antiAliasingOff != null) _antiAliasingOff.onValueChanged.RemoveListener(OnOffToggled);
             if (_mouseSensitivity != null) _mouseSensitivity.onValueChanged.RemoveListener(OnMouseSensitivityChanged);
             if (Application.isPlaying) PlayerPrefs.Save();

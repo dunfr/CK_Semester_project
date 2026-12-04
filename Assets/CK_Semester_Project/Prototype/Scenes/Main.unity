@@ -4802,7 +4802,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: SMAA
+  m_text: SSAA
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9b9a5e02ddb06704bac269067fc76fcd, type: 2}
   m_sharedMaterial: {fileID: 4891845116382998232, guid: 9b9a5e02ddb06704bac269067fc76fcd, type: 2}
@@ -8058,8 +8058,8 @@ MonoBehaviour:
   _bgmVolume: {fileID: 1337330313}
   _sfxVolume: {fileID: 967539428}
   _resolution: {fileID: 114458824}
-  _antiAliasingSmaa: {fileID: 2089313380}
   _antiAliasingFsr2: {fileID: 1909327526}
+  _antiAliasingSuperSampling: {fileID: 2089313380}
   _antiAliasingOff: {fileID: 507077067}
   _antiAliasingSelectedText: {r: 1, g: 1, b: 1, a: 1}
   _antiAliasingNormalText: {r: 1, g: 1, b: 1, a: 1}
@@ -16171,8 +16171,8 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1876139086}
-  - {fileID: 2089313379}
   - {fileID: 1909327525}
+  - {fileID: 2089313379}
   - {fileID: 507077066}
   m_Father: {fileID: 731030533}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -19420,7 +19420,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -66.533325, y: -15.5}
+  m_AnchoredPosition: {x: -208.2, y: -15.5}
   m_SizeDelta: {x: 131.66667, y: 18}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &1909327526
@@ -19470,7 +19470,7 @@ MonoBehaviour:
   onValueChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_IsOn: 0
+  m_IsOn: 1
 --- !u!1 &1916883596
 GameObject:
   m_ObjectHideFlags: 0
@@ -21259,7 +21259,7 @@ GameObject:
   - component: {fileID: 2089313379}
   - component: {fileID: 2089313380}
   m_Layer: 5
-  m_Name: Smaa
+  m_Name: SuperSampling
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21283,7 +21283,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -208.2, y: -15.5}
+  m_AnchoredPosition: {x: -66.533325, y: -15.5}
   m_SizeDelta: {x: 131.66667, y: 18}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &2089313380
@@ -21333,7 +21333,7 @@ MonoBehaviour:
   onValueChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_IsOn: 1
+  m_IsOn: 0
 --- !u!1 &2092527862
 GameObject:
   m_ObjectHideFlags: 0

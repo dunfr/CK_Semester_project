@@ -13,11 +13,16 @@ namespace CK.SemesterProject.Rendering
     //   AntiAliasingSettings.IsSupported(AntiAliasingMode.Fsr2)  // 이 기기에서 고를 수 있는지(항목을 비활성화할 때)
     //   AntiAliasingSettings.ModeChanged += OnModeChanged;       // 값이 바뀔 때 UI를 갱신하려면
     //
-    // SMAA와 끄기는 카메라의 URP 안티앨리어싱 값으로 적용한다.
-    // FSR 2는 URP 에셋의 업스케일 필터를 FSR 2로 돌려 적용한다(렌더 스케일 100%에서는 해상도를 낮추지 않고 다듬기만 한다).
+    // FSR 2(기본값)는 URP 에셋의 업스케일 필터를 FSR 2로 돌려 적용한다(렌더 스케일 100%에서는 해상도를 낮추지 않고 다듬기만 한다).
+    // 슈퍼샘플링은 화면을 SuperSamplingScale배 해상도로 그린 뒤 줄여서 보여 주고, 그 위에 URP TAA(최고 품질)를 건다.
+    // 그리는 픽셀이 늘어나는 만큼 FSR 2보다 선명하고 프레임은 낮아진다.
+    // 끄기는 카메라의 URP 안티앨리어싱을 끈다.
     public static class AntiAliasingSettings
     {
-        public const AntiAliasingMode DefaultMode = AntiAliasingMode.Smaa;
+        public const AntiAliasingMode DefaultMode = AntiAliasingMode.Fsr2;
+
+        // 슈퍼샘플링에서 화면을 그리는 해상도 배율(가로·세로 각각). 1.5면 픽셀 수는 2.25배다. URP의 상한은 2다.
+        public const float SuperSamplingScale = 1.5f;
 
         // URP 에셋에 고르는 FSR 2 업스케일러의 이름(Unity 쪽 등록 이름과 같아야 한다).
         public const string Fsr2UpscalerName = "FSR2 (IUpscaler)";
@@ -35,6 +40,9 @@ namespace CK.SemesterProject.Rendering
         // FSR 2를 켜느라 바꾼 URP 에셋의 원래 업스케일 필터(끄거나 게임을 끝낼 때 되돌린다).
         private static readonly Dictionary<UniversalRenderPipelineAsset, UpscalingFilterSelection> s_OriginalFilters =
             new Dictionary<UniversalRenderPipelineAsset, UpscalingFilterSelection>();
+        // 슈퍼샘플링을 켜느라 바꾼 URP 에셋의 원래 렌더 스케일(다른 방식을 고르거나 게임을 끝낼 때 되돌린다).
+        private static readonly Dictionary<UniversalRenderPipelineAsset, float> s_OriginalRenderScales =
+            new Dictionary<UniversalRenderPipelineAsset, float>();
 
         // 플레이어가 고른 방식. 바꾸면 바로 적용하고 저장한다.
         public static AntiAliasingMode Mode
@@ -47,13 +55,23 @@ namespace CK.SemesterProject.Rendering
             set => SetMode(value, true);
         }
 
-        // 지금 실제로 적용되는 방식. FSR 2를 골랐지만 이 기기가 지원하지 않으면 SMAA다.
+        // 지금 고른 방식. FSR 2를 골랐지만 이 기기가 지원하지 않으면 IsFsr2Fallback이 true이고 URP TAA가 대신 돈다.
         public static AntiAliasingMode AppliedMode
         {
             get
             {
                 EnsureLoaded();
-                return s_Mode == AntiAliasingMode.Fsr2 && !IsSupported(AntiAliasingMode.Fsr2) ? AntiAliasingMode.Smaa : s_Mode;
+                return s_Mode;
+            }
+        }
+
+        // FSR 2를 골랐지만 이 기기·URP 에셋에서 쓸 수 없어 URP TAA로 대신하고 있는지.
+        public static bool IsFsr2Fallback
+        {
+            get
+            {
+                EnsureLoaded();
+                return s_Mode == AntiAliasingMode.Fsr2 && !IsSupported(AntiAliasingMode.Fsr2);
             }
         }
 
@@ -158,23 +176,28 @@ namespace CK.SemesterProject.Rendering
             // 품질 단계가 바뀌어 URP 에셋이 달라졌을 수 있으므로 에셋 쪽도 매번 확인한다(값이 같으면 아무것도 하지 않는다).
             ApplyToPipeline();
 
-            AntiAliasingMode applied = AppliedMode;
             // FSR 2는 스스로 다듬으므로 카메라 쪽 안티앨리어싱은 끈다.
-            AntialiasingMode cameraMode = applied == AntiAliasingMode.Smaa
-                ? AntialiasingMode.SubpixelMorphologicalAntiAliasing
-                : AntialiasingMode.None;
+            // 슈퍼샘플링, 그리고 FSR 2를 못 쓰는 기기의 대체 방식은 URP TAA를 쓴다.
+            bool isSuperSampling = s_Mode == AntiAliasingMode.SuperSampling;
+            bool usesTaa = isSuperSampling || IsFsr2Fallback;
+            AntialiasingMode cameraMode = usesTaa ? AntialiasingMode.TemporalAntiAliasing : AntialiasingMode.None;
             if (data.antialiasing != cameraMode)
             {
                 data.antialiasing = cameraMode;
             }
 
-            if (applied == AntiAliasingMode.Smaa && data.antialiasingQuality != AntialiasingQuality.High)
+            if (usesTaa)
             {
-                data.antialiasingQuality = AntialiasingQuality.High;
+                TemporalAAQuality quality = isSuperSampling ? TemporalAAQuality.VeryHigh : TemporalAAQuality.High;
+                if (data.taaSettings.quality != quality)
+                {
+                    data.taaSettings.quality = quality;
+                }
             }
         }
 
-        // FSR 2를 쓸 때만 URP 에셋의 업스케일 필터를 FSR 2로 바꾸고, 아니면 원래 값으로 되돌린다.
+        // FSR 2를 쓸 때만 URP 에셋의 업스케일 필터를 FSR 2로 바꾸고, 슈퍼샘플링일 때만 렌더 스케일을 올린다.
+        // 그 밖에는 원래 값으로 되돌린다.
         private static void ApplyToPipeline()
         {
             UniversalRenderPipelineAsset asset = UniversalRenderPipeline.asset;
@@ -182,6 +205,8 @@ namespace CK.SemesterProject.Rendering
             {
                 return;
             }
+
+            ApplyRenderScale(asset);
 
 #if ENABLE_UPSCALER_FRAMEWORK
             bool wantFsr2 = s_Mode == AntiAliasingMode.Fsr2;
@@ -203,10 +228,34 @@ namespace CK.SemesterProject.Rendering
             if (wantFsr2 && !s_WarnedFsr2Fallback)
             {
                 s_WarnedFsr2Fallback = true;
-                Debug.LogWarning("[AntiAliasing] 이 기기 또는 현재 URP 에셋에서는 FSR 2를 쓸 수 없어 SMAA로 대신합니다.");
+                Debug.LogWarning("[AntiAliasing] 이 기기 또는 현재 URP 에셋에서는 FSR 2를 쓸 수 없어 URP TAA로 대신합니다.");
             }
 #endif
             RestoreAsset(asset);
+        }
+
+        private static void ApplyRenderScale(UniversalRenderPipelineAsset asset)
+        {
+            if (s_Mode == AntiAliasingMode.SuperSampling)
+            {
+                if (!Mathf.Approximately(asset.renderScale, SuperSamplingScale))
+                {
+                    if (!s_OriginalRenderScales.ContainsKey(asset))
+                    {
+                        s_OriginalRenderScales[asset] = asset.renderScale;
+                    }
+
+                    asset.renderScale = SuperSamplingScale;
+                }
+
+                return;
+            }
+
+            if (s_OriginalRenderScales.TryGetValue(asset, out float original))
+            {
+                asset.renderScale = original;
+                s_OriginalRenderScales.Remove(asset);
+            }
         }
 
         private static void RestoreAsset(UniversalRenderPipelineAsset asset)
@@ -220,7 +269,7 @@ namespace CK.SemesterProject.Rendering
             else if (asset.upscalingFilter == UpscalingFilterSelection.IUpscaler)
             {
                 // 원래 값을 기억하지 못한 채 FSR 2 필터가 남아 있는 경우(플레이 중 스크립트가 다시 컴파일되면 기억이 지워진다).
-                // 그대로 두면 SMAA나 끄기를 골라도 FSR 2가 계속 돈다. 이 프로젝트의 URP 에셋 기본값인 자동으로 돌린다.
+                // 그대로 두면 슈퍼샘플링이나 끄기를 골라도 FSR 2가 계속 돈다. 이 프로젝트의 URP 에셋 기본값인 자동으로 돌린다.
                 asset.upscalingFilter = UpscalingFilterSelection.Auto;
             }
 #endif
@@ -238,6 +287,16 @@ namespace CK.SemesterProject.Rendering
             }
 
             s_OriginalFilters.Clear();
+
+            foreach (KeyValuePair<UniversalRenderPipelineAsset, float> pair in s_OriginalRenderScales)
+            {
+                if (pair.Key != null)
+                {
+                    pair.Key.renderScale = pair.Value;
+                }
+            }
+
+            s_OriginalRenderScales.Clear();
         }
 
 #if UNITY_EDITOR
