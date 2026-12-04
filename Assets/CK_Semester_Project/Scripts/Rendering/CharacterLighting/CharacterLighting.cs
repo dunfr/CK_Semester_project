@@ -20,7 +20,8 @@ namespace CK.SemesterProject.Rendering
         private static readonly int StyleNormalStrengthId = Shader.PropertyToID("_StyleNormalStrength");
 
         // 캐릭터 자기 그림자 맵(CharacterSelfShadowFeature)의 칸 수. 칸이 없는 캐릭터는 자기 그림자 없이 그린다.
-        public const int MaxShadowSlots = 4;
+        // 바꾸면 FuchsiaToonCommon.hlsl의 FUCHSIA_CHAR_SHADOW_SLOTS도 같이 바꾼다.
+        public const int MaxShadowSlots = 8;
         private static readonly List<CharacterLighting> ActiveList = new List<CharacterLighting>();
         public static IReadOnlyList<CharacterLighting> Active => ActiveList;
 
@@ -74,7 +75,7 @@ namespace CK.SemesterProject.Rendering
         public CharacterLightState CurrentState => _current;
         public IReadOnlyList<Renderer> Renderers => _renderers;
 
-        // 자기 그림자 맵 칸 번호(0~3). -1이면 칸이 없다. 활성화된 순서대로 배정한다.
+        // 자기 그림자 맵 칸 번호(0~MaxShadowSlots-1). -1이면 칸이 없다. 활성화된 순서대로 배정한다.
         public int ShadowSlot
         {
             get

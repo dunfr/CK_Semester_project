@@ -71,10 +71,12 @@ void FuchsiaCameraFadeClip(float4 positionCS)
     clip(_CameraFade - (bayer[pixel.y * 4 + pixel.x] + .5) / 16.0);
 }
 
-// CharacterSelfShadowFeature가 채우는 캐릭터 자기 그림자 맵(칸 4개 가로 배치, 광원 쪽에서 잰 0~1 깊이).
+// CharacterSelfShadowFeature가 채우는 캐릭터 자기 그림자 맵(칸 FUCHSIA_CHAR_SHADOW_SLOTS개 가로 배치, 광원 쪽에서 잰 0~1 깊이).
+// 칸 수는 CharacterLighting.MaxShadowSlots와 같아야 한다.
+#define FUCHSIA_CHAR_SHADOW_SLOTS 8
 TEXTURE2D_FLOAT(_FuchsiaCharShadowMap);
-float4x4 _FuchsiaCharShadowMatrices[4];
-float4 _FuchsiaCharShadowDepthScale[4];
+float4x4 _FuchsiaCharShadowMatrices[FUCHSIA_CHAR_SHADOW_SLOTS];
+float4 _FuchsiaCharShadowDepthScale[FUCHSIA_CHAR_SHADOW_SLOTS];
 float4 _FuchsiaCharShadowParams;
 float4x4 _FuchsiaCharShadowRender;
 
@@ -84,7 +86,7 @@ float4x4 _FuchsiaCharShadowRender;
 half FuchsiaSelfShadow(float3 positionWS, half3 normalWS, half3 lightDirection)
 {
     int slot = (int)round(_CharacterShadowSlot);
-    if (_FuchsiaCharShadowParams.x < .5 || slot < 0 || slot > 3 || _SelfShadowStrength <= .001h)
+    if (_FuchsiaCharShadowParams.x < .5 || slot < 0 || slot >= FUCHSIA_CHAR_SHADOW_SLOTS || _SelfShadowStrength <= .001h)
     {
         return 1;
     }
