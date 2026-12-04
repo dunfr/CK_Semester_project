@@ -1213,7 +1213,12 @@ namespace CK.SemesterProject.Tutorial
                     yield return new WaitForSeconds(recoverSeconds);
                 }
                 EndFieldStrike();
-                _movement.ReplayStateAnimation();
+                // 공격 모션을 재생했을 때만 이동 모션으로 되돌린다. 모션이 없으면 이동 모션이 끊긴 적이 없으므로,
+                // 다시 틀면 걷기·달리기가 클릭할 때마다 처음부터 재생된다.
+                if (hasMotion)
+                {
+                    _movement.ReplayStateAnimation();
+                }
                 yield break;
             }
             PlayFieldStrikeSound(_fieldStrikeHitClip);
