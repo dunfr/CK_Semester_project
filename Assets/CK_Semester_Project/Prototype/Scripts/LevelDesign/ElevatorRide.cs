@@ -19,8 +19,10 @@ namespace CK.SemesterProject.LevelDesign
         private float _travelHeight = -55f;
         [SerializeField, Min(0.1f), Tooltip("운행 시간(초)")]
         private float _travelSeconds = 7f;
-        [SerializeField, Min(1f), Tooltip("층 표시가 바뀌는 높이 간격(m)")]
-        private float _floorHeight = 5f;
+        [SerializeField, Tooltip("출발하는 층. 시작 캡슐방이 있는 층이다. 0 이하는 지하(0 = B1).")]
+        private int _departureFloor = 4;
+        [SerializeField, Tooltip("도착하는 층. 0 이하는 지하(0 = B1). 운행 중 층 표시는 출발 층에서 도착 층까지 고르게 바뀐다.")]
+        private int _arrivalFloor = 1;
         [SerializeField, Min(0f), Tooltip("출발·도착할 때 화면이 아래로 덜컹 꺼지는 깊이(m)")]
         private float _joltDepth = 0.12f;
         [SerializeField, Min(0.05f), Tooltip("덜컹 한 번이 끝나는 시간(초)")]
@@ -127,6 +129,8 @@ namespace CK.SemesterProject.LevelDesign
                 _departureDoor.Open();
             }
             Progress.Battle.SetRespawnPoint(player.position);
+            // 화면의 장소 배너에 붙는 층 표기도 도착 층으로 바꾼다.
+            Progress.SetFloor(GetFloorLabel(_arrivalFloor));
             Progress.UnlockControls(this);
             Progress.SetObjective("복도 구역 통과", _objectiveTarget);
             _isMoving = false;
@@ -145,7 +149,7 @@ namespace CK.SemesterProject.LevelDesign
                 _departureDoor.Translate(offset - _doorOffset);
                 _doorOffset = offset;
             }
-            SetFloorDisplays(Mathf.Abs(_travelHeight * progress));
+            SetFloorDisplays(progress);
         }
 
         // 화면 흔들림은 렌더링 직전에만 더해져 카메라 추적·게임 로직에는 영향이 없다.
@@ -158,10 +162,16 @@ namespace CK.SemesterProject.LevelDesign
             SkillCameraShake.SetOffset(view, Vector3.down * (_joltDepth * jolt), rumble);
         }
 
-        private void SetFloorDisplays(float travelled)
+        private static string GetFloorLabel(int floor)
         {
-            int floor = Mathf.FloorToInt(travelled / _floorHeight + 0.001f);
-            string label = floor == 0 ? "1F" : "B" + floor;
+            return floor >= 1 ? floor + "F" : "B" + (1 - floor);
+        }
+
+        // progress: 0(출발 층) ~ 1(도착 층). 한 층을 다 지난 뒤에 숫자가 바뀐다.
+        private void SetFloorDisplays(float progress)
+        {
+            int passed = Mathf.FloorToInt(Mathf.Abs(_arrivalFloor - _departureFloor) * Mathf.Clamp01(progress) + 0.001f);
+            string label = GetFloorLabel((int)Mathf.MoveTowards(_departureFloor, _arrivalFloor, passed));
             foreach (TMP_Text display in _floorDisplays)
             {
                 if (display != null)
