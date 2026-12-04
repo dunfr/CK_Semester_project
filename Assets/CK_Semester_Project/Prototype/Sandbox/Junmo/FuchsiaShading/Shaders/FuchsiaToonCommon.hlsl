@@ -73,7 +73,7 @@ void FuchsiaCameraFadeClip(float4 positionCS)
 
 // CharacterSelfShadowFeature가 채우는 캐릭터 자기 그림자 맵(칸 FUCHSIA_CHAR_SHADOW_SLOTS개 가로 배치, 광원 쪽에서 잰 0~1 깊이).
 // 칸 수는 CharacterLighting.MaxShadowSlots와 같아야 한다.
-#define FUCHSIA_CHAR_SHADOW_SLOTS 5
+#define FUCHSIA_CHAR_SHADOW_SLOTS 8
 TEXTURE2D_FLOAT(_FuchsiaCharShadowMap);
 float4x4 _FuchsiaCharShadowMatrices[FUCHSIA_CHAR_SHADOW_SLOTS];
 float4 _FuchsiaCharShadowDepthScale[FUCHSIA_CHAR_SHADOW_SLOTS];

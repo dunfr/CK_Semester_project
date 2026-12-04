@@ -21,7 +21,7 @@ namespace CK.SemesterProject.Rendering
 
         // 캐릭터 자기 그림자 맵(CharacterSelfShadowFeature)의 칸 수. 칸이 없는 캐릭터는 자기 그림자 없이 그린다.
         // 바꾸면 FuchsiaToonCommon.hlsl의 FUCHSIA_CHAR_SHADOW_SLOTS도 같이 바꾼다.
-        public const int MaxShadowSlots = 5;
+        public const int MaxShadowSlots = 8;
         private static readonly List<CharacterLighting> ActiveList = new List<CharacterLighting>();
         public static IReadOnlyList<CharacterLighting> Active => ActiveList;
 
