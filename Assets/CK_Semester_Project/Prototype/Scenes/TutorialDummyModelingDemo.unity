@@ -300059,7 +300059,7 @@ MonoBehaviour:
   _areaNameEnglishText: {fileID: 5270048332846077508}
   _bannerAreaNameText: {fileID: 5270048331373526999}
   _bannerAreaNameEnglishText: {fileID: 5270048331055367887}
-  _bannerFloorText: {fileID: 0}
+  _bannerFloorText: {fileID: 5270048331378071491}
   _storyNumberText: {fileID: 5270048331977642627}
   _storyTitleText: {fileID: 5270048333138237291}
   _storyTitleEnglishText: {fileID: 5270048332602450904}
@@ -744684,7 +744684,7 @@ MonoBehaviour:
   _arrivalDoor: {fileID: 519762231}
   _arrivalSound: {fileID: 0}
   _floorDisplays:
-  - {fileID: 0}
+  - {fileID: 1065547324}
   _objectiveTarget: {fileID: 1008319277}
 --- !u!1 &1440850436
 GameObject:
@@ -744874,8 +744874,8 @@ MonoBehaviour:
   _enemyDeath:
     HitSeconds: 0.45
     GlitchSeconds: 0.8
-    Glitch: {fileID: 0}
-    Shard: {fileID: 0}
+    Glitch: {fileID: 2100000, guid: b86dc049e1b547d0a218abd08e9d264f, type: 2}
+    Shard: {fileID: 2100000, guid: bd6cd50d710d9d44ea875f0833b067a5, type: 2}
     ShardCount: 40
   _skillCinematics: []
   _skillCutscene: {fileID: 1440850440}
@@ -744907,7 +744907,7 @@ MonoBehaviour:
   _fieldStrikeSwingEndSeconds: 0.42
   _fieldStrikeEndSeconds: 0.6
   _fieldStrikeWhiffEndSeconds: 1.1
-  _fieldSlashTrailMaterial: {fileID: 0}
+  _fieldSlashTrailMaterial: {fileID: 2100000, guid: c21a1aa49a960da4e8c1e35cf97813d5, type: 2}
   _fieldStrikeMotionSpeed: 1.4
   _fieldStrikeSlowTimeScale: 0.25
   _fieldStrikeZoom: 0.3
@@ -745177,7 +745177,7 @@ MonoBehaviour:
     SlashCutscene: {fileID: 0}
   - SkillId: SK03
     Sequence: {fileID: 11400000, guid: 0fcef84d4317486fa9f3059b24353ef2, type: 2}
-    SlashCutscene: {fileID: 0}
+    SlashCutscene: {fileID: 1909412781755269831, guid: c7c6154dfd4ac744fb4d0e4524637f4c, type: 3}
   - SkillId: SK06
     Sequence: {fileID: 11400000, guid: 8117d9dbd2be4eb4a93daa371614d044, type: 2}
     SlashCutscene: {fileID: 0}
@@ -745186,7 +745186,7 @@ MonoBehaviour:
     SlashCutscene: {fileID: 0}
   - SkillId: SK04
     Sequence: {fileID: 11400000, guid: 90d9c7bfc6534e12a193a26a217c9156, type: 2}
-    SlashCutscene: {fileID: 0}
+    SlashCutscene: {fileID: 1909412781755269831, guid: c7c6154dfd4ac744fb4d0e4524637f4c, type: 3}
   - SkillId: SK07
     Sequence: {fileID: 11400000, guid: 54497bd5c22134342861174e54f61d7e, type: 2}
     SlashCutscene: {fileID: 0}
@@ -745195,7 +745195,7 @@ MonoBehaviour:
     SlashCutscene: {fileID: 0}
   - SkillId: SK05
     Sequence: {fileID: 11400000, guid: 84c3dcf7df2f4d728d00aaf49881ab75, type: 2}
-    SlashCutscene: {fileID: 0}
+    SlashCutscene: {fileID: 1909412781755269831, guid: c7c6154dfd4ac744fb4d0e4524637f4c, type: 3}
   - SkillId: SK08
     Sequence: {fileID: 11400000, guid: 3dafc60939afd6945a23a32a1333cf1c, type: 2}
     SlashCutscene: {fileID: 0}
