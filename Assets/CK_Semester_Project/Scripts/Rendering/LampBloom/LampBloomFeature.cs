@@ -203,6 +203,7 @@ namespace CK.SemesterProject.Rendering
         {
             RenderPipelineManager.beginCameraRendering -= ResetBodyLimits;
             Shader.SetGlobalVector(Ids.BodyLimits, Vector4.zero);
+            _compositePass?.Release();
             for (int i = 0; i < _materials.Length; i++)
             {
                 CoreUtils.Destroy(_materials[i]);
@@ -424,6 +425,99 @@ namespace CK.SemesterProject.Rendering
         {
             private Material[] _materials;
 
+            // 얇은 조명 띠는 프레임마다 조금씩 다르게 그려져서 번진 결과가 일렁인다.
+            // 게임 카메라에서는 번진 결과를 이전 프레임과 섞어(약 0.1초에 걸쳐 따라감) 안정시킨 뒤 얹는다.
+            private const float HistorySeconds = 0.1f;
+            private static readonly int HistoryWeightId = Shader.PropertyToID("_LampBloomHistoryWeight");
+            private readonly RTHandle[] _history = new RTHandle[GroupCount];
+            private readonly int[] _historyFrame = new int[GroupCount];
+            private Material _historyMaterial;
+            private bool _historyShaderMissing;
+            private Vector3 _lastPosition;
+            private Quaternion _lastRotation = Quaternion.identity;
+            private float _lastFov;
+
+            private sealed class HistoryData
+            {
+                internal Material Material;
+                internal TextureHandle Bloom;
+                internal float Weight;
+            }
+
+            internal void Release()
+            {
+                for (int i = 0; i < _history.Length; i++)
+                {
+                    _history[i]?.Release();
+                    _history[i] = null;
+                }
+                CoreUtils.Destroy(_historyMaterial);
+                _historyMaterial = null;
+            }
+
+            private bool EnsureHistoryMaterial()
+            {
+                if (_historyMaterial != null)
+                {
+                    return true;
+                }
+                if (_historyShaderMissing)
+                {
+                    return false;
+                }
+                Shader shader = Resources.Load<Shader>("LampBloomHistory");
+                if (shader == null)
+                {
+                    _historyShaderMissing = true;
+                    return false;
+                }
+                _historyMaterial = CoreUtils.CreateEngineMaterial(shader);
+                return _historyMaterial != null;
+            }
+
+            // 이번 프레임의 번진 결과를 기록에 섞어 넣고, 기록을 돌려준다. 쓸 수 없으면 원래 것을 그대로 돌려준다.
+            private TextureHandle Stabilize(RenderGraph renderGraph, TextureHandle bloom, int index, bool cameraMoved)
+            {
+                if (!Application.isPlaying || !EnsureHistoryMaterial())
+                {
+                    return bloom;
+                }
+                TextureDesc bloomDesc = renderGraph.GetTextureDesc(bloom);
+                var descriptor = new RenderTextureDescriptor(bloomDesc.width, bloomDesc.height, bloomDesc.colorFormat, 0)
+                {
+                    msaaSamples = 1,
+                    useMipMap = false,
+                };
+                bool fresh = RenderingUtils.ReAllocateHandleIfNeeded(ref _history[index], descriptor, FilterMode.Bilinear,
+                    TextureWrapMode.Clamp, name: "Lamp Bloom History " + index);
+                // 기록이 새로 만들어졌거나 몇 프레임 쉬었다면 이전 내용이 맞지 않으므로 그대로 덮어쓴다.
+                int frameNow = Time.frameCount;
+                // 카메라가 움직이는 동안에는 섞지 않는다(섞으면 번짐이 끌려서 잔상이 남는다). 멈춰 있을 때만 안정시킨다.
+                if (frameNow - _historyFrame[index] > 2 || cameraMoved)
+                {
+                    fresh = true;
+                }
+                _historyFrame[index] = frameNow;
+                float weight = fresh ? 1f : 1f - Mathf.Exp(-Time.unscaledDeltaTime / HistorySeconds);
+                TextureHandle history = renderGraph.ImportTexture(_history[index]);
+                using (var builder = renderGraph.AddRasterRenderPass<HistoryData>("Lamp Bloom History", out var data))
+                {
+                    data.Material = _historyMaterial;
+                    data.Bloom = bloom;
+                    data.Weight = Mathf.Clamp01(weight);
+                    builder.UseTexture(bloom, AccessFlags.Read);
+                    builder.SetRenderAttachment(history, 0, AccessFlags.ReadWrite);
+                    builder.AllowPassCulling(false);
+                    builder.AllowGlobalStateModification(true);
+                    builder.SetRenderFunc(static (HistoryData d, RasterGraphContext context) =>
+                    {
+                        context.cmd.SetGlobalFloat(HistoryWeightId, d.Weight);
+                        Blitter.BlitTexture(context.cmd, d.Bloom, new Vector4(1f, 1f, 0f, 0f), d.Material, 0);
+                    });
+                }
+                return history;
+            }
+
             private sealed class CompositeData
             {
                 internal Material Material;
@@ -453,6 +547,22 @@ namespace CK.SemesterProject.Rendering
                 {
                     return;
                 }
+                UniversalCameraData cameraInfo = frameData.Get<UniversalCameraData>();
+                bool gameCamera = cameraInfo.cameraType == CameraType.Game;
+                bool cameraMoved = true;
+                if (gameCamera && cameraInfo.camera != null)
+                {
+                    Transform view = cameraInfo.camera.transform;
+                    Vector3 position = view.position;
+                    Quaternion rotation = view.rotation;
+                    float fov = cameraInfo.camera.fieldOfView;
+                    cameraMoved = (position - _lastPosition).sqrMagnitude > 1e-7f
+                        || Quaternion.Angle(rotation, _lastRotation) > 0.01f
+                        || Mathf.Abs(fov - _lastFov) > 0.01f;
+                    _lastPosition = position;
+                    _lastRotation = rotation;
+                    _lastFov = fov;
+                }
 
                 for (int i = 0; i < frame.Count; i++)
                 {
@@ -461,6 +571,10 @@ namespace CK.SemesterProject.Rendering
                     if (material == null || !frame.Bloom[i].IsValid())
                     {
                         continue;
+                    }
+                    if (gameCamera)
+                    {
+                        frame.Bloom[i] = Stabilize(renderGraph, frame.Bloom[i], i, cameraMoved);
                     }
 
                     using (var builder = renderGraph.AddRasterRenderPass<CompositeData>("Lamp Bloom Composite", out var data))
