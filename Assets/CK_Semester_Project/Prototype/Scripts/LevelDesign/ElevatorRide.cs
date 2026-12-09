@@ -3,6 +3,7 @@ using CK.SemesterProject.Audio;
 using CK.SemesterProject.SkillSequence;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace CK.SemesterProject.LevelDesign
 {
@@ -41,10 +42,16 @@ namespace CK.SemesterProject.LevelDesign
         private TMP_Text[] _floorDisplays;
         [SerializeField, Tooltip("도착 후 목표(복도 구역 통과)를 미니맵이 안내할 곳. 비우면 안내선을 숨깁니다.")]
         private Transform _objectiveTarget;
+        [SerializeField, Tooltip("굽기용 대역: 도착 자리에 둔 카 사본(벽·바닥·조명). 굽는 동안만 쓰고 플레이를 시작하면 숨긴다.")]
+        private GameObject _arrivalBakeStandIn;
 
         private bool _hasArrived;
         private bool _isMoving;
         private Vector3 _doorOffset;
+        // 운행 중 APV(구운 간접광) 샘플 위치를 카가 내려간 만큼 되돌려, 닫힌 카 안의 빛이 출발 층 그대로 유지되게 한다.
+        private Volume _bakedLightHoldVolume;
+        private VolumeProfile _bakedLightHoldProfile;
+        private ProbeVolumesOptions _bakedLightHold;
 
         private bool MovesDepartureDoor => _departureDoorRidesCar && _departureDoor != null;
 
@@ -53,6 +60,11 @@ namespace CK.SemesterProject.LevelDesign
         protected override void Awake()
         {
             base.Awake();
+            // 대역의 간접광은 이미 APV에 구워져 있으니, 실제 카가 내려오기 전에 치워 겹침을 막는다.
+            if (_arrivalBakeStandIn != null)
+            {
+                _arrivalBakeStandIn.SetActive(false);
+            }
             // 씬에서 삭제된 구성 요소가 목록에 남아 있어도 운행이 멈추지 않도록 빈 항목을 제외한다.
             _carParts = _carParts == null ? new Transform[0] : System.Array.FindAll(_carParts, part => part != null);
             _floorDisplays = _floorDisplays == null ? new TMP_Text[0] : System.Array.FindAll(_floorDisplays, display => display != null);
@@ -72,6 +84,47 @@ namespace CK.SemesterProject.LevelDesign
             if (_isMoving)
             {
                 SkillCameraShake.Clear();
+            }
+            ReleaseBakedLight();
+        }
+
+        private void OnDestroy()
+        {
+            if (_bakedLightHoldVolume != null)
+            {
+                Destroy(_bakedLightHoldVolume.gameObject);
+            }
+            if (_bakedLightHoldProfile != null)
+            {
+                Destroy(_bakedLightHoldProfile);
+            }
+        }
+
+        private void HoldBakedLight(Vector3 carOffset)
+        {
+            if (_bakedLightHoldVolume == null)
+            {
+                // 화면 전체에 적용되는 전역 볼륨이다. 운행 중 카메라는 닫힌 카 안에만 있으므로 바깥이 어긋나 보일 일이 없다.
+                var holder = new GameObject(name + " APV Hold");
+                _bakedLightHoldVolume = holder.AddComponent<Volume>();
+                _bakedLightHoldVolume.isGlobal = true;
+                _bakedLightHoldVolume.priority = 1000f;
+                _bakedLightHoldProfile = ScriptableObject.CreateInstance<VolumeProfile>();
+                _bakedLightHold = _bakedLightHoldProfile.Add<ProbeVolumesOptions>();
+                _bakedLightHold.worldOffset.overrideState = true;
+                _bakedLightHoldVolume.sharedProfile = _bakedLightHoldProfile;
+            }
+            // worldOffset 만큼 빼서 샘플하므로, 카 이동량을 그대로 넣으면 출발 위치의 값을 읽는다.
+            _bakedLightHold.worldOffset.value = carOffset;
+            _bakedLightHoldVolume.enabled = true;
+        }
+
+        private void ReleaseBakedLight()
+        {
+            if (_bakedLightHoldVolume != null)
+            {
+                _bakedLightHold.worldOffset.value = Vector3.zero;
+                _bakedLightHoldVolume.enabled = false;
             }
         }
 
@@ -122,6 +175,8 @@ namespace CK.SemesterProject.LevelDesign
             Physics.SyncTransforms();
             controller.enabled = true;
             _hasArrived = true;
+            // 문이 열리는 순간부터는 도착 층의 빛을 받는다.
+            ReleaseBakedLight();
             GameSfx.Play(_arrivalSound);
             _arrivalDoor.Open();
             if (MovesDepartureDoor)
@@ -144,6 +199,7 @@ namespace CK.SemesterProject.LevelDesign
                 _carParts[i].position = starts[i] + offset;
             }
             Progress.Player.position = playerStart + offset;
+            HoldBakedLight(offset);
             if (MovesDepartureDoor)
             {
                 _departureDoor.Translate(offset - _doorOffset);
