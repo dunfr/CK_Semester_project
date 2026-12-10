@@ -1,4 +1,5 @@
 using System.Collections;
+using CK.SemesterProject.Audio;
 using CK.SemesterProject.UIAnimation;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -48,6 +49,15 @@ namespace CK.SemesterProject.UI
         [SerializeField, Min(0f)] private float _loadingFadeOutSeconds = .5f;
         [SerializeField] private UnityEngine.UI.RawImage _chibi;
         [SerializeField, Min(1f)] private float _framesPerSecond = 12f;
+        [Header("Title music")]
+        [Tooltip("타이틀 BGM(반복 재생). 로고 연출이 끝나고 배경이 나올 때부터 재생합니다.")]
+        [SerializeField] private AudioClip _titleMusic;
+        [Tooltip("타이틀 BGM 기본 음량(설정의 BGM 음량이 곱해집니다)")]
+        [SerializeField, Range(0f, 1f)] private float _titleMusicVolume = .35f;
+        [Tooltip("타이틀 BGM이 커지는 시간(초). 게임 시작 때는 로딩 화면이 사라지는 시간에 맞춰 줄어듭니다.")]
+        [SerializeField, Min(.01f)] private float _titleMusicFadeSeconds = 1f;
+        private GameAudioSource _titleMusicSource;
+        private float _titleMusicTarget, _titleMusicFadeSpeed;
         private bool _mainReady, _loading, _returnedFromGame;
         private float _animationTime;
         private static bool _startAtPressAnyKey;
@@ -79,6 +89,7 @@ namespace CK.SemesterProject.UI
                 _returnedFromGame = true;
                 _introPanel.SetActive(false);
                 _background.SetActive(true);
+                PlayTitleMusic();
             }
         }
 
@@ -99,6 +110,7 @@ namespace CK.SemesterProject.UI
             if (_introBackgroundHoldSeconds > 0f)
                 yield return new WaitForSecondsRealtime(_introBackgroundHoldSeconds);
             _background.SetActive(true);
+            PlayTitleMusic();
             yield return Fade(_introGroup, 1f, 0f, _introBackgroundFadeOutSeconds);
             _introPanel.SetActive(false);
             _banner.SetActive(true);
@@ -128,8 +140,34 @@ namespace CK.SemesterProject.UI
             group.alpha = to;
         }
 
+        // 배경이 처음 보이는 순간에 부른다. 반복 재생하며 0에서 기본 음량까지 키운다.
+        private void PlayTitleMusic()
+        {
+            if (_titleMusic == null || _titleMusicSource != null) return;
+            var sourceObject = new GameObject("Title Music");
+            sourceObject.transform.SetParent(transform, false);
+            AudioSource source = sourceObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.loop = true;
+            source.spatialBlend = 0f;
+            source.volume = 0f;
+            source.clip = _titleMusic;
+            _titleMusicSource = GameAudioSettings.Register(source, AudioChannel.Bgm);
+            source.Play();
+            FadeTitleMusic(_titleMusicVolume, _titleMusicFadeSeconds);
+        }
+
+        private void FadeTitleMusic(float target, float seconds)
+        {
+            _titleMusicTarget = target;
+            _titleMusicFadeSpeed = _titleMusicVolume / Mathf.Max(.01f, seconds);
+        }
+
         private void Update()
         {
+            if (_titleMusicSource != null)
+                _titleMusicSource.BaseVolume = Mathf.MoveTowards(_titleMusicSource.BaseVolume, _titleMusicTarget,
+                    _titleMusicFadeSpeed * Time.unscaledDeltaTime);
             if (_loading)
             {
                 _animationTime += Time.unscaledDeltaTime;
@@ -229,6 +267,8 @@ namespace CK.SemesterProject.UI
             _introPanel.SetActive(true);
             _introPanel.transform.SetSiblingIndex(_loadingPanel.transform.GetSiblingIndex());
             _loadingPanel.transform.SetAsLastSibling();
+            // 로딩 화면이 사라지는 동안 타이틀 BGM도 함께 줄인다.
+            FadeTitleMusic(0f, _loadingFadeOutSeconds);
             yield return Fade(_loadingGroup, 1f, 0f, _loadingFadeOutSeconds);
             load.allowSceneActivation = true;
             yield return load;
