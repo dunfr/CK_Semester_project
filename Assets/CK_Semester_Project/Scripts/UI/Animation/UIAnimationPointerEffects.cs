@@ -243,6 +243,20 @@ namespace CK.SemesterProject.UIAnimation
             }
         }
 
+        /// <summary>
+        /// 마우스가 아닌 입력(상호작용 키 등)으로 이 UI를 누른 것으로 친다.
+        /// Pressed의 모습·효과음·트리거를 재생하고, 끝나면 원래 모습으로 돌아온다. Pressed가 꺼져 있으면 아무것도 하지 않는다.
+        /// </summary>
+        public void Press()
+        {
+            if (CanReact && IsOn(UIPointerEffect.Pressed))
+            {
+                PlayEffect(UIPointerEffect.Pressed);
+                Raise(UIPointerEffect.Pressed);
+                _submitWait = Preset.Get(UIPointerEffect.Pressed).Duration;
+            }
+        }
+
         private bool IsOn(UIPointerEffect effect)
         {
             return Preset != null && Preset.Get(effect).Enabled;

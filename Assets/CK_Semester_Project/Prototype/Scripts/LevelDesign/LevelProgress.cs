@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using CK.SemesterProject.Battle;
 using CK.SemesterProject.Tutorial;
+using CK.SemesterProject.UIAnimation;
 using TMPro;
 using Unity.Cinemachine;
 using UnityEngine;
@@ -81,6 +82,7 @@ namespace CK.SemesterProject.LevelDesign
         private string _storyTitleEnglish = string.Empty;
         private LevelInteractable _hintSource;
         private string _hintPrompt;
+        private UIAnimationPointerEffects _hintPress;
 
         public string AreaName { get; private set; } = string.Empty;
         public string AreaNameEnglish { get; private set; } = string.Empty;
@@ -120,6 +122,16 @@ namespace CK.SemesterProject.LevelDesign
             _focusCamera.gameObject.SetActive(false);
             _feedbackPanel.SetActive(false);
             _hintPanel.SetActive(false);
+            // 상호작용 키를 누르면 안내 패널 UI 애니메이션의 Pressed(누름) 모습과 효과음을 재생한다.
+            // 패널에 입력 반응 컴포넌트가 없으면 붙인다(UI 애니메이션이 없는 패널은 건너뛴다).
+            if (_hintPanel.GetComponent<UIAnimationPlayer>() != null)
+            {
+                _hintPress = _hintPanel.GetComponent<UIAnimationPointerEffects>();
+                if (_hintPress == null)
+                {
+                    _hintPress = _hintPanel.AddComponent<UIAnimationPointerEffects>();
+                }
+            }
             // 구멍에 떨어지면 체크포인트로 되돌리는 기능. 씬에 따로 놓지 않았으면 기본값으로 붙인다.
             if (GetComponent<FallRecovery>() == null)
             {
@@ -411,6 +423,10 @@ namespace CK.SemesterProject.LevelDesign
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null && keyboard.fKey.wasPressedThisFrame)
             {
+                if (_hintPress != null)
+                {
+                    _hintPress.Press();
+                }
                 current.Interact();
             }
         }
