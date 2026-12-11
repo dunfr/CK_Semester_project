@@ -11,7 +11,7 @@ namespace CK.SemesterProject.Rendering
     }
 
     /// <summary>
-    /// 조명 여러 개의 밝기(Intensity)와 범위(Range)를 같은 비율로 한꺼번에 바꾸는 편집 도구의 데이터.
+    /// 조명 여러 개의 밝기(Intensity), 범위(Range), 반사광 세기(Indirect Multiplier)를 같은 비율로 한꺼번에 바꾸는 편집 도구의 데이터.
     /// 실제 조작은 인스펙터(LightGroupScalerEditor)에서 한다. 게임 실행 중에는 아무 일도 하지 않고, 빌드에서는 빠진다(EditorOnly 태그).
     ///
     /// 필드용: 전투 구역(x > battleMinX) 밖의 포인트·스폿 조명.
@@ -30,6 +30,9 @@ namespace CK.SemesterProject.Rendering
             public Light light;
             public float baseIntensity;
             public float baseRange;
+            public float baseIndirect;
+            [Tooltip("baseIndirect 가 채워졌는지. 반사광 배율이 생기기 전에 저장된 항목은 false 라 지금 값으로 채운다.")]
+            public bool hasBaseIndirect;
         }
 
         public LightGroupKind kind = LightGroupKind.Field;
@@ -39,6 +42,8 @@ namespace CK.SemesterProject.Rendering
 
         public float intensityScale = 1f;
         public float rangeScale = 1f;
+        [Tooltip("각 조명의 Indirect Multiplier(반사광 세기)에 곱하는 배율.")]
+        public float indirectScale = 1f;
 
         [Tooltip("방향광(Directional)도 대상에 넣는다. 캐릭터 주광은 RoomKeyLightDirector 가 플레이 중에 바꾸므로 기본은 뺀다.")]
         public bool includeDirectional;

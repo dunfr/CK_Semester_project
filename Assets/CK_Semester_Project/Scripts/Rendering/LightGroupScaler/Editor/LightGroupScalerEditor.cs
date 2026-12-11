@@ -35,7 +35,7 @@ namespace CK.SemesterProject.Rendering.Editor
 
             EditorGUILayout.HelpBox(
                 (battle ? "전투 구역 조명" : "전투 구역을 뺀 필드 조명") +
-                "의 밝기와 범위를 같은 비율로 한꺼번에 바꿔요.\n" +
+                "의 밝기, 범위, 반사광 세기(Indirect Multiplier)를 같은 비율로 한꺼번에 바꿔요.\n" +
                 "조명마다 원래 값에 배율을 곱해요. 배율 1.2 → 밝기 3 은 3.6, 밝기 10 은 12.\n" +
                 "배율을 1 로 돌리면 원래 값으로 돌아와요.",
                 MessageType.None);
@@ -87,7 +87,7 @@ namespace CK.SemesterProject.Rendering.Editor
                 EditorGUILayout.HelpBox($"지워진 조명 {missing}개가 목록에 남아 있어요. '대상 다시 찾기'를 누르면 정리돼요.", MessageType.Info);
             }
 
-            _showList = EditorGUILayout.Foldout(_showList, "목록 보기 (현재 밝기 / 범위)", true);
+            _showList = EditorGUILayout.Foldout(_showList, "목록 보기 (현재 밝기 / 범위 / 반사광)", true);
             if (_showList)
             {
                 _scroll = EditorGUILayout.BeginScrollView(_scroll, GUILayout.MaxHeight(220));
@@ -100,7 +100,7 @@ namespace CK.SemesterProject.Rendering.Editor
                         {
                             EditorGUILayout.ObjectField(e.light, typeof(Light), true);
                             string range = e.light.type == LightType.Directional ? "-" : e.light.range.ToString("0.##");
-                            EditorGUILayout.LabelField($"{e.light.intensity:0.##} / {range}", GUILayout.Width(90));
+                            EditorGUILayout.LabelField($"{e.light.intensity:0.##} / {range} / {e.light.bounceIntensity:0.##}", GUILayout.Width(120));
                         }
                     }
                 }
@@ -117,18 +117,19 @@ namespace CK.SemesterProject.Rendering.Editor
             EditorGUI.BeginChangeCheck();
             float intensity = EditorGUILayout.Slider(new GUIContent("밝기 배율", "각 조명의 원래 밝기에 곱해요."), s.intensityScale, 0f, 3f);
             float range = EditorGUILayout.Slider(new GUIContent("범위 배율", "각 조명의 원래 범위(Range)에 곱해요."), s.rangeScale, 0.1f, 3f);
+            float indirect = EditorGUILayout.Slider(new GUIContent("반사광 배율", "각 조명의 원래 Indirect Multiplier 에 곱해요. Mixed/Baked 조명의 반사광(APV)에만 쓰여서, 바꾼 뒤 반사광을 다시 구워야 보여요."), s.indirectScale, 0f, 3f);
             if (EditorGUI.EndChangeCheck())
             {
-                ApplyLights(s, intensity, range);
+                ApplyLights(s, intensity, range, indirect);
             }
 
             using (new EditorGUILayout.HorizontalScope())
             {
                 if (GUILayout.Button(new GUIContent("배율 1로 되돌리기", "모든 조명을 원래 값으로 되돌려요.")))
                 {
-                    ApplyLights(s, 1f, 1f);
+                    ApplyLights(s, 1f, 1f, 1f);
                 }
-                if (GUILayout.Button(new GUIContent("지금 값을 원래 값으로", "지금 밝기·범위를 새 기준(배율 1)으로 삼아요. 되돌리기는 이 값으로 돌아와요.")))
+                if (GUILayout.Button(new GUIContent("지금 값을 원래 값으로", "지금 밝기·범위·반사광을 새 기준(배율 1)으로 삼아요. 되돌리기는 이 값으로 돌아와요.")))
                 {
                     Undo.RecordObject(s, "조명 기준 확정");
                     SyncManualEdits(s);
@@ -137,15 +138,18 @@ namespace CK.SemesterProject.Rendering.Editor
                         if (e.light == null) continue;
                         e.baseIntensity = e.light.intensity;
                         e.baseRange = e.light.range;
+                        e.baseIndirect = e.light.bounceIntensity;
+                        e.hasBaseIndirect = true;
                     }
                     s.intensityScale = 1f;
                     s.rangeScale = 1f;
+                    s.indirectScale = 1f;
                     EditorUtility.SetDirty(s);
                 }
             }
         }
 
-        private static void ApplyLights(LightGroupScaler s, float intensityScale, float rangeScale)
+        private static void ApplyLights(LightGroupScaler s, float intensityScale, float rangeScale, float indirectScale)
         {
             SyncManualEdits(s);
 
@@ -158,6 +162,7 @@ namespace CK.SemesterProject.Rendering.Editor
 
             s.intensityScale = intensityScale;
             s.rangeScale = rangeScale;
+            s.indirectScale = indirectScale;
             foreach (LightGroupScaler.Entry e in s.lights)
             {
                 if (e.light == null) continue;
@@ -166,6 +171,7 @@ namespace CK.SemesterProject.Rendering.Editor
                 {
                     e.light.range = e.baseRange * rangeScale;
                 }
+                e.light.bounceIntensity = e.baseIndirect * indirectScale;
                 EditorUtility.SetDirty(e.light);
             }
             EditorUtility.SetDirty(s);
@@ -188,6 +194,16 @@ namespace CK.SemesterProject.Rendering.Editor
                     Mathf.Abs(e.light.range - e.baseRange * s.rangeScale) > Eps)
                 {
                     e.baseRange = e.light.range / s.rangeScale;
+                }
+                // 반사광 배율이 생기기 전에 저장된 항목은 지금 값을 기준으로 채운다.
+                if (!e.hasBaseIndirect)
+                {
+                    e.baseIndirect = s.indirectScale > Eps ? e.light.bounceIntensity / s.indirectScale : e.light.bounceIntensity;
+                    e.hasBaseIndirect = true;
+                }
+                else if (s.indirectScale > Eps && Mathf.Abs(e.light.bounceIntensity - e.baseIndirect * s.indirectScale) > Eps)
+                {
+                    e.baseIndirect = e.light.bounceIntensity / s.indirectScale;
                 }
             }
         }
@@ -226,6 +242,8 @@ namespace CK.SemesterProject.Rendering.Editor
                         light = light,
                         baseIntensity = s.intensityScale > Eps ? light.intensity / s.intensityScale : light.intensity,
                         baseRange = s.rangeScale > Eps ? light.range / s.rangeScale : light.range,
+                        baseIndirect = s.indirectScale > Eps ? light.bounceIntensity / s.indirectScale : light.bounceIntensity,
+                        hasBaseIndirect = true,
                     });
                 }
             }
@@ -315,7 +333,7 @@ namespace CK.SemesterProject.Rendering.Editor
             }
             if (baked == 0) return;
 
-            EditorGUILayout.HelpBox($"이 중 {baked}개는 Mixed/Baked 조명이라 반사광(APV)이 구워져 있어요. 밝기·범위를 바꾼 뒤 반사광을 다시 구워야 반사광에도 반영돼요(직접광은 바로 바뀌어요).", MessageType.Info);
+            EditorGUILayout.HelpBox($"이 중 {baked}개는 Mixed/Baked 조명이라 반사광(APV)이 구워져 있어요. 밝기·범위·반사광 배율을 바꾼 뒤 반사광을 다시 구워야 반사광에도 반영돼요(직접광은 바로 바뀌어요).", MessageType.Info);
             using (new EditorGUI.DisabledScope(Lightmapping.isRunning || EditorApplication.isPlaying))
             {
                 if (GUILayout.Button(Lightmapping.isRunning ? "반사광 굽는 중..." : "반사광 다시 굽기 (약 10분)"))

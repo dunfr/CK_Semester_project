@@ -19,6 +19,7 @@ Shader "Semester/Background/Lit Weathered"
         [HideInInspector] _WeatherMacroTile("넓은 얼룩 크기 (m)", Float) = 6
         [HideInInspector] _WeatherFineTile("잔때·긁힘 크기 (m)", Float) = 2.5
         [HideInInspector] _WeatherBaseHeight("벽 아래 때 높이 (m)", Float) = 0.6
+        [HideInInspector] _WeatherAnchor("움직이는 부품 제자리 원점 (w 1이면 사용)", Vector) = (0, 0, 0, 0)
         // Specular vs Metallic workflow
         _WorkflowMode("WorkflowMode", Float) = 1.0
 
