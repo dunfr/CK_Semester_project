@@ -46,17 +46,115 @@ MonoBehaviour:
   m_LightingScenarios:
   - Default
   cellDescs:
-    m_Keys: d30000005400000096000000550000009700000056000000980000005300000095000000110000001200000010000000520000000f000000510000009300000094000000500000000d0000004f0000000e0000000c0000004e0000009000000091000000e9000000f4000000a7000000b2000000650000007000000066000000a800000071000000b3000000
+    m_Keys: a7000000e9000000b2000000f40000001100000053000000950000001200000054000000960000000d0000004f0000000e00000050000000550000009700000056000000980000000c0000004e000000900000009100000052000000d3000000650000007000000066000000a800000071000000b3000000510000000f000000930000001000000094000000
     m_Values:
-    - position: {x: -13, y: 1, z: -1}
-      index: 211
-      probeCount: 13952
+    - position: {x: -13, y: 3, z: -2}
+      index: 167
+      probeCount: 33984
+      minSubdiv: 0
+      indexChunkCount: 91
+      shChunkCount: 5
+      bricksCount: 531
+      indirectionEntryInfo:
+      - positionInBricks: {x: -351, y: 81, z: -54}
+        minSubdiv: 0
+        minBrickPos: {x: 0, y: 0, z: 0}
+        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
+        hasMinMax: 1
+        hasOnlyBiggerBricks: 0
+    - position: {x: -13, y: 3, z: -1}
+      index: 233
+      probeCount: 3712
+      minSubdiv: 0
+      indexChunkCount: 91
+      shChunkCount: 1
+      bricksCount: 58
+      indirectionEntryInfo:
+      - positionInBricks: {x: -351, y: 81, z: -27}
+        minSubdiv: 0
+        minBrickPos: {x: 0, y: 0, z: 0}
+        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
+        hasMinMax: 1
+        hasOnlyBiggerBricks: 0
+    - position: {x: -13, y: 4, z: -2}
+      index: 178
+      probeCount: 70784
+      minSubdiv: 0
+      indexChunkCount: 91
+      shChunkCount: 9
+      bricksCount: 1106
+      indirectionEntryInfo:
+      - positionInBricks: {x: -351, y: 108, z: -54}
+        minSubdiv: 0
+        minBrickPos: {x: 0, y: 0, z: 0}
+        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
+        hasMinMax: 1
+        hasOnlyBiggerBricks: 0
+    - position: {x: -13, y: 4, z: -1}
+      index: 244
+      probeCount: 9152
       minSubdiv: 0
       indexChunkCount: 91
       shChunkCount: 2
-      bricksCount: 218
+      bricksCount: 143
       indirectionEntryInfo:
-      - positionInBricks: {x: -351, y: 27, z: -27}
+      - positionInBricks: {x: -351, y: 108, z: -27}
+        minSubdiv: 0
+        minBrickPos: {x: 0, y: 0, z: 0}
+        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
+        hasMinMax: 1
+        hasOnlyBiggerBricks: 0
+    - position: {x: -9, y: 1, z: -4}
+      index: 17
+      probeCount: 37312
+      minSubdiv: 0
+      indexChunkCount: 91
+      shChunkCount: 5
+      bricksCount: 583
+      indirectionEntryInfo:
+      - positionInBricks: {x: -243, y: 27, z: -108}
+        minSubdiv: 0
+        minBrickPos: {x: 0, y: 0, z: 0}
+        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
+        hasMinMax: 1
+        hasOnlyBiggerBricks: 0
+    - position: {x: -9, y: 1, z: -3}
+      index: 83
+      probeCount: 233280
+      minSubdiv: 0
+      indexChunkCount: 91
+      shChunkCount: 29
+      bricksCount: 3645
+      indirectionEntryInfo:
+      - positionInBricks: {x: -243, y: 27, z: -81}
+        minSubdiv: 0
+        minBrickPos: {x: 0, y: 0, z: 0}
+        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
+        hasMinMax: 1
+        hasOnlyBiggerBricks: 0
+    - position: {x: -9, y: 1, z: -2}
+      index: 149
+      probeCount: 33984
+      minSubdiv: 0
+      indexChunkCount: 91
+      shChunkCount: 5
+      bricksCount: 531
+      indirectionEntryInfo:
+      - positionInBricks: {x: -243, y: 27, z: -54}
+        minSubdiv: 0
+        minBrickPos: {x: 0, y: 0, z: 0}
+        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
+        hasMinMax: 1
+        hasOnlyBiggerBricks: 0
+    - position: {x: -8, y: 1, z: -4}
+      index: 18
+      probeCount: 8384
+      minSubdiv: 0
+      indexChunkCount: 91
+      shChunkCount: 2
+      bricksCount: 131
+      indirectionEntryInfo:
+      - positionInBricks: {x: -216, y: 27, z: -108}
         minSubdiv: 0
         minBrickPos: {x: 0, y: 0, z: 0}
         maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
@@ -85,6 +183,62 @@ MonoBehaviour:
       bricksCount: 2782
       indirectionEntryInfo:
       - positionInBricks: {x: -216, y: 27, z: -54}
+        minSubdiv: 0
+        minBrickPos: {x: 0, y: 0, z: 0}
+        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
+        hasMinMax: 1
+        hasOnlyBiggerBricks: 0
+    - position: {x: -13, y: 1, z: -4}
+      index: 13
+      probeCount: 170816
+      minSubdiv: 0
+      indexChunkCount: 91
+      shChunkCount: 21
+      bricksCount: 2669
+      indirectionEntryInfo:
+      - positionInBricks: {x: -351, y: 27, z: -108}
+        minSubdiv: 0
+        minBrickPos: {x: 0, y: 0, z: 0}
+        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
+        hasMinMax: 1
+        hasOnlyBiggerBricks: 0
+    - position: {x: -13, y: 1, z: -3}
+      index: 79
+      probeCount: 159104
+      minSubdiv: 0
+      indexChunkCount: 91
+      shChunkCount: 20
+      bricksCount: 2486
+      indirectionEntryInfo:
+      - positionInBricks: {x: -351, y: 27, z: -81}
+        minSubdiv: 0
+        minBrickPos: {x: 0, y: 0, z: 0}
+        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
+        hasMinMax: 1
+        hasOnlyBiggerBricks: 0
+    - position: {x: -12, y: 1, z: -4}
+      index: 14
+      probeCount: 98176
+      minSubdiv: 0
+      indexChunkCount: 91
+      shChunkCount: 12
+      bricksCount: 1534
+      indirectionEntryInfo:
+      - positionInBricks: {x: -324, y: 27, z: -108}
+        minSubdiv: 0
+        minBrickPos: {x: 0, y: 0, z: 0}
+        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
+        hasMinMax: 1
+        hasOnlyBiggerBricks: 0
+    - position: {x: -12, y: 1, z: -3}
+      index: 80
+      probeCount: 137408
+      minSubdiv: 0
+      indexChunkCount: 91
+      shChunkCount: 17
+      bricksCount: 2147
+      indirectionEntryInfo:
+      - positionInBricks: {x: -324, y: 27, z: -81}
         minSubdiv: 0
         minBrickPos: {x: 0, y: 0, z: 0}
         maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
@@ -146,202 +300,6 @@ MonoBehaviour:
         maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
         hasMinMax: 1
         hasOnlyBiggerBricks: 0
-    - position: {x: -9, y: 1, z: -3}
-      index: 83
-      probeCount: 233280
-      minSubdiv: 0
-      indexChunkCount: 91
-      shChunkCount: 29
-      bricksCount: 3645
-      indirectionEntryInfo:
-      - positionInBricks: {x: -243, y: 27, z: -81}
-        minSubdiv: 0
-        minBrickPos: {x: 0, y: 0, z: 0}
-        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
-        hasMinMax: 1
-        hasOnlyBiggerBricks: 0
-    - position: {x: -9, y: 1, z: -2}
-      index: 149
-      probeCount: 33984
-      minSubdiv: 0
-      indexChunkCount: 91
-      shChunkCount: 5
-      bricksCount: 531
-      indirectionEntryInfo:
-      - positionInBricks: {x: -243, y: 27, z: -54}
-        minSubdiv: 0
-        minBrickPos: {x: 0, y: 0, z: 0}
-        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
-        hasMinMax: 1
-        hasOnlyBiggerBricks: 0
-    - position: {x: -9, y: 1, z: -4}
-      index: 17
-      probeCount: 37312
-      minSubdiv: 0
-      indexChunkCount: 91
-      shChunkCount: 5
-      bricksCount: 583
-      indirectionEntryInfo:
-      - positionInBricks: {x: -243, y: 27, z: -108}
-        minSubdiv: 0
-        minBrickPos: {x: 0, y: 0, z: 0}
-        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
-        hasMinMax: 1
-        hasOnlyBiggerBricks: 0
-    - position: {x: -8, y: 1, z: -4}
-      index: 18
-      probeCount: 8384
-      minSubdiv: 0
-      indexChunkCount: 91
-      shChunkCount: 2
-      bricksCount: 131
-      indirectionEntryInfo:
-      - positionInBricks: {x: -216, y: 27, z: -108}
-        minSubdiv: 0
-        minBrickPos: {x: 0, y: 0, z: 0}
-        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
-        hasMinMax: 1
-        hasOnlyBiggerBricks: 0
-    - position: {x: -10, y: 1, z: -4}
-      index: 16
-      probeCount: 37312
-      minSubdiv: 0
-      indexChunkCount: 91
-      shChunkCount: 5
-      bricksCount: 583
-      indirectionEntryInfo:
-      - positionInBricks: {x: -270, y: 27, z: -108}
-        minSubdiv: 0
-        minBrickPos: {x: 0, y: 0, z: 0}
-        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
-        hasMinMax: 1
-        hasOnlyBiggerBricks: 0
-    - position: {x: -10, y: 1, z: -3}
-      index: 82
-      probeCount: 315200
-      minSubdiv: 0
-      indexChunkCount: 91
-      shChunkCount: 39
-      bricksCount: 4925
-      indirectionEntryInfo:
-      - positionInBricks: {x: -270, y: 27, z: -81}
-        minSubdiv: 0
-        minBrickPos: {x: 0, y: 0, z: 0}
-        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
-        hasMinMax: 1
-        hasOnlyBiggerBricks: 0
-    - position: {x: -11, y: 1, z: -4}
-      index: 15
-      probeCount: 14400
-      minSubdiv: 0
-      indexChunkCount: 91
-      shChunkCount: 2
-      bricksCount: 225
-      indirectionEntryInfo:
-      - positionInBricks: {x: -297, y: 27, z: -108}
-        minSubdiv: 0
-        minBrickPos: {x: 0, y: 0, z: 0}
-        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
-        hasMinMax: 1
-        hasOnlyBiggerBricks: 0
-    - position: {x: -11, y: 1, z: -3}
-      index: 81
-      probeCount: 171008
-      minSubdiv: 0
-      indexChunkCount: 91
-      shChunkCount: 21
-      bricksCount: 2672
-      indirectionEntryInfo:
-      - positionInBricks: {x: -297, y: 27, z: -81}
-        minSubdiv: 0
-        minBrickPos: {x: 0, y: 0, z: 0}
-        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
-        hasMinMax: 1
-        hasOnlyBiggerBricks: 0
-    - position: {x: -11, y: 1, z: -2}
-      index: 147
-      probeCount: 15424
-      minSubdiv: 0
-      indexChunkCount: 91
-      shChunkCount: 2
-      bricksCount: 241
-      indirectionEntryInfo:
-      - positionInBricks: {x: -297, y: 27, z: -54}
-        minSubdiv: 0
-        minBrickPos: {x: 0, y: 0, z: 0}
-        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
-        hasMinMax: 1
-        hasOnlyBiggerBricks: 0
-    - position: {x: -10, y: 1, z: -2}
-      index: 148
-      probeCount: 6208
-      minSubdiv: 0
-      indexChunkCount: 91
-      shChunkCount: 1
-      bricksCount: 97
-      indirectionEntryInfo:
-      - positionInBricks: {x: -270, y: 27, z: -54}
-        minSubdiv: 0
-        minBrickPos: {x: 0, y: 0, z: 0}
-        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
-        hasMinMax: 1
-        hasOnlyBiggerBricks: 0
-    - position: {x: -12, y: 1, z: -3}
-      index: 80
-      probeCount: 137408
-      minSubdiv: 0
-      indexChunkCount: 91
-      shChunkCount: 17
-      bricksCount: 2147
-      indirectionEntryInfo:
-      - positionInBricks: {x: -324, y: 27, z: -81}
-        minSubdiv: 0
-        minBrickPos: {x: 0, y: 0, z: 0}
-        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
-        hasMinMax: 1
-        hasOnlyBiggerBricks: 0
-    - position: {x: -13, y: 1, z: -4}
-      index: 13
-      probeCount: 170816
-      minSubdiv: 0
-      indexChunkCount: 91
-      shChunkCount: 21
-      bricksCount: 2669
-      indirectionEntryInfo:
-      - positionInBricks: {x: -351, y: 27, z: -108}
-        minSubdiv: 0
-        minBrickPos: {x: 0, y: 0, z: 0}
-        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
-        hasMinMax: 1
-        hasOnlyBiggerBricks: 0
-    - position: {x: -13, y: 1, z: -3}
-      index: 79
-      probeCount: 159104
-      minSubdiv: 0
-      indexChunkCount: 91
-      shChunkCount: 20
-      bricksCount: 2486
-      indirectionEntryInfo:
-      - positionInBricks: {x: -351, y: 27, z: -81}
-        minSubdiv: 0
-        minBrickPos: {x: 0, y: 0, z: 0}
-        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
-        hasMinMax: 1
-        hasOnlyBiggerBricks: 0
-    - position: {x: -12, y: 1, z: -4}
-      index: 14
-      probeCount: 98176
-      minSubdiv: 0
-      indexChunkCount: 91
-      shChunkCount: 12
-      bricksCount: 1534
-      indirectionEntryInfo:
-      - positionInBricks: {x: -324, y: 27, z: -108}
-        minSubdiv: 0
-        minBrickPos: {x: 0, y: 0, z: 0}
-        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
-        hasMinMax: 1
-        hasOnlyBiggerBricks: 0
     - position: {x: -14, y: 1, z: -4}
       index: 12
       probeCount: 107776
@@ -398,57 +356,29 @@ MonoBehaviour:
         maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
         hasMinMax: 1
         hasOnlyBiggerBricks: 0
-    - position: {x: -13, y: 3, z: -1}
-      index: 233
-      probeCount: 3712
+    - position: {x: -10, y: 1, z: -3}
+      index: 82
+      probeCount: 315200
       minSubdiv: 0
       indexChunkCount: 91
-      shChunkCount: 1
-      bricksCount: 58
+      shChunkCount: 39
+      bricksCount: 4925
       indirectionEntryInfo:
-      - positionInBricks: {x: -351, y: 81, z: -27}
+      - positionInBricks: {x: -270, y: 27, z: -81}
         minSubdiv: 0
         minBrickPos: {x: 0, y: 0, z: 0}
         maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
         hasMinMax: 1
         hasOnlyBiggerBricks: 0
-    - position: {x: -13, y: 4, z: -1}
-      index: 244
-      probeCount: 9152
+    - position: {x: -13, y: 1, z: -1}
+      index: 211
+      probeCount: 13952
       minSubdiv: 0
       indexChunkCount: 91
       shChunkCount: 2
-      bricksCount: 143
+      bricksCount: 218
       indirectionEntryInfo:
-      - positionInBricks: {x: -351, y: 108, z: -27}
-        minSubdiv: 0
-        minBrickPos: {x: 0, y: 0, z: 0}
-        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
-        hasMinMax: 1
-        hasOnlyBiggerBricks: 0
-    - position: {x: -13, y: 3, z: -2}
-      index: 167
-      probeCount: 33984
-      minSubdiv: 0
-      indexChunkCount: 91
-      shChunkCount: 5
-      bricksCount: 531
-      indirectionEntryInfo:
-      - positionInBricks: {x: -351, y: 81, z: -54}
-        minSubdiv: 0
-        minBrickPos: {x: 0, y: 0, z: 0}
-        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
-        hasMinMax: 1
-        hasOnlyBiggerBricks: 0
-    - position: {x: -13, y: 4, z: -2}
-      index: 178
-      probeCount: 70784
-      minSubdiv: 0
-      indexChunkCount: 91
-      shChunkCount: 9
-      bricksCount: 1106
-      indirectionEntryInfo:
-      - positionInBricks: {x: -351, y: 108, z: -54}
+      - positionInBricks: {x: -351, y: 27, z: -27}
         minSubdiv: 0
         minBrickPos: {x: 0, y: 0, z: 0}
         maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
@@ -538,84 +468,154 @@ MonoBehaviour:
         maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
         hasMinMax: 1
         hasOnlyBiggerBricks: 0
+    - position: {x: -11, y: 1, z: -3}
+      index: 81
+      probeCount: 171008
+      minSubdiv: 0
+      indexChunkCount: 91
+      shChunkCount: 21
+      bricksCount: 2672
+      indirectionEntryInfo:
+      - positionInBricks: {x: -297, y: 27, z: -81}
+        minSubdiv: 0
+        minBrickPos: {x: 0, y: 0, z: 0}
+        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
+        hasMinMax: 1
+        hasOnlyBiggerBricks: 0
+    - position: {x: -11, y: 1, z: -4}
+      index: 15
+      probeCount: 14400
+      minSubdiv: 0
+      indexChunkCount: 91
+      shChunkCount: 2
+      bricksCount: 225
+      indirectionEntryInfo:
+      - positionInBricks: {x: -297, y: 27, z: -108}
+        minSubdiv: 0
+        minBrickPos: {x: 0, y: 0, z: 0}
+        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
+        hasMinMax: 1
+        hasOnlyBiggerBricks: 0
+    - position: {x: -11, y: 1, z: -2}
+      index: 147
+      probeCount: 15424
+      minSubdiv: 0
+      indexChunkCount: 91
+      shChunkCount: 2
+      bricksCount: 241
+      indirectionEntryInfo:
+      - positionInBricks: {x: -297, y: 27, z: -54}
+        minSubdiv: 0
+        minBrickPos: {x: 0, y: 0, z: 0}
+        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
+        hasMinMax: 1
+        hasOnlyBiggerBricks: 0
+    - position: {x: -10, y: 1, z: -4}
+      index: 16
+      probeCount: 37312
+      minSubdiv: 0
+      indexChunkCount: 91
+      shChunkCount: 5
+      bricksCount: 583
+      indirectionEntryInfo:
+      - positionInBricks: {x: -270, y: 27, z: -108}
+        minSubdiv: 0
+        minBrickPos: {x: 0, y: 0, z: 0}
+        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
+        hasMinMax: 1
+        hasOnlyBiggerBricks: 0
+    - position: {x: -10, y: 1, z: -2}
+      index: 148
+      probeCount: 6208
+      minSubdiv: 0
+      indexChunkCount: 91
+      shChunkCount: 1
+      bricksCount: 97
+      indirectionEntryInfo:
+      - positionInBricks: {x: -270, y: 27, z: -54}
+        minSubdiv: 0
+        minBrickPos: {x: 0, y: 0, z: 0}
+        maxBrickPosPlusOne: {x: 28, y: 28, z: 28}
+        hasMinMax: 1
+        hasOnlyBiggerBricks: 0
   m_SerializedPerSceneCellList:
   - sceneGUID: 24a66c5539d9853468834bafd69b0de3
-    cellList: d30000005400000096000000550000009700000056000000980000005300000095000000110000001200000010000000520000000f000000510000009300000094000000500000000d0000004f0000000e0000000c0000004e0000009000000091000000e9000000f4000000a7000000b2000000650000007000000066000000a800000071000000b3000000
+    cellList: a7000000e9000000b2000000f40000001100000053000000950000001200000054000000960000000d0000004f0000000e00000050000000550000009700000056000000980000000c0000004e000000900000009100000052000000d3000000650000007000000066000000a800000071000000b3000000510000000f000000930000001000000094000000
   cellSharedDataAsset:
     m_AssetGUID: d274cccdf212bf74a8cf151f4fefec45
     m_StreamableAssetPath: APVStreamingAssets\63b21bcaaaf514d4abd50614e1defd0f\d274cccdf212bf74a8cf151f4fefec45.bytes
     m_ElementSize: 98304
     m_StreamableCellDescs:
-      m_Keys: d30000005400000096000000550000009700000056000000980000005300000095000000110000001200000010000000520000000f000000510000009300000094000000500000000d0000004f0000000e0000000c0000004e0000009000000091000000e9000000f4000000a7000000b2000000650000007000000066000000a800000071000000b3000000
+      m_Keys: a7000000e9000000b2000000f40000001100000053000000950000001200000054000000960000000d0000004f0000000e00000050000000550000009700000056000000980000000c0000004e000000900000009100000052000000d3000000650000007000000066000000a800000071000000b3000000510000000f000000930000001000000094000000
       m_Values:
       - offset: 0
-        elementCount: 2
-      - offset: 196608
-        elementCount: 22
-      - offset: 2359296
-        elementCount: 22
-      - offset: 4521984
-        elementCount: 23
-      - offset: 6782976
-        elementCount: 29
-      - offset: 9633792
-        elementCount: 2
-      - offset: 9830400
-        elementCount: 4
-      - offset: 10223616
-        elementCount: 29
-      - offset: 13074432
         elementCount: 5
-      - offset: 13565952
-        elementCount: 5
-      - offset: 14057472
-        elementCount: 2
-      - offset: 14254080
-        elementCount: 5
-      - offset: 14745600
-        elementCount: 39
-      - offset: 18579456
-        elementCount: 2
-      - offset: 18776064
-        elementCount: 21
-      - offset: 20840448
-        elementCount: 2
-      - offset: 21037056
+      - offset: 491520
         elementCount: 1
-      - offset: 21135360
-        elementCount: 17
-      - offset: 22806528
-        elementCount: 21
-      - offset: 24870912
-        elementCount: 20
-      - offset: 26836992
-        elementCount: 12
-      - offset: 28016640
-        elementCount: 14
-      - offset: 29392896
-        elementCount: 23
-      - offset: 31653888
-        elementCount: 6
-      - offset: 32243712
-        elementCount: 16
-      - offset: 33816576
-        elementCount: 1
-      - offset: 33914880
-        elementCount: 2
-      - offset: 34111488
-        elementCount: 5
-      - offset: 34603008
+      - offset: 589824
         elementCount: 9
-      - offset: 35487744
-        elementCount: 6
-      - offset: 36077568
-        elementCount: 10
-      - offset: 37060608
+      - offset: 1474560
         elementCount: 2
-      - offset: 37257216
+      - offset: 1671168
+        elementCount: 5
+      - offset: 2162688
+        elementCount: 29
+      - offset: 5013504
+        elementCount: 5
+      - offset: 5505024
+        elementCount: 2
+      - offset: 5701632
+        elementCount: 22
+      - offset: 7864320
+        elementCount: 22
+      - offset: 10027008
+        elementCount: 21
+      - offset: 12091392
+        elementCount: 20
+      - offset: 14057472
+        elementCount: 12
+      - offset: 15237120
+        elementCount: 17
+      - offset: 16908288
+        elementCount: 23
+      - offset: 19169280
+        elementCount: 29
+      - offset: 22020096
+        elementCount: 2
+      - offset: 22216704
+        elementCount: 4
+      - offset: 22609920
+        elementCount: 14
+      - offset: 23986176
+        elementCount: 23
+      - offset: 26247168
+        elementCount: 6
+      - offset: 26836992
+        elementCount: 16
+      - offset: 28409856
+        elementCount: 39
+      - offset: 32243712
+        elementCount: 2
+      - offset: 32440320
+        elementCount: 6
+      - offset: 33030144
+        elementCount: 10
+      - offset: 34013184
+        elementCount: 2
+      - offset: 34209792
         elementCount: 1
-      - offset: 37355520
+      - offset: 34308096
         elementCount: 3
+      - offset: 34603008
+        elementCount: 1
+      - offset: 34701312
+        elementCount: 21
+      - offset: 36765696
+        elementCount: 2
+      - offset: 36962304
+        elementCount: 2
+      - offset: 37158912
+        elementCount: 5
       - offset: 37650432
         elementCount: 1
     m_Asset: {fileID: 4900000, guid: d274cccdf212bf74a8cf151f4fefec45, type: 3}
@@ -623,82 +623,82 @@ MonoBehaviour:
     m_Keys:
     - Default
     m_Values:
-    - sceneHash: 453957152
+    - sceneHash: -472182824
       cellDataAsset:
         m_AssetGUID: a93a79cd92e51bc448d0b8d9e1e8b33a
         m_StreamableAssetPath: APVStreamingAssets\63b21bcaaaf514d4abd50614e1defd0f\a93a79cd92e51bc448d0b8d9e1e8b33a.bytes
         m_ElementSize: 131072
         m_StreamableCellDescs:
-          m_Keys: d30000005400000096000000550000009700000056000000980000005300000095000000110000001200000010000000520000000f000000510000009300000094000000500000000d0000004f0000000e0000000c0000004e0000009000000091000000e9000000f4000000a7000000b2000000650000007000000066000000a800000071000000b3000000
+          m_Keys: a7000000e9000000b2000000f40000001100000053000000950000001200000054000000960000000d0000004f0000000e00000050000000550000009700000056000000980000000c0000004e000000900000009100000052000000d3000000650000007000000066000000a800000071000000b3000000510000000f000000930000001000000094000000
           m_Values:
           - offset: 0
-            elementCount: 2
-          - offset: 262144
-            elementCount: 22
-          - offset: 3145728
-            elementCount: 22
-          - offset: 6029312
-            elementCount: 23
-          - offset: 9043968
-            elementCount: 29
-          - offset: 12845056
-            elementCount: 2
-          - offset: 13107200
-            elementCount: 4
-          - offset: 13631488
-            elementCount: 29
-          - offset: 17432576
             elementCount: 5
-          - offset: 18087936
-            elementCount: 5
-          - offset: 18743296
-            elementCount: 2
-          - offset: 19005440
-            elementCount: 5
-          - offset: 19660800
-            elementCount: 39
-          - offset: 24772608
-            elementCount: 2
-          - offset: 25034752
-            elementCount: 21
-          - offset: 27787264
-            elementCount: 2
-          - offset: 28049408
+          - offset: 655360
             elementCount: 1
-          - offset: 28180480
-            elementCount: 17
-          - offset: 30408704
-            elementCount: 21
-          - offset: 33161216
-            elementCount: 20
-          - offset: 35782656
-            elementCount: 12
-          - offset: 37355520
-            elementCount: 14
-          - offset: 39190528
-            elementCount: 23
-          - offset: 42205184
-            elementCount: 6
-          - offset: 42991616
-            elementCount: 16
-          - offset: 45088768
-            elementCount: 1
-          - offset: 45219840
-            elementCount: 2
-          - offset: 45481984
-            elementCount: 5
-          - offset: 46137344
+          - offset: 786432
             elementCount: 9
-          - offset: 47316992
-            elementCount: 6
-          - offset: 48103424
-            elementCount: 10
-          - offset: 49414144
+          - offset: 1966080
             elementCount: 2
-          - offset: 49676288
+          - offset: 2228224
+            elementCount: 5
+          - offset: 2883584
+            elementCount: 29
+          - offset: 6684672
+            elementCount: 5
+          - offset: 7340032
+            elementCount: 2
+          - offset: 7602176
+            elementCount: 22
+          - offset: 10485760
+            elementCount: 22
+          - offset: 13369344
+            elementCount: 21
+          - offset: 16121856
+            elementCount: 20
+          - offset: 18743296
+            elementCount: 12
+          - offset: 20316160
+            elementCount: 17
+          - offset: 22544384
+            elementCount: 23
+          - offset: 25559040
+            elementCount: 29
+          - offset: 29360128
+            elementCount: 2
+          - offset: 29622272
+            elementCount: 4
+          - offset: 30146560
+            elementCount: 14
+          - offset: 31981568
+            elementCount: 23
+          - offset: 34996224
+            elementCount: 6
+          - offset: 35782656
+            elementCount: 16
+          - offset: 37879808
+            elementCount: 39
+          - offset: 42991616
+            elementCount: 2
+          - offset: 43253760
+            elementCount: 6
+          - offset: 44040192
+            elementCount: 10
+          - offset: 45350912
+            elementCount: 2
+          - offset: 45613056
             elementCount: 1
-          - offset: 49807360
+          - offset: 45744128
             elementCount: 3
+          - offset: 46137344
+            elementCount: 1
+          - offset: 46268416
+            elementCount: 21
+          - offset: 49020928
+            elementCount: 2
+          - offset: 49283072
+            elementCount: 2
+          - offset: 49545216
+            elementCount: 5
           - offset: 50200576
             elementCount: 1
         m_Asset: {fileID: 4900000, guid: a93a79cd92e51bc448d0b8d9e1e8b33a, type: 3}
@@ -707,76 +707,76 @@ MonoBehaviour:
         m_StreamableAssetPath: APVStreamingAssets\63b21bcaaaf514d4abd50614e1defd0f\a4dda31493e285a4fb75b590bfc4449d.bytes
         m_ElementSize: 131072
         m_StreamableCellDescs:
-          m_Keys: d30000005400000096000000550000009700000056000000980000005300000095000000110000001200000010000000520000000f000000510000009300000094000000500000000d0000004f0000000e0000000c0000004e0000009000000091000000e9000000f4000000a7000000b2000000650000007000000066000000a800000071000000b3000000
+          m_Keys: a7000000e9000000b2000000f40000001100000053000000950000001200000054000000960000000d0000004f0000000e00000050000000550000009700000056000000980000000c0000004e000000900000009100000052000000d3000000650000007000000066000000a800000071000000b3000000510000000f000000930000001000000094000000
           m_Values:
           - offset: 0
-            elementCount: 2
-          - offset: 262144
-            elementCount: 22
-          - offset: 3145728
-            elementCount: 22
-          - offset: 6029312
-            elementCount: 23
-          - offset: 9043968
-            elementCount: 29
-          - offset: 12845056
-            elementCount: 2
-          - offset: 13107200
-            elementCount: 4
-          - offset: 13631488
-            elementCount: 29
-          - offset: 17432576
             elementCount: 5
-          - offset: 18087936
-            elementCount: 5
-          - offset: 18743296
-            elementCount: 2
-          - offset: 19005440
-            elementCount: 5
-          - offset: 19660800
-            elementCount: 39
-          - offset: 24772608
-            elementCount: 2
-          - offset: 25034752
-            elementCount: 21
-          - offset: 27787264
-            elementCount: 2
-          - offset: 28049408
+          - offset: 655360
             elementCount: 1
-          - offset: 28180480
-            elementCount: 17
-          - offset: 30408704
-            elementCount: 21
-          - offset: 33161216
-            elementCount: 20
-          - offset: 35782656
-            elementCount: 12
-          - offset: 37355520
-            elementCount: 14
-          - offset: 39190528
-            elementCount: 23
-          - offset: 42205184
-            elementCount: 6
-          - offset: 42991616
-            elementCount: 16
-          - offset: 45088768
-            elementCount: 1
-          - offset: 45219840
-            elementCount: 2
-          - offset: 45481984
-            elementCount: 5
-          - offset: 46137344
+          - offset: 786432
             elementCount: 9
-          - offset: 47316992
-            elementCount: 6
-          - offset: 48103424
-            elementCount: 10
-          - offset: 49414144
+          - offset: 1966080
             elementCount: 2
-          - offset: 49676288
+          - offset: 2228224
+            elementCount: 5
+          - offset: 2883584
+            elementCount: 29
+          - offset: 6684672
+            elementCount: 5
+          - offset: 7340032
+            elementCount: 2
+          - offset: 7602176
+            elementCount: 22
+          - offset: 10485760
+            elementCount: 22
+          - offset: 13369344
+            elementCount: 21
+          - offset: 16121856
+            elementCount: 20
+          - offset: 18743296
+            elementCount: 12
+          - offset: 20316160
+            elementCount: 17
+          - offset: 22544384
+            elementCount: 23
+          - offset: 25559040
+            elementCount: 29
+          - offset: 29360128
+            elementCount: 2
+          - offset: 29622272
+            elementCount: 4
+          - offset: 30146560
+            elementCount: 14
+          - offset: 31981568
+            elementCount: 23
+          - offset: 34996224
+            elementCount: 6
+          - offset: 35782656
+            elementCount: 16
+          - offset: 37879808
+            elementCount: 39
+          - offset: 42991616
+            elementCount: 2
+          - offset: 43253760
+            elementCount: 6
+          - offset: 44040192
+            elementCount: 10
+          - offset: 45350912
+            elementCount: 2
+          - offset: 45613056
             elementCount: 1
-          - offset: 49807360
+          - offset: 45744128
             elementCount: 3
+          - offset: 46137344
+            elementCount: 1
+          - offset: 46268416
+            elementCount: 21
+          - offset: 49020928
+            elementCount: 2
+          - offset: 49283072
+            elementCount: 2
+          - offset: 49545216
+            elementCount: 5
           - offset: 50200576
             elementCount: 1
         m_Asset: {fileID: 4900000, guid: a4dda31493e285a4fb75b590bfc4449d, type: 3}
@@ -785,14 +785,36 @@ MonoBehaviour:
         m_StreamableAssetPath: APVStreamingAssets\63b21bcaaaf514d4abd50614e1defd0f\.bytes
         m_ElementSize: 0
         m_StreamableCellDescs:
-          m_Keys: d30000005400000096000000550000009700000056000000980000005300000095000000110000001200000010000000520000000f000000510000009300000094000000500000000d0000004f0000000e0000000c0000004e0000009000000091000000e9000000f4000000a7000000b2000000650000007000000066000000a800000071000000b3000000
+          m_Keys: a7000000e9000000b2000000f40000001100000053000000950000001200000054000000960000000d0000004f0000000e00000050000000550000009700000056000000980000000c0000004e000000900000009100000052000000d3000000650000007000000066000000a800000071000000b3000000510000000f000000930000001000000094000000
           m_Values:
+          - offset: 0
+            elementCount: 5
+          - offset: 0
+            elementCount: 1
+          - offset: 0
+            elementCount: 9
+          - offset: 0
+            elementCount: 2
+          - offset: 0
+            elementCount: 5
+          - offset: 0
+            elementCount: 29
+          - offset: 0
+            elementCount: 5
           - offset: 0
             elementCount: 2
           - offset: 0
             elementCount: 22
           - offset: 0
             elementCount: 22
+          - offset: 0
+            elementCount: 21
+          - offset: 0
+            elementCount: 20
+          - offset: 0
+            elementCount: 12
+          - offset: 0
+            elementCount: 17
           - offset: 0
             elementCount: 23
           - offset: 0
@@ -802,34 +824,6 @@ MonoBehaviour:
           - offset: 0
             elementCount: 4
           - offset: 0
-            elementCount: 29
-          - offset: 0
-            elementCount: 5
-          - offset: 0
-            elementCount: 5
-          - offset: 0
-            elementCount: 2
-          - offset: 0
-            elementCount: 5
-          - offset: 0
-            elementCount: 39
-          - offset: 0
-            elementCount: 2
-          - offset: 0
-            elementCount: 21
-          - offset: 0
-            elementCount: 2
-          - offset: 0
-            elementCount: 1
-          - offset: 0
-            elementCount: 17
-          - offset: 0
-            elementCount: 21
-          - offset: 0
-            elementCount: 20
-          - offset: 0
-            elementCount: 12
-          - offset: 0
             elementCount: 14
           - offset: 0
             elementCount: 23
@@ -838,13 +832,9 @@ MonoBehaviour:
           - offset: 0
             elementCount: 16
           - offset: 0
-            elementCount: 1
+            elementCount: 39
           - offset: 0
             elementCount: 2
-          - offset: 0
-            elementCount: 5
-          - offset: 0
-            elementCount: 9
           - offset: 0
             elementCount: 6
           - offset: 0
@@ -857,160 +847,170 @@ MonoBehaviour:
             elementCount: 3
           - offset: 0
             elementCount: 1
+          - offset: 0
+            elementCount: 21
+          - offset: 0
+            elementCount: 2
+          - offset: 0
+            elementCount: 2
+          - offset: 0
+            elementCount: 5
+          - offset: 0
+            elementCount: 1
         m_Asset: {fileID: 0}
   cellBricksDataAsset:
     m_AssetGUID: ab05eda8ecba2aa4a8ebeddbb0535ad7
     m_StreamableAssetPath: APVStreamingAssets\63b21bcaaaf514d4abd50614e1defd0f\ab05eda8ecba2aa4a8ebeddbb0535ad7.bytes
     m_ElementSize: 16
     m_StreamableCellDescs:
-      m_Keys: d30000005400000096000000550000009700000056000000980000005300000095000000110000001200000010000000520000000f000000510000009300000094000000500000000d0000004f0000000e0000000c0000004e0000009000000091000000e9000000f4000000a7000000b2000000650000007000000066000000a800000071000000b3000000
+      m_Keys: a7000000e9000000b2000000f40000001100000053000000950000001200000054000000960000000d0000004f0000000e00000050000000550000009700000056000000980000000c0000004e000000900000009100000052000000d3000000650000007000000066000000a800000071000000b3000000510000000f000000930000001000000094000000
       m_Values:
       - offset: 0
-        elementCount: 218
-      - offset: 3488
-        elementCount: 2789
-      - offset: 48112
-        elementCount: 2782
-      - offset: 92624
-        elementCount: 2858
-      - offset: 138352
-        elementCount: 3666
-      - offset: 197008
-        elementCount: 220
-      - offset: 200528
-        elementCount: 420
-      - offset: 207248
-        elementCount: 3645
-      - offset: 265568
         elementCount: 531
-      - offset: 274064
-        elementCount: 583
-      - offset: 283392
-        elementCount: 131
-      - offset: 285488
-        elementCount: 583
-      - offset: 294816
-        elementCount: 4925
-      - offset: 373616
-        elementCount: 225
-      - offset: 377216
-        elementCount: 2672
-      - offset: 419968
-        elementCount: 241
-      - offset: 423824
-        elementCount: 97
-      - offset: 425376
-        elementCount: 2147
-      - offset: 459728
-        elementCount: 2669
-      - offset: 502432
-        elementCount: 2486
-      - offset: 542208
-        elementCount: 1534
-      - offset: 566752
-        elementCount: 1684
-      - offset: 593696
-        elementCount: 2908
-      - offset: 640224
-        elementCount: 700
-      - offset: 651424
-        elementCount: 2022
-      - offset: 683776
+      - offset: 8496
         elementCount: 58
-      - offset: 684704
-        elementCount: 143
-      - offset: 686992
-        elementCount: 531
-      - offset: 695488
+      - offset: 9424
         elementCount: 1106
-      - offset: 713184
+      - offset: 27120
+        elementCount: 143
+      - offset: 29408
+        elementCount: 583
+      - offset: 38736
+        elementCount: 3645
+      - offset: 97056
+        elementCount: 531
+      - offset: 105552
+        elementCount: 131
+      - offset: 107648
+        elementCount: 2789
+      - offset: 152272
+        elementCount: 2782
+      - offset: 196784
+        elementCount: 2669
+      - offset: 239488
+        elementCount: 2486
+      - offset: 279264
+        elementCount: 1534
+      - offset: 303808
+        elementCount: 2147
+      - offset: 338160
+        elementCount: 2858
+      - offset: 383888
+        elementCount: 3666
+      - offset: 442544
+        elementCount: 220
+      - offset: 446064
+        elementCount: 420
+      - offset: 452784
+        elementCount: 1684
+      - offset: 479728
+        elementCount: 2908
+      - offset: 526256
+        elementCount: 700
+      - offset: 537456
+        elementCount: 2022
+      - offset: 569808
+        elementCount: 4925
+      - offset: 648608
+        elementCount: 218
+      - offset: 652096
         elementCount: 742
-      - offset: 725056
+      - offset: 663968
         elementCount: 1197
-      - offset: 744208
+      - offset: 683120
         elementCount: 130
-      - offset: 746288
+      - offset: 685200
         elementCount: 47
-      - offset: 747040
+      - offset: 685952
         elementCount: 332
-      - offset: 752352
+      - offset: 691264
         elementCount: 108
+      - offset: 692992
+        elementCount: 2672
+      - offset: 735744
+        elementCount: 225
+      - offset: 739344
+        elementCount: 241
+      - offset: 743200
+        elementCount: 583
+      - offset: 752528
+        elementCount: 97
     m_Asset: {fileID: 4900000, guid: ab05eda8ecba2aa4a8ebeddbb0535ad7, type: 3}
   cellSupportDataAsset:
     m_AssetGUID: eae01d33a3708c6428d83a07d78a6f01
     m_StreamableAssetPath: APVStreamingAssets\63b21bcaaaf514d4abd50614e1defd0f\eae01d33a3708c6428d83a07d78a6f01.bytes
     m_ElementSize: 270336
     m_StreamableCellDescs:
-      m_Keys: d30000005400000096000000550000009700000056000000980000005300000095000000110000001200000010000000520000000f000000510000009300000094000000500000000d0000004f0000000e0000000c0000004e0000009000000091000000e9000000f4000000a7000000b2000000650000007000000066000000a800000071000000b3000000
+      m_Keys: a7000000e9000000b2000000f40000001100000053000000950000001200000054000000960000000d0000004f0000000e00000050000000550000009700000056000000980000000c0000004e000000900000009100000052000000d3000000650000007000000066000000a800000071000000b3000000510000000f000000930000001000000094000000
       m_Values:
       - offset: 0
-        elementCount: 2
-      - offset: 540672
-        elementCount: 22
-      - offset: 6488064
-        elementCount: 22
-      - offset: 12435456
-        elementCount: 23
-      - offset: 18653184
-        elementCount: 29
-      - offset: 26492928
-        elementCount: 2
-      - offset: 27033600
-        elementCount: 4
-      - offset: 28114944
-        elementCount: 29
-      - offset: 35954688
         elementCount: 5
-      - offset: 37306368
-        elementCount: 5
-      - offset: 38658048
-        elementCount: 2
-      - offset: 39198720
-        elementCount: 5
-      - offset: 40550400
-        elementCount: 39
-      - offset: 51093504
-        elementCount: 2
-      - offset: 51634176
-        elementCount: 21
-      - offset: 57311232
-        elementCount: 2
-      - offset: 57851904
+      - offset: 1351680
         elementCount: 1
-      - offset: 58122240
-        elementCount: 17
-      - offset: 62717952
-        elementCount: 21
-      - offset: 68395008
-        elementCount: 20
-      - offset: 73801728
-        elementCount: 12
-      - offset: 77045760
-        elementCount: 14
-      - offset: 80830464
-        elementCount: 23
-      - offset: 87048192
-        elementCount: 6
-      - offset: 88670208
-        elementCount: 16
-      - offset: 92995584
-        elementCount: 1
-      - offset: 93265920
-        elementCount: 2
-      - offset: 93806592
-        elementCount: 5
-      - offset: 95158272
+      - offset: 1622016
         elementCount: 9
-      - offset: 97591296
-        elementCount: 6
-      - offset: 99213312
-        elementCount: 10
-      - offset: 101916672
+      - offset: 4055040
         elementCount: 2
-      - offset: 102457344
+      - offset: 4595712
+        elementCount: 5
+      - offset: 5947392
+        elementCount: 29
+      - offset: 13787136
+        elementCount: 5
+      - offset: 15138816
+        elementCount: 2
+      - offset: 15679488
+        elementCount: 22
+      - offset: 21626880
+        elementCount: 22
+      - offset: 27574272
+        elementCount: 21
+      - offset: 33251328
+        elementCount: 20
+      - offset: 38658048
+        elementCount: 12
+      - offset: 41902080
+        elementCount: 17
+      - offset: 46497792
+        elementCount: 23
+      - offset: 52715520
+        elementCount: 29
+      - offset: 60555264
+        elementCount: 2
+      - offset: 61095936
+        elementCount: 4
+      - offset: 62177280
+        elementCount: 14
+      - offset: 65961984
+        elementCount: 23
+      - offset: 72179712
+        elementCount: 6
+      - offset: 73801728
+        elementCount: 16
+      - offset: 78127104
+        elementCount: 39
+      - offset: 88670208
+        elementCount: 2
+      - offset: 89210880
+        elementCount: 6
+      - offset: 90832896
+        elementCount: 10
+      - offset: 93536256
+        elementCount: 2
+      - offset: 94076928
         elementCount: 1
-      - offset: 102727680
+      - offset: 94347264
         elementCount: 3
+      - offset: 95158272
+        elementCount: 1
+      - offset: 95428608
+        elementCount: 21
+      - offset: 101105664
+        elementCount: 2
+      - offset: 101646336
+        elementCount: 2
+      - offset: 102187008
+        elementCount: 5
       - offset: 103538688
         elementCount: 1
     m_Asset: {fileID: 4900000, guid: eae01d33a3708c6428d83a07d78a6f01, type: 3}
