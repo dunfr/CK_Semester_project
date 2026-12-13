@@ -469337,6 +469337,7 @@ MonoBehaviour:
     \uAC1C\uBC29"
   _alarmRenderers: []
   _alarmColor: {r: 1, g: 0.08, b: 0.05, a: 1}
+  _isEscapeFirstPerson: 1
   _lidBurstShot:
     _position: {x: 1.9, y: 0.55, z: 1.5}
     _lookAt: {x: -0.2, y: 0.45, z: -0.2}
@@ -1004367,6 +1004368,69 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -6607577196134321407, guid: a2fb3941a5c46a04899c74aadfc0241d, type: 3}
+--- !u!1 &1933596893
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1933596895}
+  - component: {fileID: 1933596894}
+  m_Layer: 0
+  m_Name: EffectShaderWarmup
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1933596894
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1933596893}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01d0c24fd9abf4949abc07baf58bc52f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CK.SemesterProject.Effects.EffectShaderWarmup
+  _effects:
+  - {fileID: 8709136953253636189, guid: 3fc12edd9581b854f9ad4e367e98f2a7, type: 3}
+  - {fileID: 2269284084507686060, guid: e49faadf4ddd96a4289cd4a0c5258d78, type: 3}
+  - {fileID: 6022995082793512756, guid: a993e8ad102c713449900e0063726a7b, type: 3}
+  - {fileID: 5329720332027559207, guid: 48ccbd52c19c0834892053abcbb6f424, type: 3}
+  - {fileID: 4610154117248311027, guid: 83b5e808325f42142ace41b4ae536485, type: 3}
+  - {fileID: 5949826806887311550, guid: 4e9bd8178f73f99459b5ef48d4203b4a, type: 3}
+  - {fileID: 8234716497525269839, guid: 41bff55fa180d044c971d516ef1ba5a8, type: 3}
+  - {fileID: 9062467275337578258, guid: 463d83acaf9c0ab48af41c59299ec255, type: 3}
+  - {fileID: 8973523171151151237, guid: caf3edc09c557d341b31318302c4c65c, type: 3}
+  - {fileID: 8603406997643332833, guid: f9a7ccdc5e287c94a9ede84cd7badafc, type: 3}
+  - {fileID: 7400887952229589965, guid: c7c6154dfd4ac744fb4d0e4524637f4c, type: 3}
+  - {fileID: 3436741380188073776, guid: c644387c7d9aae64b8847879bf52c78d, type: 3}
+  - {fileID: 1494426717301031890, guid: 7e9ca4fc5d50498ca636e11162147d9e, type: 3}
+  - {fileID: 7400887952229589965, guid: d62fa99f9559ef049859c84d602a8f24, type: 3}
+  - {fileID: 1489619403}
+  _distance: 2
+  _renderFrames: 2
+  _simulateSeconds: 0.2
+--- !u!4 &1933596895
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1933596893}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1933698454
 GameObject:
   m_ObjectHideFlags: 0
@@ -1200285,3 +1200349,4 @@ SceneRoots:
   - {fileID: 1929062466}
   - {fileID: 924199330}
   - {fileID: 1368311401}
+  - {fileID: 1933596895}
