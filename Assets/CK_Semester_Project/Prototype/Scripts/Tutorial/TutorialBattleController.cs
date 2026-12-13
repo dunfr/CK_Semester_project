@@ -760,6 +760,7 @@ namespace CK.SemesterProject.Tutorial
             }
             // 컷신이 끝나기 전에는 결과 연출을 끝내지 않는다(컷신 길이와 연출 시간이 달라도 컷신이 잘리지 않게).
             if (_elapsed >= PresentationSeconds && snapshot.Phase == BattlePhase.AwaitingPresentation && !IsSkillCutscenePlaying
+                && (_sequenceRunner == null || !_sequenceRunner.IsSonaAttackVfxPlaying)
                 && !holdsForHit)
             {
                 // 타격 신호가 없던 연출(컷신 등)도 끝날 때는 피해를 모두 보여 준다.

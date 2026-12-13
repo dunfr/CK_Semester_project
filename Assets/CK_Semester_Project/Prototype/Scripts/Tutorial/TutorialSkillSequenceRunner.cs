@@ -42,6 +42,8 @@ namespace CK.SemesterProject.Tutorial
         private List<PlayerSkillBinding> _playerSkills = new List<PlayerSkillBinding>();
         [SerializeField, Tooltip("몬스터 공격 시퀀스. 몬스터 정의가 맞는 줄을 먼저, 없으면 속성이 맞는 줄을 씁니다.")]
         private List<MonsterSkillBinding> _monsterSkills = new List<MonsterSkillBinding>();
+        [SerializeField] private MonsterBattleDefinition _sonaDefinition;
+        [SerializeField] private SonaAttackVfx _sonaAttackVfxPrefab;
         [Header("In-game Slash Cutscene")]
         [SerializeField, Tooltip("기본 베기 타임라인. 스킬 줄에 따로 지정한 타임라인이 없으면 이것을 씁니다.")]
         private PlayableDirector _slashCutscenePrefab;
@@ -58,8 +60,10 @@ namespace CK.SemesterProject.Tutorial
         private float _duration;
         private LevelDesign.MonsterAnimationDriver _teleportAnimationDriver;
         private bool _wasAnimationControlled;
+        private SonaAttackVfx _sonaAttackVfx;
 
         public bool IsPlaying => _playback != null;
+        public bool IsSonaAttackVfxPlaying => _sonaAttackVfx != null && _sonaAttackVfx.IsPlaying;
         public SkillSequenceAsset CurrentSequence => _playback != null ? _currentSequence : null;
         public float CurrentTime => _playback != null ? _playback.Time : 0f;
         public bool UsesEnemyTeleport => _playback?.UsesEnemyTeleport == true;
@@ -136,6 +140,16 @@ namespace CK.SemesterProject.Tutorial
                 return 0f;
             }
             var context = new SkillSequenceContext(caster, targets, null, selectedTargetIndex);
+            if (usesOwnAttackMotion && _sonaAttackVfxPrefab != null && _sonaDefinition != null
+                && caster.TryGetComponent(out TutorialMonster monster) && monster.Definition == _sonaDefinition)
+            {
+                _sonaAttackVfx = Instantiate(_sonaAttackVfxPrefab, transform);
+                if (!_sonaAttackVfx.Bind(caster.GetComponentInChildren<LevelDesign.MonsterAnimationDriver>(), caster, context.SelectedTarget))
+                {
+                    Destroy(_sonaAttackVfx.gameObject);
+                    _sonaAttackVfx = null;
+                }
+            }
             _duration = sequence.Duration;
             PlayableDirector slashPrefab = casterIsMonster ? null : FindSlashCutscene(sequence);
             if (!casterIsMonster && sequence.UseMovement && sequence.Cutscene == null
@@ -199,6 +213,12 @@ namespace CK.SemesterProject.Tutorial
         /// <summary>재생 중인 시퀀스를 멈추고 시전자를 제자리로 돌린다.</summary>
         public void Abort()
         {
+            if (_sonaAttackVfx != null)
+            {
+                _sonaAttackVfx.Stop();
+                Destroy(_sonaAttackVfx.gameObject);
+                _sonaAttackVfx = null;
+            }
             _slashCamera?.Dispose();
             _slashCamera = null;
             if (_playback == null)
@@ -235,7 +255,9 @@ namespace CK.SemesterProject.Tutorial
                 : Time.deltaTime;
             _playback.Advance(sequenceDelta);
             _slashCamera?.Sample(_elapsed);
-            if (_elapsed >= _duration && _playback.IsFinished)
+            if (_sonaAttackVfx != null)
+                _sonaAttackVfx.Sample();
+            if (_elapsed >= _duration && _playback.IsFinished && !IsSonaAttackVfxPlaying)
             {
                 Abort();
             }

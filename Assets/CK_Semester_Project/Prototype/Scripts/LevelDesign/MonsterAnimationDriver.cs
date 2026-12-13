@@ -174,10 +174,10 @@ namespace CK.SemesterProject.LevelDesign
             {
                 return;
             }
-            if (TryGetAttackFrame(out float frame))
+            if (TryGetAttackTime(out float seconds, out float frameRate))
             {
                 _sawAttackState = true;
-                if (frame >= _attackHitFrame)
+                if (seconds * frameRate >= _attackHitFrame)
                 {
                     LandAttack();
                 }
@@ -197,10 +197,11 @@ namespace CK.SemesterProject.LevelDesign
             _isWatchingHit = false;
         }
 
-        // 지금 공격 상태를 재생 중이면 그 클립에서 몇 번째 프레임인지 돌려준다. 공격 상태로 넘어가는 중이면 넘어갈 상태 기준이다.
-        private bool TryGetAttackFrame(out float frame)
+        // 공격으로 전이하는 중에는 새 공격 상태의 클립 시간을 사용한다.
+        public bool TryGetAttackTime(out float seconds, out float frameRate)
         {
-            frame = 0f;
+            seconds = 0f;
+            frameRate = 0f;
             if (!_hasAttackState)
             {
                 return false;
@@ -234,7 +235,8 @@ namespace CK.SemesterProject.LevelDesign
                 return false;
             }
             AnimationClip clip = _clipInfos[0].clip;
-            frame = info.normalizedTime * clip.length * clip.frameRate;
+            seconds = info.normalizedTime * clip.length;
+            frameRate = clip.frameRate;
             return true;
         }
     }
