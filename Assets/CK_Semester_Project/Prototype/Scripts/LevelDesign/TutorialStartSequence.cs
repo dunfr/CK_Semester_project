@@ -14,7 +14,8 @@ namespace CK.SemesterProject.LevelDesign
 {
     /// <summary>
     /// 01 튜토리얼 구역 흐름. T01 시작 시퀀스(시나리오 영상 또는 페이드 인 → 캡슐 안에 누운 1인칭 시점 → 경비병 버튼 → 적색 점등 → 가스 분출
-    /// → 캡슐 오류(깜빡임·스파크·흔들림) → 덮개가 터지는 순간 캡슐 바깥 컷 → 일어나 앉기 → 다리 내리기 → 뛰어내려 착지 → 플레이 카메라),
+    /// → 캡슐 오류(깜빡임·스파크·흔들림) → 덮개가 터짐 → 1인칭 그대로(또는 캡슐 바깥 컷으로) 일어나 앉기 → 다리 내리기 → 뛰어내려 착지
+    /// → 머리 뒤로 빠지며 플레이 카메라),
     /// C02 20초 대기 후 경비병 접근, 경비병 처치(C03) 후 T02 카드 키 상승.
     /// </summary>
     public sealed class TutorialStartSequence : MonoBehaviour
@@ -36,7 +37,7 @@ namespace CK.SemesterProject.LevelDesign
         private float _errorSeconds = 1.6f;
         [SerializeField, Min(0.01f), Tooltip("덮개가 튕겨 열리는 시간(초)")]
         private float _lidOpenSeconds = 0.35f;
-        [SerializeField, Min(0f), Tooltip("덮개가 열린 뒤 덮개 컷을 더 보여 주는 시간(초). 이후 일어나 앉는 컷으로 넘어갑니다.")]
+        [SerializeField, Min(0f), Tooltip("덮개가 열린 뒤 일어나기 시작할 때까지의 시간(초)")]
         private float _openToThirdPersonSeconds = 0.5f;
         [SerializeField, Min(0.01f), Tooltip("캐릭터가 누운 자세에서 상체를 일으켜 앉는 시간(초)")]
         private float _riseSeconds = 1.4f;
@@ -122,13 +123,17 @@ namespace CK.SemesterProject.LevelDesign
         private Renderer[] _alarmRenderers;
         [SerializeField] private Color _alarmColor = new Color(1f, 0.08f, 0.05f);
 
-        [Header("Pod Escape Shots")]
+        [Header("Pod Escape Camera")]
+        [SerializeField, Tooltip("켜면 캡슐에서 나오는 동안 머리를 따라가는 1인칭을 유지하고, 착지 뒤 머리 뒤로 빠지며 플레이 카메라로 넘어갑니다. 끄면 아래 캡슐 바깥 컷으로 보여 줍니다.")]
+        private bool _isEscapeFirstPerson = true;
         [SerializeField, Tooltip("덮개가 터질 때 컷. 위치·시선은 누운 기준점 기준(+X 출구 쪽, +Y 위, +Z 발 쪽, m)")]
         private PodCameraShot _lidBurstShot = new PodCameraShot(new Vector3(1.9f, 0.55f, 1.5f), new Vector3(-0.2f, 0.45f, -0.2f), 50f);
-        [SerializeField, Tooltip("일어나 앉을 때 컷")]
-        private PodCameraShot _sitUpShot = new PodCameraShot(new Vector3(1.3f, 0.85f, 0.9f), new Vector3(0f, 0.45f, -0.05f), 38f);
-        [SerializeField, Tooltip("다리를 내리고 뛰어내릴 때 컷. 끝나면 플레이 카메라로 넘어갑니다.")]
-        private PodCameraShot _stepOutShot = new PodCameraShot(new Vector3(1.7f, 0.35f, 2.8f), new Vector3(0.8f, 0.15f, 0.2f), 45f);
+        [SerializeField, Tooltip("일어나 앉을 때 컷. 머리 쪽(열린 덮개 앞)에서 등을 잡습니다.")]
+        private PodCameraShot _sitUpShot = new PodCameraShot(new Vector3(0.35f, 1.6f, -0.85f), new Vector3(0.05f, 0.5f, 0.35f), 50f);
+        [SerializeField, Tooltip("벽 위로 올라앉아 다리를 넘기는 전반까지의 컷. 출구 쪽 뒤에서 등을 잡습니다.")]
+        private PodCameraShot _rimHoistShot = new PodCameraShot(new Vector3(1.5f, 1.35f, -1f), new Vector3(0.4f, 0.6f, 0.1f), 45f);
+        [SerializeField, Tooltip("다리를 벽 밖으로 넘기는 후반부터 내려올 때까지의 컷. 캡슐 안쪽 위에서 등을 잡고, 끝나면 플레이 카메라로 넘어갑니다.")]
+        private PodCameraShot _stepOutShot = new PodCameraShot(new Vector3(-0.6f, 1.35f, -0.45f), new Vector3(0.8f, 0.35f, 0.25f), 50f);
 
         [Header("Sound")]
         [SerializeField, Tooltip("적색 점등 동안 반복 재생할 경보음")]
@@ -173,9 +178,14 @@ namespace CK.SemesterProject.LevelDesign
         private bool _isWaitingForAttack;
         private bool _hasRaisedCardKey;
         private bool _isFirstPerson;
-        private enum Gaze { Canopy, Guard, Lid }
+        // Head: 캡슐에서 나오는 동안 머리 뼈가 향하는 쪽을 본다.
+        private enum Gaze { Canopy, Guard, Lid, Head }
         private Gaze _gaze = Gaze.Canopy;
         private float _cameraShake;
+        // 누운 자세에서 잡아 둔 눈 위치·얼굴·정수리 방향(머리 뼈 기준). 탈출하는 동안 1인칭 시점이 머리를 따라간다.
+        private Vector3 _eyeInHead;
+        private Vector3 _faceInHead;
+        private Vector3 _topInHead;
         private Renderer[] _hiddenPlayerRenderers = System.Array.Empty<Renderer>();
         private Renderer[] _hiddenClippingRenderers = System.Array.Empty<Renderer>();
         private CK.SemesterProject.Tutorial.CameraController _playCamera;
@@ -210,6 +220,8 @@ namespace CK.SemesterProject.LevelDesign
         private const int ShotPriority = 1000;
         // 플레이 카메라로 넘겨줄 때 연출 카메라를 지우지 않고 우선순위만 이 값으로 내린다.
         private const int ShotReleasedPriority = -1000;
+        // 1인칭에서 빠져나가는 카메라가 머리에서 이만큼(m) 멀어지면 숨겼던 얼굴·머리카락을 다시 보인다.
+        private const float HeadRevealDistance = 0.35f;
         // 캡슐 바닥에 앉았을 때 바닥에서 골반까지의 높이(m).
         private const float SeatedPelvisHeight = 0.13f;
         private const float AlarmFadeSeconds = 0.6f;
@@ -224,6 +236,9 @@ namespace CK.SemesterProject.LevelDesign
         private const float SitUpEffortCurl = 20f;
         // 앉은 뒤 출구 쪽으로 고개를 돌리는 각도(도).
         private const float LookAtExitYaw = 35f;
+        // 일어나 앉기 시작할 때 팔꿈치로 바닥을 받치며 팔을 뒤로 빼는 각도와 팔꿈치를 굽히는 각도(도).
+        private const float SitUpArmPush = 55f;
+        private const float SitUpElbowProp = 70f;
 
         /// <summary>시작 연출(캡슐에서 나와 조작이 풀릴 때까지)이 재생 중인지.</summary>
         public bool IsOpeningPlaying => _isOpeningPlaying;
@@ -331,9 +346,12 @@ namespace CK.SemesterProject.LevelDesign
             _gaze = Gaze.Lid;
             PlaySound(_malfunctionSound);
             yield return PodMalfunction();
-            // 3단계: 덮개가 터지는 순간 1인칭에서 캡슐 바깥 카메라로 컷한다. 가스가 한꺼번에 빠져나온다.
-            ExitFirstPerson();
-            ShowShot(_lidBurstShot);
+            // 3단계: 덮개가 터지며 가스가 한꺼번에 빠져나온다. 1인칭 탈출이 아니면 이 순간 캡슐 바깥 카메라로 컷한다.
+            if (!_isEscapeFirstPerson || !_isFirstPerson)
+            {
+                ExitFirstPerson();
+                ShowShot(_lidBurstShot);
+            }
             PlaySound(_lidBurstSound);
             PlaySound(_gasSound);
             foreach (ParticleSystem gas in _gasVents)
@@ -378,6 +396,10 @@ namespace CK.SemesterProject.LevelDesign
         /// </summary>
         private Quaternion GetGazeRotation()
         {
+            if (_gaze == Gaze.Head)
+            {
+                return GetHeadFollowRotation();
+            }
             Vector3 head = _podLyingAnchor != null ? -_podLyingAnchor.forward : Vector3.forward;
             Vector3 side = Vector3.Cross(Vector3.up, head);
             // 베개를 벤 만큼 얼굴이 발 쪽으로 들려 있다.
@@ -417,10 +439,23 @@ namespace CK.SemesterProject.LevelDesign
             return Quaternion.LookRotation(desired, upHint);
         }
 
+        // 캡슐에서 나오는 동안의 시선. 머리 뼈의 얼굴 방향을 보고, 누워서는 화면 위쪽이 정수리 쪽, 앞을 볼수록 수평선이 바로 선다.
+        private Quaternion GetHeadFollowRotation()
+        {
+            Vector3 face = _firstPersonHeadBone.TransformDirection(_faceInHead);
+            Vector3 top = _firstPersonHeadBone.TransformDirection(_topInHead);
+            float level = Mathf.Clamp01(Vector3.Angle(Vector3.up, face) / 70f);
+            return Quaternion.LookRotation(face, Vector3.Slerp(top, Vector3.up, level * level));
+        }
+
         private Vector3 GetEyePosition()
         {
             if (_firstPersonHeadBone != null)
             {
+                if (_gaze == Gaze.Head)
+                {
+                    return _firstPersonHeadBone.TransformPoint(_eyeInHead);
+                }
                 Vector3 head = _podLyingAnchor != null ? -_podLyingAnchor.forward : Vector3.forward;
                 // 누운 상태: 얼굴은 위, 정수리는 머리 방향.
                 Vector3 side = Vector3.Cross(Vector3.up, head);
@@ -473,10 +508,7 @@ namespace CK.SemesterProject.LevelDesign
                 ? System.Array.FindAll(_podClippingRenderers, r => r != null && r.enabled)
                 : System.Array.Empty<Renderer>();
             SetRenderersEnabled(_hiddenClippingRenderers, false);
-            if (_playerFade != null)
-            {
-                _playerFade.SetSuppressed(false);
-            }
+            // 근접 반투명 처리는 플레이 카메라용이다. 연출 컷은 몸에 가까이 붙어 찍으므로 플레이 카메라로 돌아갈 때까지 계속 끈다.
         }
 
         // 캡슐 바깥 연출 컷. 같은 카메라를 옮겨 쓰므로 컷 사이는 블렌드 없이 바로 바뀐다.
@@ -524,17 +556,41 @@ namespace CK.SemesterProject.LevelDesign
 
         private IEnumerator ReturnToPlayCamera()
         {
-            if (_cutBrain != null)
-            {
-                _cutBrain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, _returnBlendSeconds);
-            }
-            // 연출 카메라를 바로 지우면 블렌드 출발점이 사라져 한 프레임 만에 플레이 카메라로 튄다. 블렌드가 끝날 때까지 살려 둔다.
+            OverrideBlend(new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, _returnBlendSeconds));
+            // 연출 카메라를 바로 지우거나 끄면 블렌드 출발점이 사라져 한 프레임 만에 플레이 카메라로 튄다. 블렌드가 끝날 때까지 살려 두고 우선순위만 내린다.
             if (_shotCamera != null)
             {
                 _shotCamera.Priority = ShotReleasedPriority;
             }
-            yield return new WaitForSeconds(_returnBlendSeconds);
+            bool wasFirstPerson = _isFirstPerson;
+            if (wasFirstPerson)
+            {
+                // 1인칭 카메라는 마지막 눈 위치에 세워 두고, 블렌드로 머리 뒤 플레이 카메라까지 빠져나간다.
+                _isFirstPerson = false;
+                _firstPersonCamera.Priority = ShotReleasedPriority;
+            }
+            Transform view = Camera.main != null ? Camera.main.transform : null;
+            for (float elapsed = 0f; elapsed < _returnBlendSeconds; elapsed += Time.deltaTime)
+            {
+                // 빠져나가는 카메라가 머리를 지나가므로, 머리에서 충분히 멀어진 뒤에 얼굴·머리카락을 다시 보인다.
+                bool isClearOfHead = view == null || _firstPersonHeadBone == null
+                    || (view.position - _firstPersonHeadBone.position).sqrMagnitude > HeadRevealDistance * HeadRevealDistance;
+                if (isClearOfHead)
+                {
+                    ShowHiddenPlayerRenderers();
+                }
+                yield return null;
+            }
+            ShowHiddenPlayerRenderers();
+            if (_playerFade != null)
+            {
+                _playerFade.SetSuppressed(false);
+            }
             DestroyShotCamera();
+            if (wasFirstPerson)
+            {
+                _firstPersonCamera.gameObject.SetActive(false);
+            }
             RestoreBlend();
         }
 
@@ -547,23 +603,37 @@ namespace CK.SemesterProject.LevelDesign
             }
         }
 
-        // 블렌드를 컷으로 바꾸고 1인칭 카메라를 끈다. 원래 블렌드 설정은 필드에 보관해, 스킵으로 중간에 끊겨도 복원할 수 있게 한다.
+        // 블렌드를 컷으로 바꾸고 1인칭 카메라를 끈다.
         private void BeginCameraCut()
         {
             _isFirstPerson = false;
-            CinemachineBrain brain = Camera.main != null ? Camera.main.GetComponent<CinemachineBrain>() : null;
-            if (brain != null && _cutBrain == null)
-            {
-                _cutBrain = brain;
-                _savedBlend = brain.DefaultBlend;
-                _savedCustomBlends = brain.CustomBlends;
-                brain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut, 0f);
-                brain.CustomBlends = null;
-            }
+            OverrideBlend(new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut, 0f));
             if (_firstPersonCamera != null)
             {
                 _firstPersonCamera.gameObject.SetActive(false);
             }
+            ShowHiddenPlayerRenderers();
+        }
+
+        // 원래 블렌드 설정은 처음 바꿀 때 필드에 보관해, 스킵으로 중간에 끊겨도 복원할 수 있게 한다.
+        private void OverrideBlend(CinemachineBlendDefinition blend)
+        {
+            if (_cutBrain == null)
+            {
+                _cutBrain = Camera.main != null ? Camera.main.GetComponent<CinemachineBrain>() : null;
+                if (_cutBrain == null)
+                {
+                    return;
+                }
+                _savedBlend = _cutBrain.DefaultBlend;
+                _savedCustomBlends = _cutBrain.CustomBlends;
+                _cutBrain.CustomBlends = null;
+            }
+            _cutBrain.DefaultBlend = blend;
+        }
+
+        private void ShowHiddenPlayerRenderers()
+        {
             foreach (Renderer r in _hiddenPlayerRenderers)
             {
                 if (r != null)
@@ -937,7 +1007,8 @@ namespace CK.SemesterProject.LevelDesign
         }
 
         // 일어나 앉기 → 벽 위에 걸터앉기 → 다리를 들어 벽 밖으로 넘기기 → 미끄러져 내려와 착지 → 일어서기.
-        // 일어나 앉기 뒤에 카메라 컷이 한 번 바뀐다.
+        // 1인칭 탈출이면 시점이 머리를 따라간다. 아니면 세 컷 모두 등 뒤에서 잡아, 다리를 든 자세의 정면(치마 앞)이 화면에 나오지 않게 한다.
+        // 컷은 몸이 도는 방향에 맞춰 벽 위로 올라갈 때와 다리를 넘기며 절반쯤 돌았을 때 바뀐다.
         private IEnumerator ClimbOutOfPod()
         {
             Transform player = _progress.Player;
@@ -949,16 +1020,30 @@ namespace CK.SemesterProject.LevelDesign
             // 굽힘이 매 프레임 같은 기준 자세에 더해지도록 Animator를 멈추고 지금 자세를 기준으로 쓴다.
             _playerAnimator.enabled = false;
             _escapePose.CaptureBones();
+            if (_isFirstPerson && _firstPersonHeadBone != null)
+            {
+                // 누운 자세의 눈 위치·얼굴·정수리 방향을 머리 뼈 기준으로 잡아 두면, 이후 자세가 바뀌어도 머리를 그대로 따라간다.
+                Transform visual = _playerAnimator.transform;
+                _eyeInHead = _firstPersonHeadBone.InverseTransformPoint(GetEyePosition());
+                _faceInHead = _firstPersonHeadBone.InverseTransformDirection(visual.forward);
+                _topInHead = _firstPersonHeadBone.InverseTransformDirection(visual.up);
+                _gaze = Gaze.Head;
+            }
 
             // 누운 자세부터 착지해 일어설 때까지 키 자세를 이어 붙인 한 흐름으로 움직여, 동작 사이에서 멈칫하지 않는다.
             PodEscapePose.Pose lying = LyingPose;
-            var seated = new PodEscapePose.Pose { PelvisHeight = SeatedPelvisHeight, HipFlex = 85f, KneeFlex = 25f, SpineCurl = 10f, HeadYaw = LookAtExitYaw };
+            // 팔은 엉덩이 옆 바닥을 짚는다.
+            var seated = new PodEscapePose.Pose { PelvisHeight = SeatedPelvisHeight, HipFlex = 85f, KneeFlex = 25f, SpineCurl = 10f, HeadYaw = LookAtExitYaw,
+                ArmSwing = 10f, ArmSpread = 8f, ElbowBend = 15f };
             // 일어나는 도중 자세: 누운 자세와 앉은 자세 사이에서 힘을 주며 더 숙이고, 고개는 끝으로 갈수록 출구 쪽으로 돈다.
-            PodEscapePose.Pose SitUpPose(float progress, float effort, float headYaw)
+            // 팔은 팔꿈치로 바닥을 받쳤다가(elbowProp) 손바닥으로 밀며 편다.
+            PodEscapePose.Pose SitUpPose(float progress, float effort, float headYaw, float elbowProp)
             {
                 PodEscapePose.Pose pose = PodEscapePose.Pose.Lerp(lying, seated, progress);
                 pose.SpineCurl += SitUpEffortCurl * effort;
                 pose.HeadYaw = headYaw;
+                pose.ArmSwing += SitUpArmPush * elbowProp;
+                pose.ElbowBend += SitUpElbowProp * elbowProp;
                 return pose;
             }
             float rimSeatHeight = _podRimHeight + SeatedPelvisHeight + RimSitThighThickness;
@@ -977,18 +1062,25 @@ namespace CK.SemesterProject.LevelDesign
             Vector3 slidePosition = Vector3.Lerp(edgePosition, new Vector3(exitPosition.x, edgePosition.y, exitPosition.z), 0.45f);
 
             // 종아리는 수직으로 늘어뜨려 벽 안쪽 면에 닿지 않게 한다.
-            var rimInside = new PodEscapePose.Pose { HipFlex = 80f, KneeFlex = 40f, SpineCurl = 15f, HeadYaw = LookAtExitYaw };
+            // 팔은 엉덩이 옆 벽 윗면을 짚어 몸을 받친다.
+            var rimInside = new PodEscapePose.Pose { HipFlex = 80f, KneeFlex = 40f, SpineCurl = 15f, HeadYaw = LookAtExitYaw,
+                ArmSwing = 18f, ArmSpread = 10f, ElbowBend = 10f };
             // 상체를 살짝 젖혀 균형을 잡고, 무릎을 조금 굽힌 두 다리를 벽 윗면을 넘을 만큼만 든 자세. 다리가 벽 위를 지나는 순간에만 쓴다.
             // 리그 기본 자세상 오른발이 왼발보다 낮아 오른 허벅지를 더 들어 두 발 높이를 맞춘다.
             // 무릎을 바짝 접으면 발끝이 아래로 처져 벽 위를 긁으므로 다리를 접지 않는다.
-            var legsRaised = new PodEscapePose.Pose { Tilt = SwingLeanBack, HipFlex = 72f, KneeFlex = -8f, SpineCurl = 22f, HeadYaw = 10f, RightLegLift = 18f };
+            // 젖힌 상체는 뒤로 뻗은 두 팔로 벽 위를 짚어 받친다.
+            var legsRaised = new PodEscapePose.Pose { Tilt = SwingLeanBack, HipFlex = 72f, KneeFlex = -8f, SpineCurl = 22f, HeadYaw = 10f, RightLegLift = 18f,
+                ArmSwing = 28f, ArmSpread = 10f, ElbowBend = 5f };
             // 벽을 넘자마자 돌면서 무릎부터 굽혀 종아리를 떨어뜨리는 중간 자세들. 허벅지는 앉은 높이로 천천히 따라 내려온다.
-            var legsDropping = new PodEscapePose.Pose { Tilt = 14f, HipFlex = 74f, KneeFlex = 14f, SpineCurl = 20f, HeadYaw = 15f, RightLegLift = 12f };
-            var legsHanging = new PodEscapePose.Pose { Tilt = 7f, HipFlex = 80f, KneeFlex = 30f, SpineCurl = 18f, HeadYaw = 8f, RightLegLift = 5f };
+            var legsDropping = new PodEscapePose.Pose { Tilt = 14f, HipFlex = 74f, KneeFlex = 14f, SpineCurl = 20f, HeadYaw = 15f, RightLegLift = 12f,
+                ArmSwing = 24f, ArmSpread = 10f, ElbowBend = 8f };
+            var legsHanging = new PodEscapePose.Pose { Tilt = 7f, HipFlex = 80f, KneeFlex = 30f, SpineCurl = 18f, HeadYaw = 8f, RightLegLift = 5f,
+                ArmSwing = 20f, ArmSpread = 10f, ElbowBend = 10f };
             // 이 리그는 기본 자세부터 무릎이 굽어 있어, 40도만 더 굽혀도 종아리가 벽 바깥으로 수직으로 늘어진다.
-            var onEdge = new PodEscapePose.Pose { HipFlex = 85f, KneeFlex = 40f, SpineCurl = 18f };
-            var landing = new PodEscapePose.Pose { HipFlex = 30f, KneeFlex = 45f, SpineCurl = 20f };
-            var crouch = new PodEscapePose.Pose { HipFlex = 50f, KneeFlex = 85f, SpineCurl = 28f };
+            // 가장자리에서는 엉덩이 옆 벽 윗면을 짚고, 착지할 때는 균형을 잡으려 팔을 앞으로 든다.
+            var onEdge = new PodEscapePose.Pose { HipFlex = 85f, KneeFlex = 40f, SpineCurl = 18f, ArmSwing = 12f, ArmSpread = 10f, ElbowBend = 15f };
+            var landing = new PodEscapePose.Pose { HipFlex = 30f, KneeFlex = 45f, SpineCurl = 20f, ArmSwing = -20f, ArmSpread = 12f, ElbowBend = 35f };
+            var crouch = new PodEscapePose.Pose { HipFlex = 50f, KneeFlex = 85f, SpineCurl = 28f, ArmSwing = -25f, ArmSpread = 14f, ElbowBend = 40f };
             float landingPelvisY = exitPosition.y + PodEscapePose.StandingPelvisHeight - PodEscapePose.LegDip(landing.HipFlex, landing.KneeFlex);
             float crouchPelvisY = exitPosition.y + PodEscapePose.StandingPelvisHeight - PodEscapePose.LegDip(crouch.HipFlex, crouch.KneeFlex);
 
@@ -996,9 +1088,9 @@ namespace CK.SemesterProject.LevelDesign
             float swingStart = hoistStart + _rimHoistSeconds;
             float dismountStart = swingStart + _swingSeconds;
             float touchTime = dismountStart + _stepOutSeconds;
-            PodEscapePose.Pose sitUp1 = SitUpPose(0.18f, 0.7f, 0f);
-            PodEscapePose.Pose sitUp2 = SitUpPose(0.62f, 1f, 5f);
-            PodEscapePose.Pose sitUp3 = SitUpPose(0.93f, 0.3f, 25f);
+            PodEscapePose.Pose sitUp1 = SitUpPose(0.18f, 0.7f, 0f, 1f);
+            PodEscapePose.Pose sitUp2 = SitUpPose(0.62f, 1f, 5f, 0.4f);
+            PodEscapePose.Pose sitUp3 = SitUpPose(0.93f, 0.3f, 25f, 0f);
             var keys = new[]
             {
                 // 일어나 앉기: 고개와 어깨부터 들고, 힘을 주며 앞으로 숙인 채 올라와 허리를 펴고 출구 쪽을 본다.
@@ -1010,15 +1102,15 @@ namespace CK.SemesterProject.LevelDesign
                 // 벽 위에 걸터앉기: 벽을 보며 무릎을 당겨 몸을 숙여 힘을 모은 뒤, 발로 밀어 엉덩이를 벽보다 조금 높이 올렸다가
                 // 뒤로 내려앉는다. 엉덩이는 벽 안쪽 모서리를 넘기 전에 이미 벽보다 높다.
                 new EscapeKey(hoistStart + 0.15f * _rimHoistSeconds, seatPosition, -5f, seatPelvisY,
-                    new PodEscapePose.Pose { HipFlex = 95f, KneeFlex = 55f, SpineCurl = 18f, HeadYaw = 30f }),
+                    new PodEscapePose.Pose { HipFlex = 95f, KneeFlex = 55f, SpineCurl = 18f, HeadYaw = 30f, ArmSwing = 15f, ArmSpread = 10f, ElbowBend = 25f }),
                 new EscapeKey(hoistStart + 0.35f * _rimHoistSeconds, Vector3.Lerp(seatPosition, edgePosition, 0.15f), -15f, seatPelvisY - 0.02f,
-                    new PodEscapePose.Pose { HipFlex = 115f, KneeFlex = 105f, SpineCurl = 38f, HeadYaw = 15f }),
+                    new PodEscapePose.Pose { HipFlex = 115f, KneeFlex = 105f, SpineCurl = 38f, HeadYaw = 15f, ArmSwing = 5f, ArmSpread = 12f, ElbowBend = 30f }),
                 new EscapeKey(hoistStart + 0.55f * _rimHoistSeconds, Vector3.Lerp(seatPosition, edgePosition, 0.4f), -28f, seatPelvisY + 0.18f,
-                    new PodEscapePose.Pose { HipFlex = 100f, KneeFlex = 85f, SpineCurl = 40f, HeadYaw = 15f }),
+                    new PodEscapePose.Pose { HipFlex = 100f, KneeFlex = 85f, SpineCurl = 40f, HeadYaw = 15f, ArmSwing = 20f, ArmSpread = 12f, ElbowBend = 5f }),
                 new EscapeKey(hoistStart + 0.75f * _rimHoistSeconds, Vector3.Lerp(seatPosition, edgePosition, 0.75f), -40f, rimPelvisY + 0.07f,
-                    new PodEscapePose.Pose { HipFlex = 75f, KneeFlex = 55f, SpineCurl = 25f, HeadYaw = 25f }),
+                    new PodEscapePose.Pose { HipFlex = 75f, KneeFlex = 55f, SpineCurl = 25f, HeadYaw = 25f, ArmSwing = 20f, ArmSpread = 10f, ElbowBend = 10f }),
                 new EscapeKey(hoistStart + 0.9f * _rimHoistSeconds, Vector3.Lerp(seatPosition, edgePosition, 0.95f), -44f, rimPelvisY + 0.02f,
-                    new PodEscapePose.Pose { HipFlex = 78f, KneeFlex = 45f, SpineCurl = 12f, HeadYaw = 30f }),
+                    new PodEscapePose.Pose { HipFlex = 78f, KneeFlex = 45f, SpineCurl = 12f, HeadYaw = 30f, ArmSwing = 18f, ArmSpread = 10f, ElbowBend = 12f }),
                 new EscapeKey(swingStart, edgePosition, RimSitInwardYaw, rimPelvisY, rimInside),
                 // 다리 넘기기: 상체를 젖히며 다리를 들고, 엉덩이를 축으로 고르게 돈다. 다리는 벽 위를 지나는 동안만 들고,
                 // 벽을 넘자마자 계속 돌면서 무릎을 굽혀 종아리를 떨어뜨려, 출구를 향할 때는 이미 벽 밖으로 늘어져 있다.
@@ -1034,21 +1126,21 @@ namespace CK.SemesterProject.LevelDesign
                 // 내려오기: 가장자리를 짚고 상체를 숙이며 엉덩이를 앞으로 밀고, 엉덩이가 벽을 떠나면 다리를 아래로 뻗으며
                 // 미끄러지듯 내려와 발부터 닿는다. 위로 뛰지 않는다.
                 new EscapeKey(dismountStart + 0.15f * _stepOutSeconds, edgePosition, exitYaw, rimPelvisY,
-                    new PodEscapePose.Pose { HipFlex = 82f, KneeFlex = 38f, SpineCurl = 25f }),
+                    new PodEscapePose.Pose { HipFlex = 82f, KneeFlex = 38f, SpineCurl = 25f, ArmSwing = 15f, ArmSpread = 10f, ElbowBend = 15f }),
                 new EscapeKey(dismountStart + 0.35f * _stepOutSeconds, Vector3.Lerp(edgePosition, slidePosition, 0.2f), exitYaw, rimPelvisY + 0.01f,
-                    new PodEscapePose.Pose { HipFlex = 70f, KneeFlex = 30f, SpineCurl = 30f }),
+                    new PodEscapePose.Pose { HipFlex = 70f, KneeFlex = 30f, SpineCurl = 30f, ArmSwing = 25f, ArmSpread = 10f, ElbowBend = 8f }),
                 new EscapeKey(dismountStart + 0.52f * _stepOutSeconds, Vector3.Lerp(edgePosition, slidePosition, 0.55f), exitYaw, rimPelvisY - 0.02f,
-                    new PodEscapePose.Pose { HipFlex = 55f, KneeFlex = 22f, SpineCurl = 28f }),
+                    new PodEscapePose.Pose { HipFlex = 55f, KneeFlex = 22f, SpineCurl = 28f, ArmSwing = 32f, ArmSpread = 10f, ElbowBend = 5f }),
                 new EscapeKey(dismountStart + 0.7f * _stepOutSeconds, slidePosition, exitYaw, rimPelvisY - 0.08f,
-                    new PodEscapePose.Pose { HipFlex = 35f, KneeFlex = 15f, SpineCurl = 22f }),
+                    new PodEscapePose.Pose { HipFlex = 35f, KneeFlex = 15f, SpineCurl = 22f, ArmSwing = 12f, ArmSpread = 10f, ElbowBend = 20f }),
                 new EscapeKey(dismountStart + 0.86f * _stepOutSeconds, Vector3.Lerp(slidePosition, exitPosition, 0.6f), exitYaw,
-                    Mathf.Lerp(rimPelvisY - 0.08f, landingPelvisY, 0.6f), new PodEscapePose.Pose { HipFlex = 30f, KneeFlex = 25f, SpineCurl = 20f }),
+                    Mathf.Lerp(rimPelvisY - 0.08f, landingPelvisY, 0.6f), new PodEscapePose.Pose { HipFlex = 30f, KneeFlex = 25f, SpineCurl = 20f, ArmSwing = -10f, ArmSpread = 12f, ElbowBend = 30f }),
                 new EscapeKey(touchTime, exitPosition, exitYaw, landingPelvisY, landing),
                 // 착지: 무릎을 깊게 굽혀 충격을 받고, 반쯤 일어났다가 허리를 펴고 선다.
                 new EscapeKey(touchTime + 0.25f * _landSeconds, exitPosition, exitYaw, crouchPelvisY, crouch),
                 new EscapeKey(touchTime + 0.6f * _landSeconds, exitPosition, exitYaw,
                     exitPosition.y + PodEscapePose.StandingPelvisHeight - PodEscapePose.LegDip(25f, 40f),
-                    new PodEscapePose.Pose { HipFlex = 25f, KneeFlex = 40f, SpineCurl = 14f }),
+                    new PodEscapePose.Pose { HipFlex = 25f, KneeFlex = 40f, SpineCurl = 14f, ArmSwing = -8f, ArmSpread = 8f, ElbowBend = 20f }),
                 new EscapeKey(touchTime + _landSeconds, exitPosition, exitYaw, exitPosition.y + PodEscapePose.StandingPelvisHeight, default),
             };
             float[] times = System.Array.ConvertAll(keys, key => key.Time);
@@ -1058,17 +1150,17 @@ namespace CK.SemesterProject.LevelDesign
                 channels[channel] = System.Array.ConvertAll(keys, key => key.Channel(channel));
             }
 
-            ShowShot(_sitUpShot);
-            bool isStepOutShot = false;
+            // 다리를 넘기며 몸이 135° 도는 동안 등 방향이 출구 쪽에서 반대쪽으로 옮겨 간다. 절반쯤 돌았을 때 반대쪽 컷으로 바꾼다.
+            float stepOutCutTime = swingStart + 0.5f * _swingSeconds;
             bool isWeaponShown = false;
             bool hasLanded = false;
             float endTime = times[times.Length - 1];
             for (float elapsed = 0f; elapsed < endTime; elapsed += Time.deltaTime)
             {
-                if (!isStepOutShot && elapsed >= hoistStart)
+                PodCameraShot shot = elapsed >= stepOutCutTime ? _stepOutShot : elapsed >= hoistStart ? _rimHoistShot : _sitUpShot;
+                if (!_isFirstPerson && shot != _currentShot)
                 {
-                    ShowShot(_stepOutShot);
-                    isStepOutShot = true;
+                    ShowShot(shot);
                 }
                 if (!isWeaponShown && elapsed >= dismountStart)
                 {
@@ -1114,7 +1206,10 @@ namespace CK.SemesterProject.LevelDesign
                 KneeFlex = MonotoneCubic(times, channels[7], time),
                 SpineCurl = MonotoneCubic(times, channels[8], time),
                 HeadYaw = MonotoneCubic(times, channels[9], time),
-                RightLegLift = MonotoneCubic(times, channels[10], time)
+                RightLegLift = MonotoneCubic(times, channels[10], time),
+                ArmSwing = MonotoneCubic(times, channels[11], time),
+                ArmSpread = MonotoneCubic(times, channels[12], time),
+                ElbowBend = MonotoneCubic(times, channels[13], time)
             };
             _escapePose.Apply(pose, player);
         }
@@ -1166,7 +1261,7 @@ namespace CK.SemesterProject.LevelDesign
         // 탈출 연출의 한 키: 시각(초), 캐릭터 루트 위치·돌린 각도(앉은 방향 기준, 도), 골반의 월드 높이(m), 자세.
         private readonly struct EscapeKey
         {
-            public const int ChannelCount = 11;
+            public const int ChannelCount = 14;
             public readonly float Time;
             private readonly Vector3 _root;
             private readonly float _yaw;
@@ -1196,7 +1291,10 @@ namespace CK.SemesterProject.LevelDesign
                     case 7: return _pose.KneeFlex;
                     case 8: return _pose.SpineCurl;
                     case 9: return _pose.HeadYaw;
-                    default: return _pose.RightLegLift;
+                    case 10: return _pose.RightLegLift;
+                    case 11: return _pose.ArmSwing;
+                    case 12: return _pose.ArmSpread;
+                    default: return _pose.ElbowBend;
                 }
             }
         }
