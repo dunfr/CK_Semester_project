@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Module2_Structure
-  m_Shader: {fileID: 4800000, guid: ebb330b5187e4dd428874029d77615d2, type: 3}
+  m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
@@ -17,9 +17,10 @@ Material:
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
-  m_DoubleSidedGI: 1
-  m_CustomRenderQueue: 2000
-  stringTagMap: {}
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap:
+    RenderType: Opaque
   disabledShaderPasses:
   - MOTIONVECTORS
   m_LockedProperties: 
@@ -159,7 +160,7 @@ Material:
     - _StyleShadowTintStrength: 0.3
     - _StyleSmoothMapHigh: 0.75
     - _StyleSmoothMapLow: 0.22
-    - _StyleSmoothOutHigh: 0.85
+    - _StyleSmoothOutHigh: 0.378
     - _StyleSmoothOutLow: 0.38
     - _StyleSpecular: 0
     - _StyleSpecularGloss: 24

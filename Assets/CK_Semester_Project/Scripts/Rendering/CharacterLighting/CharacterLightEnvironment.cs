@@ -11,6 +11,8 @@ namespace CK.SemesterProject.Rendering
         private static float _nextSearchTime;
         private static readonly List<Light> PunctualCache = new List<Light>();
         private static float _nextPunctualSearchTime;
+        private static Light _editDirectorLight;
+        private static float _nextDirectorSearchTime;
 
         // 씬의 점광/스폿광 목록. 매 프레임 찾지 않도록 1초마다 갱신한다.
         public static IReadOnlyList<Light> PunctualLights
@@ -87,10 +89,34 @@ namespace CK.SemesterProject.Rendering
             return true;
         }
 
+        // 캐릭터 주광의 기준 조명. RoomKeyLightDirector가 켜질 때 자기 조명을 넣는다.
+        // 태양이 씬의 주광(RenderSettings.sun)이어도 캐릭터는 방별 주광을 따른다.
+        // 이 조명은 방향·색만 전달하면 되므로 Light 컴포넌트가 꺼져 있어도 쓴다.
+        public static Light KeyLightOverride { get; set; }
+
         public static Light MainLight
         {
             get
             {
+                if (KeyLightOverride != null && KeyLightOverride.gameObject.activeInHierarchy)
+                {
+                    return KeyLightOverride;
+                }
+                // 편집 중에는 RoomKeyLightDirector가 돌지 않으므로, 그 조명을 직접 찾아 같은 기준을 쓴다.
+                if (!Application.isPlaying)
+                {
+                    float editNow = Time.realtimeSinceStartup;
+                    if (editNow >= _nextDirectorSearchTime || _editDirectorLight == null)
+                    {
+                        _nextDirectorSearchTime = editNow + SearchInterval;
+                        RoomKeyLightDirector director = Object.FindFirstObjectByType<RoomKeyLightDirector>();
+                        _editDirectorLight = director != null ? director.GetComponent<Light>() : null;
+                    }
+                    if (_editDirectorLight != null)
+                    {
+                        return _editDirectorLight;
+                    }
+                }
                 if (RenderSettings.sun != null && RenderSettings.sun.isActiveAndEnabled)
                 {
                     return RenderSettings.sun;

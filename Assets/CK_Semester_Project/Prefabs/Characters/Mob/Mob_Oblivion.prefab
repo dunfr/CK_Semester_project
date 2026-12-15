@@ -9,9 +9,17 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: -8743955908460740179, guid: 79516e6fe88a0a04ab702e0cffa58dca, type: 3}
+      propertyPath: m_RenderingLayerMask
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8743955908460740179, guid: 79516e6fe88a0a04ab702e0cffa58dca, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: e86834e8f088d274ba2bc2fdc21694ee, type: 2}
+    - target: {fileID: -8722459850557422187, guid: 79516e6fe88a0a04ab702e0cffa58dca, type: 3}
+      propertyPath: m_RenderingLayerMask
+      value: 5
+      objectReference: {fileID: 0}
     - target: {fileID: -8722459850557422187, guid: 79516e6fe88a0a04ab702e0cffa58dca, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -73,9 +81,17 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -7176921808630347033, guid: 79516e6fe88a0a04ab702e0cffa58dca, type: 3}
+      propertyPath: m_RenderingLayerMask
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: -7176921808630347033, guid: 79516e6fe88a0a04ab702e0cffa58dca, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 369547eaba8181e41a4e33a1e8c21765, type: 2}
+    - target: {fileID: -1206874426333947015, guid: 79516e6fe88a0a04ab702e0cffa58dca, type: 3}
+      propertyPath: m_RenderingLayerMask
+      value: 5
+      objectReference: {fileID: 0}
     - target: {fileID: -1206874426333947015, guid: 79516e6fe88a0a04ab702e0cffa58dca, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -87,6 +103,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 79516e6fe88a0a04ab702e0cffa58dca, type: 3}
       propertyPath: m_Name
       value: Mob_Oblivion
+      objectReference: {fileID: 0}
+    - target: {fileID: 4320098735860348617, guid: 79516e6fe88a0a04ab702e0cffa58dca, type: 3}
+      propertyPath: m_RenderingLayerMask
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 4320098735860348617, guid: 79516e6fe88a0a04ab702e0cffa58dca, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -146,3 +166,5 @@ MonoBehaviour:
   _returnDistance: 0.08
   _teleportDistance: 1.2
   _speedSmoothing: 8
+  _attackState: Attack
+  _attackHitFrame: 0
