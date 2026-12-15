@@ -24,11 +24,11 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: a95b317d8dbbdc544b10d08d06473c2e, type: 3}
+        m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _EmissionMap:
-        m_Texture: {fileID: 2800000, guid: 139a662882898ad48b364da9a05a740c, type: 3}
+        m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
@@ -39,6 +39,7 @@ Material:
     - _AmbientStrength: 0.8
     - _BacklightHighlightFade: 0.85
     - _BacklightShadeDim: 0.25
+    - _CameraFade: 1
     - _CharacterShadowSlot: -1
     - _Cull: 0
     - _DeepShadeStep: 0.29
@@ -55,6 +56,7 @@ Material:
     - _LightNormalize: 1
     - _LitBrightness: 1
     - _OutlineDarkWiden: 0
+    - _OutlineFarDistance: 3
     - _OutlineLightTint: 0.3
     - _OutlineMaxScale: 3
     - _OutlineMinScale: 0.2
@@ -86,6 +88,7 @@ Material:
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _CharacterBrightness: {r: 1, g: 0.35, b: 1.15, a: 0}
+    - _CharacterIndirect: {r: 1, g: 1, b: 1, a: 1}
     - _CharacterKeyColor: {r: 1, g: 1, b: 1, a: 0}
     - _CharacterKeyDirection: {r: 0, g: 1, b: 0, a: 0}
     - _CharacterRimTint: {r: 1, g: 1, b: 1, a: 1}
