@@ -28,6 +28,7 @@ namespace CK.SemesterProject.Rendering.Editor
             ("_WeatherMacroSmooth", "넓은 면 전체의 반들거림을 얼룩지게 줄인다."),
             ("_WeatherScratch", "긁힌 자국(반들거림이 깎인 선)."),
             ("_WeatherCavityShadow", "구석을 살짝 그늘지게 한다."),
+            ("_DynReflection", "바닥에 캐릭터·몬스터가 비치는 세기. 0이면 이 재질은 비치지 않는다(씬에 '바닥 동적객체 반사'가 있어야 보인다)."),
         };
 
         private static readonly (string name, string tip)[] Size =

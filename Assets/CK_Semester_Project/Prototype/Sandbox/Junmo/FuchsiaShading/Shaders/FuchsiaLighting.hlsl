@@ -37,6 +37,9 @@ half3 FuchsiaFillContribution(Light source, half3 normalWS, half receiveShadows)
     return source.color * source.distanceAttenuation * visibility * facing;
 }
 
+// 이 레이어(값 8 = Light Layer 3)가 켜진 조명은 실외 배경만 비추는 보조광이라 캐릭터 계산에서 뺀다.
+#define FUCHSIA_BACKGROUND_ONLY_LIGHT_LAYER 8u
+
 // 보조광은 색 보충만 맡는다. 주광의 명암 경계와 얼굴 방향을 바꾸지 않는다.
 half3 FuchsiaAdditionalFill(float3 positionWS, float2 screenUV, half3 normalWS,
     half receiveShadows, half strength, half ceiling)
@@ -51,13 +54,16 @@ half3 FuchsiaAdditionalFill(float3 positionWS, float2 screenUV, half3 normalWS,
             {
                 CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK
                 Light additional = GetAdditionalLight(lightIndex, positionWS, half4(1, 1, 1, 1));
-                fill += FuchsiaFillContribution(additional, normalWS, receiveShadows);
+                // 실외 배경 전용 보조광(Light Layer 3)은 캐릭터에 닿지 않는다. 비트 AND로만 비교한다(== 비교 금지).
+                if ((additional.layerMask & FUCHSIA_BACKGROUND_ONLY_LIGHT_LAYER) == 0u)
+                    fill += FuchsiaFillContribution(additional, normalWS, receiveShadows);
             }
         #endif
         uint count = GetAdditionalLightsCount();
         LIGHT_LOOP_BEGIN(count)
             Light additional = GetAdditionalLight(lightIndex, positionWS, half4(1, 1, 1, 1));
-            fill += FuchsiaFillContribution(additional, normalWS, receiveShadows);
+            if ((additional.layerMask & FUCHSIA_BACKGROUND_ONLY_LIGHT_LAYER) == 0u)
+                fill += FuchsiaFillContribution(additional, normalWS, receiveShadows);
         LIGHT_LOOP_END
     #endif
     fill *= strength;

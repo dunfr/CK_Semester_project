@@ -47,6 +47,7 @@ half _WeatherCavityShadow;
 float _WeatherMacroTile;
 float _WeatherFineTile;
 float _WeatherBaseHeight;
+half _DynReflection;  // 동적객체 바닥 반사 세기(재질별)
 float4 _WeatherAnchor; // 움직이는 부품: xyz 닫힌(제자리) 위치의 물체 원점, w 1이면 무늬를 물체에 붙인다
 CBUFFER_END
 

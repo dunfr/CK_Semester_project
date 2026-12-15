@@ -97,6 +97,18 @@ void InitializeInputData(Varyings input, half3 normalTS, out InputData inputData
 #endif
 
     inputData.normalWS = NormalizeNormalPerPixel(inputData.normalWS);
+
+    // 모델 법선 오류 보정 (Semester): 바닥 모듈의 홈 일부 구간은 정점 법선이 살짝 기울어져 들어 있어
+    // 그 구간만 조명 반사가 생겼다. 수평인 면에서 정점 법선이 실제 면 방향과 조금만 다르면 실제 면 방향을 쓴다.
+    // 둥근 물체(면마다 방향이 다른 곳)는 수평에 가까운 좁은 부분만 해당하므로 모양이 바뀌지 않는다.
+    float3 faceNormal = normalize(cross(ddy(input.positionWS), ddx(input.positionWS)));
+    float faceAgree = dot(faceNormal, inputData.normalWS);
+    faceNormal = faceAgree < 0.0 ? -faceNormal : faceNormal;
+    if (abs(faceNormal.y) > 0.985 && abs(faceAgree) > 0.9)
+    {
+        inputData.normalWS = faceNormal;
+    }
+
     inputData.viewDirectionWS = viewDirWS;
 
 #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)
@@ -145,10 +157,33 @@ void InitializeBakedGIData(Varyings input, inout InputData inputData)
         input.positionCS.xy,
         input.probeOcclusion,
         inputData.shadowMask);
+    // 움직이는 칸(엘리베이터)은 출발 자리의 구운 빛을 들고 간다 (Semester)
+    half carry = BgCarryWeight(inputData.positionWS);
+    if (carry > 0.0h)
+    {
+        half4 carriedMask;
+        half3 carried = SAMPLE_GI(input.vertexSH,
+            GetAbsolutePositionWS(inputData.positionWS - _BgCarryOffset.xyz),
+            inputData.normalWS,
+            inputData.viewDirectionWS,
+            input.positionCS.xy,
+            input.probeOcclusion,
+            carriedMask);
+        inputData.bakedGI = lerp(inputData.bakedGI, carried, carry);
+        inputData.shadowMask = lerp(inputData.shadowMask, carriedMask, carry);
+    }
     #else
     inputData.bakedGI = SAMPLE_GI(input.staticLightmapUV, input.vertexSH, inputData.normalWS);
     inputData.shadowMask = SAMPLE_SHADOWMASK(input.staticLightmapUV);
     #endif
+
+    // 외벽 (Semester): 면 앞쪽이 방 밖이면 실내에서 번져 나온 구운 빛 대신 실외 환경광을 받는다.
+    // 방 안을 향한 면(실내)은 값이 0이라 그대로다.
+    half outdoorFace = BgOutdoorFace(inputData.positionWS, inputData.viewDirectionWS);
+    if (outdoorFace > 0.0h)
+    {
+        inputData.bakedGI = lerp(inputData.bakedGI, BgOutdoorAmbient(inputData.normalWS), outdoorFace);
+    }
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -261,8 +296,18 @@ void LitPassFragment(
     InitializeBakedGIData(input, inputData);
 
     half4 color = UniversalFragmentPBR(inputData, surfaceData);
+    // 동적객체 반사: 바닥은 거울, 벽·천장은 화면 기준 (Semester). 때·데칼이 적용된 뒤의 매끈함을 따른다.
+    color.rgb += BgDynamicReflection(input.positionWS, inputData.normalWS, inputData.viewDirectionWS, surfaceData.smoothness, input.positionCS.xy) * surfaceData.occlusion;
     color.rgb = MixFog(color.rgb, inputData.fogCoord);
     color.a = OutputAlpha(color.a, IsSurfaceTypeTransparent(_Surface));
+
+    // 외벽 구운 빛 차단 - 판정 보기 (Semester, 에디터 확인용): 실외로 판정된 면을 자홍색으로 칠한다.
+    if (_BgOutdoorState.x > 1.5)
+    {
+        // 조금이라도 실외로 판정된 면은 절반 이상 자홍색으로 보여서 바로 눈에 띈다.
+        half judged = BgOutdoorFace(inputData.positionWS, inputData.viewDirectionWS);
+        color.rgb = lerp(color.rgb * 0.25h, half3(1.0h, 0.0h, 1.0h), judged > 0.0h ? 0.5h + 0.5h * judged : 0.0h);
+    }
 
     outColor = color;
 
