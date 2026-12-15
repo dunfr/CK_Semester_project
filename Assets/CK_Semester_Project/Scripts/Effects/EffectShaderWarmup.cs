@@ -1,4 +1,5 @@
 using System.Collections;
+using CK.SemesterProject.Tutorial;
 using UnityEngine;
 #if UNITY_EDITOR
 using System.Collections.Generic;
@@ -9,6 +10,7 @@ namespace CK.SemesterProject.Effects
 {
     // 처음 쓰는 셰이더는 에디터에서 컴파일이 끝날 때까지 청록색으로, 빌드에서는 그 프레임이 멈칫하며 그려진다.
     // 화면이 검게 가려진 씬 시작 직후 이펙트 사본을 카메라 앞에 몇 프레임 그려 미리 컴파일시키고 지운다.
+    // 전투는 BattleFog가 안개를 켜서 같은 셰이더도 배리언트가 달라지므로 안개를 켠 상태로도 한 번 더 그린다.
     // 사본은 깨어나기 전에 렌더러·파티클·메시만 남기고 스크립트·카메라·타임라인·소리·충돌체를 지운다.
     [DisallowMultipleComponent]
     [AddComponentMenu("CK/이펙트 셰이더 워밍업")]
@@ -27,6 +29,8 @@ namespace CK.SemesterProject.Effects
         [SerializeField, Min(0f), Tooltip("파티클을 미리 진행시키는 시간입니다. 막 생긴 파티클은 크기가 0인 경우가 많습니다. 단위: 초")]
         private float _simulateSeconds = 0.2f;
 
+        // 필드(안개 꺼짐)와 전투(BattleFog 안개) 배리언트를 인트로가 가리는 동안 함께 컴파일시킨다.
+        // 캐시가 비어 있으면 수십 초 걸리므로, 전투 진입 전에 끝나도록 씬 시작에서 미리 요청한다.
         private IEnumerator Start()
         {
             Camera view = Camera.main;
@@ -35,11 +39,32 @@ namespace CK.SemesterProject.Effects
                 yield break;
             }
 
+            GameObject root = CreateCopies(view.transform);
+            yield return RenderFrames();
+            bool savedFog = RenderSettings.fog;
+            FogMode savedFogMode = RenderSettings.fogMode;
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = BattleFog.BattleFogMode;
+            yield return RenderFrames();
+            RenderSettings.fog = savedFog;
+            RenderSettings.fogMode = savedFogMode;
+            Destroy(root);
+        }
+
+        private IEnumerator RenderFrames()
+        {
+            for (int i = 0; i < _renderFrames; i++)
+            {
+                yield return new WaitForEndOfFrame();
+            }
+        }
+
+        private GameObject CreateCopies(Transform view)
+        {
             // 꺼 둔 부모 아래에 만들어야 사본의 Awake·OnEnable이 불리기 전에 정리할 수 있다.
             var root = new GameObject(nameof(EffectShaderWarmup));
             root.SetActive(false);
-            Transform viewTransform = view.transform;
-            root.transform.SetPositionAndRotation(viewTransform.position + viewTransform.forward * _distance, viewTransform.rotation);
+            root.transform.SetPositionAndRotation(view.position + view.forward * _distance, view.rotation);
             foreach (GameObject effect in _effects)
             {
                 if (effect == null)
@@ -60,11 +85,7 @@ namespace CK.SemesterProject.Effects
                     particle.Emit(1);
                 }
             }
-            for (int i = 0; i < _renderFrames; i++)
-            {
-                yield return new WaitForEndOfFrame();
-            }
-            Destroy(root);
+            return root;
         }
 
         private static void StripToRenderers(GameObject copy)

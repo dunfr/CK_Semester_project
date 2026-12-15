@@ -12,6 +12,9 @@ namespace CK.SemesterProject.Tutorial
     [DisallowMultipleComponent]
     public sealed class BattleFog : MonoBehaviour
     {
+        /// <summary>전투 중 안개 방식. EffectShaderWarmup도 이 방식으로 셰이더를 미리 컴파일한다.</summary>
+        public const FogMode BattleFogMode = FogMode.Linear;
+
         [SerializeField] private TutorialBattleController _battle;
         [SerializeField, Tooltip("안개 색. 플레이 중에 바꿔도 바로 반영된다.")]
         private Color _fogColor = new Color(0.07f, 0.10f, 0.22f, 1f);
@@ -133,7 +136,7 @@ namespace CK.SemesterProject.Tutorial
         private void Apply()
         {
             RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogMode = BattleFogMode;
             RenderSettings.fogColor = _fogColor;
             RenderSettings.fogStartDistance = _startDistance;
             RenderSettings.fogEndDistance = Mathf.Max(_endDistance, _startDistance + 0.01f);
