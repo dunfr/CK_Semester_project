@@ -1,14 +1,35 @@
 fileFormatVersion: 2
 guid: e0fdea66ca3b7d747a9e00c05efe5dbf
 ModelImporter:
-  serializedVersion: 24200
+  serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Material #92
+    second: {fileID: 2100000, guid: e86834e8f088d274ba2bc2fdc21694ee, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Material #93
+    second: {fileID: 2100000, guid: e1aaccd1dfdedfe4f88b4a33109b7075, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_mat_c15ef05b
+    second: {fileID: 2100000, guid: 369547eaba8181e41a4e33a1e8c21765, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "\uC758\uC0C112222"
+    second: {fileID: 2100000, guid: 20077c31d15c3bb41bc3f87c5741f206, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
     materialSearch: 1
     materialLocation: 1
+    searchTexturesGlobally: 1
   animations:
     legacyGenerateAnimations: 4
     bakeSimulation: 0
