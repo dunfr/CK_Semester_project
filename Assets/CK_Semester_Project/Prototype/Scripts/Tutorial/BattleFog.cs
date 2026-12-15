@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace CK.SemesterProject.Tutorial
 {
@@ -20,6 +21,8 @@ namespace CK.SemesterProject.Tutorial
         private float _endDistance = 38f;
         [SerializeField, Tooltip("벽이 없어 하늘이 보이는 곳도 안개 색으로 채운다(전투 카메라 배경색).")]
         private bool _fillsSkyWithFog = true;
+        [SerializeField, Range(0f, 1f), Tooltip("전투 중 APV Sampling Noise 값. 전투가 끝나면 씬 Volume의 원래 값으로 돌아간다.")]
+        private float _battleSamplingNoise = 0f;
 
         private bool _isApplied;
         private bool _savedFog;
@@ -30,6 +33,9 @@ namespace CK.SemesterProject.Tutorial
         private Camera _camera;
         private CameraClearFlags _savedClearFlags;
         private Color _savedBackground;
+        private Volume _noiseVolume;
+        private VolumeProfile _noiseProfile;
+        private ProbeVolumesOptions _noiseOptions;
 
         /// <summary>안개 색. 전투 중에 바꾸면 다음 프레임에 반영된다.</summary>
         public Color FogColor
@@ -64,6 +70,48 @@ namespace CK.SemesterProject.Tutorial
             }
         }
 
+        private void OnDestroy()
+        {
+            if (_noiseVolume != null)
+            {
+                Destroy(_noiseVolume.gameObject);
+            }
+            if (_noiseProfile != null)
+            {
+                Destroy(_noiseProfile);
+            }
+        }
+
+        // 씬 Volume 프로필 에셋은 건드리지 않고, 전투 중에만 켜지는 우선순위 높은 전역 Volume으로 덮어쓴다.
+        // 끄면 씬 Volume의 원래 Sampling Noise 값이 그대로 다시 쓰인다.
+        private void SetBattleSamplingNoise(bool isOn)
+        {
+            if (!isOn)
+            {
+                if (_noiseVolume != null)
+                {
+                    _noiseVolume.enabled = false;
+                }
+                return;
+            }
+            if (_noiseVolume == null)
+            {
+                var go = new GameObject("Battle Sampling Noise (runtime)");
+                go.hideFlags = HideFlags.DontSave;
+                go.transform.SetParent(transform, false);
+                _noiseProfile = ScriptableObject.CreateInstance<VolumeProfile>();
+                _noiseProfile.hideFlags = HideFlags.DontSave;
+                _noiseOptions = _noiseProfile.Add<ProbeVolumesOptions>();
+                _noiseVolume = go.AddComponent<Volume>();
+                _noiseVolume.isGlobal = true;
+                _noiseVolume.priority = 1000f;
+                _noiseVolume.weight = 1f;
+                _noiseVolume.sharedProfile = _noiseProfile;
+            }
+            _noiseOptions.samplingNoise.Override(_battleSamplingNoise);
+            _noiseVolume.enabled = true;
+        }
+
         private void Save()
         {
             _isApplied = true;
@@ -78,6 +126,7 @@ namespace CK.SemesterProject.Tutorial
                 _savedClearFlags = _camera.clearFlags;
                 _savedBackground = _camera.backgroundColor;
             }
+            SetBattleSamplingNoise(true);
         }
 
         // 매 프레임 다시 넣어서, 플레이 중에 바꾼 색·거리가 바로 보이게 한다.
@@ -109,6 +158,7 @@ namespace CK.SemesterProject.Tutorial
                 _camera.backgroundColor = _savedBackground;
             }
             _camera = null;
+            SetBattleSamplingNoise(false);
         }
     }
 }
