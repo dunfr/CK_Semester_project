@@ -2895,6 +2895,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 79516e6fe88a0a04ab702e0cffa58dca, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3256482217820517864}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 79516e6fe88a0a04ab702e0cffa58dca, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7041898435355306062}
   m_SourcePrefab: {fileID: 100100000, guid: 79516e6fe88a0a04ab702e0cffa58dca, type: 3}
 --- !u!1 &152492338535887981 stripped
 GameObject:
@@ -2942,6 +2945,26 @@ MonoBehaviour:
   _attackState: Attack
   _attackHitFrame: 0
   _hitState: Hit
+--- !u!114 &7041898435355306062
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 152492338535887981}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4df698a54087c3e43af926ff1d271469, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CK.Rendering.CharacterLighting::CK.SemesterProject.Rendering.CharacterLighting
+  _sampleOffset: {x: 0, y: 1, z: 0}
+  _smoothTime: 0.35
+  _baseProfile: {fileID: 11400000, guid: af0694390eed7304c854496e02283b67, type: 2}
+  _selfShadowCenter: {x: 0, y: 0.9, z: 0}
+  _selfShadowRadius: 1
+  _selfShadow: 0
+  _overrideProfile: {fileID: 0}
+  _overrideWeight: 0
 --- !u!4 &672745354106908375 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 79516e6fe88a0a04ab702e0cffa58dca, type: 3}

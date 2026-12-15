@@ -41,6 +41,8 @@ namespace CK.SemesterProject.Rendering
         [SerializeField, Min(0f), Tooltip("자기 그림자 맵에 담을 구의 반지름(m)입니다. 몸이 들어갈 만큼만 잡을수록 그림자가 선명합니다. "
             + "애니메이션과 무기 길이에 따라 흔들리지 않도록 고정 크기를 씁니다. 0이면 렌더러 경계를 씁니다.")]
         private float _selfShadowRadius = 1f;
+        [SerializeField, Tooltip("자기 그림자 맵 칸을 받습니다. 칸은 8개뿐이라 몹처럼 수가 많은 캐릭터는 끕니다. 켠 캐릭터가 칸을 먼저 받습니다.")]
+        private bool _selfShadow = true;
 
         [Header("Override (보스 연출 등)")]
         [SerializeField, Tooltip("구역 위에 덮어쓸 조명입니다. 타임라인/애니메이션으로 아래 비율을 움직일 수 있습니다.")]
@@ -75,12 +77,12 @@ namespace CK.SemesterProject.Rendering
         public CharacterLightState CurrentState => _current;
         public IReadOnlyList<Renderer> Renderers => _renderers;
 
-        // 자기 그림자 맵 칸 번호(0~MaxShadowSlots-1). -1이면 칸이 없다. 활성화된 순서대로 배정한다.
+        // 자기 그림자 맵 칸 번호(0~MaxShadowSlots-1). -1이면 칸이 없다. _selfShadow를 켠 캐릭터에게 활성화된 순서대로 배정한다.
         public int ShadowSlot
         {
             get
             {
-                int index = ActiveList.IndexOf(this);
+                int index = _selfShadow ? ActiveList.IndexOf(this) : -1;
                 return index < MaxShadowSlots ? index : -1;
             }
         }
@@ -101,6 +103,12 @@ namespace CK.SemesterProject.Rendering
         // 그림자 텍셀이 작게 유지되고 프레임마다 격자가 흔들리지 않는다.
         public bool TryGetSelfShadowSphere(out Vector3 center, out float radius)
         {
+            if (!_selfShadow)
+            {
+                center = default;
+                radius = 0f;
+                return false;
+            }
             if (_selfShadowRadius > 0f)
             {
                 center = transform.TransformPoint(_selfShadowCenter);
@@ -228,7 +236,18 @@ namespace CK.SemesterProject.Rendering
         {
             if (!ActiveList.Contains(this))
             {
-                ActiveList.Add(this);
+                // 그림자 칸은 목록 앞에서부터 배정되므로 칸을 받는 캐릭터를 받지 않는 캐릭터보다 앞에 둔다.
+                // shortcut: 플레이 중 인스펙터에서 _selfShadow를 바꾸면 컴포넌트를 껐다 켜야 순서에 반영된다.
+                int insertAt = ActiveList.Count;
+                if (_selfShadow)
+                {
+                    insertAt = 0;
+                    while (insertAt < ActiveList.Count && ActiveList[insertAt]._selfShadow)
+                    {
+                        insertAt++;
+                    }
+                }
+                ActiveList.Insert(insertAt, this);
             }
             _block ??= new MaterialPropertyBlock();
             _needsRendererRefresh = true;
@@ -272,6 +291,13 @@ namespace CK.SemesterProject.Rendering
                 }
             }
 
+            // 화면·그림자 어디에도 안 그려지는 캐릭터(다른 방에 배치된 몹 등)는 계산과 적용을 건너뛴다.
+            // 첫 적용은 항상 하고(화면에 들어오는 첫 프레임이 마지막 값으로 그려지게), 다시 보이면 섞지 않고 바로 맞춘다.
+            if (playing && _hasApplied && !AnyRendererVisible())
+            {
+                _hasState = false;
+                return;
+            }
             // 전투 진입·종료, 리스폰처럼 한 프레임에 멀리 옮겨지면 장면이 바뀐 것이므로 섞지 않고 바로 바꾼다.
             Vector3 samplePosition = transform.TransformPoint(_sampleOffset);
             bool teleported = _hasState && (samplePosition - _lastSamplePosition).sqrMagnitude > SnapDistance * SnapDistance;
@@ -298,6 +324,18 @@ namespace CK.SemesterProject.Rendering
             Apply(_current);
         }
 
+        private bool AnyRendererVisible()
+        {
+            for (int i = 0; i < _renderers.Count; i++)
+            {
+                Renderer renderer = _renderers[i];
+                if (renderer != null && renderer.isVisible)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
         private void Apply(CharacterLightState state)
         {
             _block ??= new MaterialPropertyBlock();
