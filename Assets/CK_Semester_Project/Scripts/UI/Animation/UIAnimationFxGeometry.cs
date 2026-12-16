@@ -36,6 +36,10 @@ namespace CK.SemesterProject.UIAnimation
         {
             internal List<UIVertex> A = new List<UIVertex>(128);
             internal List<UIVertex> B = new List<UIVertex>(128);
+            // 같은 방향의 여러 선으로 한꺼번에 자를 때 쓰는 선 위치와 삼각형 하나의 작업 목록.
+            internal List<float> Lines = new List<float>(160);
+            internal UIVertex[] PolyA = new UIVertex[8];
+            internal UIVertex[] PolyB = new UIVertex[8];
         }
 
         public static Vector2 Axis(float degrees)
@@ -136,6 +140,118 @@ namespace CK.SemesterProject.UIAnimation
             List<UIVertex> swap = current; current = spare; spare = swap;
         }
 
+        // 같은 방향의 선 여러 개로 자른다. 선마다 전체 목록을 다시 훑지 않고, 삼각형마다 자기 범위를 지나는 선으로만 자른다.
+        // (선 하나씩 자르면 선 수 × 정점 수만큼 복사해, 글자가 많은 패널이 처음 열릴 때 한 프레임에 수십 ms가 걸렸다.)
+        // 정점 한도를 넘으면 선을 하나 건너 하나씩 줄여 다시 자른다(촘촘한 줄무늬가 성겨질 뿐 효과는 남는다).
+        private static void CutMany(ref List<UIVertex> current, ref List<UIVertex> spare, Vector2 normal, List<float> lines, Workspace workspace)
+        {
+            if (lines.Count == 0) return;
+            lines.Sort();
+            for (int stride = 1; stride < lines.Count * 2; stride *= 2)
+            {
+                if (TryCutMany(current, spare, normal, lines, stride, workspace))
+                {
+                    List<UIVertex> done = current; current = spare; spare = done;
+                    break;
+                }
+            }
+            lines.Clear();
+        }
+
+        private static bool TryCutMany(List<UIVertex> current, List<UIVertex> output, Vector2 normal, List<float> lines, int stride, Workspace workspace)
+        {
+            output.Clear();
+            for (int i = 0; i + 2 < current.Count; i += 3)
+            {
+                UIVertex a = current[i], b = current[i + 1], c = current[i + 2];
+                float da = Vector2.Dot(normal, a.position), db = Vector2.Dot(normal, b.position), dc = Vector2.Dot(normal, c.position);
+                float min = Mathf.Min(da, Mathf.Min(db, dc)), max = Mathf.Max(da, Mathf.Max(db, dc));
+                int first = LowerBound(lines, min + 0.00001f);
+                // 건너뛰는 간격에 맞춰 첫 선을 stride의 배수 자리로 올린다.
+                first = (first + stride - 1) / stride * stride;
+                if (first >= lines.Count || lines[first] >= max - 0.00001f)
+                {
+                    output.Add(a); output.Add(b); output.Add(c);
+                    continue;
+                }
+                // 선 사이 띠마다 원래 삼각형을 한 번씩 잘라 낸다. 잘린 조각을 다시 자르지 않아 선 수에 비례한 일만 한다.
+                float low = float.NegativeInfinity;
+                for (int k = first; ; k += stride)
+                {
+                    bool last = k >= lines.Count || lines[k] >= max - 0.00001f;
+                    float high = last ? float.PositiveInfinity : lines[k];
+                    Slab(a, b, c, normal, low, high, output, workspace);
+                    if (last) break;
+                    low = high;
+                }
+                if (output.Count > VertexBudget)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        // 삼각형에서 low ≤ (normal·p) ≤ high 인 부분을 잘라 부채꼴 삼각형으로 넣는다.
+        private static void Slab(UIVertex a, UIVertex b, UIVertex c, Vector2 normal, float low, float high,
+            List<UIVertex> output, Workspace workspace)
+        {
+            UIVertex[] poly = workspace.PolyA, next = workspace.PolyB;
+            poly[0] = a; poly[1] = b; poly[2] = c;
+            int count = 3;
+            if (!float.IsNegativeInfinity(low))
+            {
+                count = ClipPolygon(poly, count, next, normal, low, true);
+                UIVertex[] swap = poly; poly = next; next = swap;
+            }
+            if (!float.IsPositiveInfinity(high) && count >= 3)
+            {
+                count = ClipPolygon(poly, count, next, normal, high, false);
+                poly = next;
+            }
+            for (int i = 1; i + 1 < count; i++)
+            {
+                Triangle(output, poly[0], poly[i], poly[i + 1]);
+            }
+        }
+
+        // 다각형을 선 한쪽만 남기고 자른다(Sutherland–Hodgman). 볼록 다각형이라 결과도 볼록하다.
+        private static int ClipPolygon(UIVertex[] input, int count, UIVertex[] output, Vector2 normal, float distance, bool keepAbove)
+        {
+            int written = 0;
+            UIVertex previous = input[count - 1];
+            float dp = Vector2.Dot(normal, previous.position) - distance;
+            for (int i = 0; i < count; i++)
+            {
+                UIVertex vertex = input[i];
+                float dv = Vector2.Dot(normal, vertex.position) - distance;
+                bool insidePrevious = keepAbove ? dp >= 0f : dp <= 0f;
+                bool insideVertex = keepAbove ? dv >= 0f : dv <= 0f;
+                if (insideVertex != insidePrevious && written < output.Length)
+                {
+                    output[written++] = Interpolate(previous, vertex, dp / (dp - dv));
+                }
+                if (insideVertex && written < output.Length)
+                {
+                    output[written++] = vertex;
+                }
+                previous = vertex;
+                dp = dv;
+            }
+            return written;
+        }
+
+        private static int LowerBound(List<float> sorted, float value)
+        {
+            int lo = 0, hi = sorted.Count;
+            while (lo < hi)
+            {
+                int mid = (lo + hi) >> 1;
+                if (sorted[mid] < value) lo = mid + 1; else hi = mid;
+            }
+            return lo;
+        }
+
         public static int CellCount(float extent, float cellSize) => Mathf.Clamp(Mathf.CeilToInt(extent / Mathf.Max(1f, cellSize)), 1, 40);
         public static int ScanCount(Rect bounds) => Mathf.Clamp(Mathf.CeilToInt(bounds.height / 4f), 1, 48);
 
@@ -230,19 +346,25 @@ namespace CK.SemesterProject.UIAnimation
             current.Clear(); current.AddRange(stream);
             if (values.Wipe <= 0f || values.Dissolve >= 1f) { stream.Clear(); return; }
 
+            List<float> lines = workspace.Lines;
+            lines.Clear();
             if (values.Dissolve > 0f)
             {
-                int nx = CellCount(shape.Bounds.width, shape.CellSize), ny = CellCount(shape.Bounds.height, shape.CellSize);
-                for (int x = 1; x < nx; x++) Cut(ref current, ref spare, Vector2.right, shape.Bounds.xMin + shape.Bounds.width * x / nx);
-                for (int y = 1; y < ny; y++) Cut(ref current, ref spare, Vector2.up, shape.Bounds.yMin + shape.Bounds.height * y / ny);
+                int nx = CellCount(shape.Bounds.width, shape.CellSize);
+                for (int x = 1; x < nx; x++) lines.Add(shape.Bounds.xMin + shape.Bounds.width * x / nx);
+                CutMany(ref current, ref spare, Vector2.right, lines, workspace);
+                int ny = CellCount(shape.Bounds.height, shape.CellSize);
+                for (int y = 1; y < ny; y++) lines.Add(shape.Bounds.yMin + shape.Bounds.height * y / ny);
             }
             if (values.Scan > 0f)
             {
                 int rows = ScanCount(shape.Bounds);
-                for (int y = 1; y < rows; y++) Cut(ref current, ref spare, Vector2.up, shape.Bounds.yMin + shape.Bounds.height * y / rows);
+                for (int y = 1; y < rows; y++) lines.Add(shape.Bounds.yMin + shape.Bounds.height * y / rows);
             }
             if (values.Slice > 0f)
-                for (int y = 1; y < Mathf.Clamp(shape.Bands, 1, 48); y++) Cut(ref current, ref spare, Vector2.up, SliceBoundary(y, shape, values.Seed));
+                for (int y = 1; y < Mathf.Clamp(shape.Bands, 1, 48); y++) lines.Add(SliceBoundary(y, shape, values.Seed));
+            // 가로선(디졸브 행·스캔·슬라이스)은 한 묶음으로 자른다.
+            CutMany(ref current, ref spare, Vector2.up, lines, workspace);
             if (values.Wipe < 1f)
             {
                 float end = values.Wipe * (1f + shape.WipeSoftness);

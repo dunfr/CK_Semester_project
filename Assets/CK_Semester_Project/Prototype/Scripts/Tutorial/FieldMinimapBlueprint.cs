@@ -19,6 +19,7 @@ namespace CK.SemesterProject.Tutorial
         private const string ShaderName = "UI/TutorialBlueprintMinimap";
         private const int MaxRoutePoints = 64;
         private const float FloorCheckSeconds = 0.25f;
+        private const float FirstBakeDelay = 0.4f;
 
         private static readonly int CenterId = Shader.PropertyToID("_Center");
         private static readonly int ViewRadiusId = Shader.PropertyToID("_ViewRadius");
@@ -116,7 +117,8 @@ namespace CK.SemesterProject.Tutorial
             {
                 _progress.ObjectiveChanged += OnObjectiveChanged;
             }
-            _nextFloorCheck = 0f;
+            // 처음 켜질 때는 HUD 등장 연출(패널 켜기·효과·소리)이 한 프레임에 몰리므로 평면도 굽기를 조금 늦게 시작한다.
+            _nextFloorCheck = _baker.HasPlan ? 0f : Time.unscaledTime + FirstBakeDelay;
             _nextRoute = 0f;
         }
 

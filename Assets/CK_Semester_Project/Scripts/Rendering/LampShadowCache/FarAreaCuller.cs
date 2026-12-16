@@ -182,6 +182,8 @@ namespace CK.SemesterProject.Rendering
         private float _gateLimitX = float.NegativeInfinity;
         private float _nextMobShow;
         private Transform _backgroundRoot;
+        // 씬의 LightDistanceCuller 는 카메라 거리만 보고 조명을 켜고 꺼서 이 컬러와 싸운다. 이 컬러가 도는 동안 꺼 둔다.
+        private readonly List<Behaviour> _pausedLightCullers = new List<Behaviour>();
         private int _rayMask = ~0;
         private readonly List<Door> _doors = new List<Door>();
         private readonly List<Bounds> _closedDoors = new List<Bounds>();
@@ -277,6 +279,7 @@ namespace CK.SemesterProject.Rendering
             LampShadowCache.SetZoneActive(false);
             SceneManager.sceneLoaded -= OnSceneLoaded;
             RestoreAll();
+            ResumeOtherLightCullers();
             if (Instance == this)
             {
                 Instance = null;
@@ -306,6 +309,8 @@ namespace CK.SemesterProject.Rendering
             _built = true;
             _buildAt = -1f;
 
+            PauseOtherLightCullers();
+
             // 배경: 정적 배칭된 메쉬만. 문·엘리베이터처럼 움직이는 것은 배칭되지 않으므로 자동으로 빠진다.
             GameObject background = GameObject.Find("Background_Layout_New");
             _backgroundRoot = background != null ? background.transform : null;
@@ -319,12 +324,13 @@ namespace CK.SemesterProject.Rendering
                 // 정적 배칭된 메쉬는 전부. 그 밖에는 배경과 조명 기구의 메쉬만(움직인 것은 끌 때 걸러 낸다).
                 if (!renderer.isPartOfStaticBatch)
                 {
-                    if (!(renderer is MeshRenderer) || (renderer.renderingLayerMask & SunCoverLayer) != 0)
+                    if (!(renderer is MeshRenderer || renderer is ParticleSystemRenderer)
+                        || (renderer.renderingLayerMask & SunCoverLayer) != 0)
                     {
                         continue;
                     }
                     Transform root = renderer.transform.root;
-                    if (root != _backgroundRoot && !root.name.Contains("광원"))
+                    if (root != _backgroundRoot && !IsFixtureOrProp(renderer.transform))
                     {
                         continue;
                     }
@@ -390,6 +396,49 @@ namespace CK.SemesterProject.Rendering
             }
             mobCount = _mobs.Count;
             _mobCursor = 0;
+        }
+
+        // 조명 기구·홀로그램(이름에 '광원'이 든 묶음 아래, 루트가 아니어도)과 LevelDesign_Gameplay 의 Props 아래 소품.
+        private static bool IsFixtureOrProp(Transform t)
+        {
+            for (Transform p = t; p != null; p = p.parent)
+            {
+                if (p.name.Contains("광원"))
+                {
+                    return true;
+                }
+                if (p.name == "Props" && p.parent != null && p.parent.parent != null
+                    && p.parent.parent.name == "LevelDesign_Gameplay" && p.parent.parent.parent == null)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private void PauseOtherLightCullers()
+        {
+            foreach (MonoBehaviour behaviour in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                if (behaviour != null && behaviour.enabled && behaviour.GetType().Name == "LightDistanceCuller")
+                {
+                    // 꺼질 때 자기가 끈 조명을 처음 상태로 되돌린다.
+                    behaviour.enabled = false;
+                    _pausedLightCullers.Add(behaviour);
+                }
+            }
+        }
+
+        private void ResumeOtherLightCullers()
+        {
+            foreach (Behaviour behaviour in _pausedLightCullers)
+            {
+                if (behaviour != null)
+                {
+                    behaviour.enabled = true;
+                }
+            }
+            _pausedLightCullers.Clear();
         }
 
         private void RestoreAll()
@@ -1014,7 +1063,7 @@ namespace CK.SemesterProject.Rendering
             _doorLamp = null;
             foreach (Transform root in FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
             {
-                if (root.parent != null || !root.name.StartsWith("=") || !root.name.Contains("구역"))
+                if (root.parent != null || !root.name.Contains("구역"))
                 {
                     continue;
                 }
