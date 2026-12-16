@@ -573,6 +573,10 @@ namespace CK.SemesterProject.Tutorial
         private Sprite _turnHpPlayerBar;
         [SerializeField, Tooltip("턴 순서 칸의 적 HP 바 그림. 비우면 칸에 놓인 그림을 그대로 둔다.")]
         private Sprite _turnHpEnemyBar;
+        [SerializeField, Tooltip("첫 칸(폭이 넓은 칸)에 적이 올 때의 HP 바 그림. 목록 칸용 적 바를 늘리면 오른쪽 그림자 때문에 깎여 보인다. 비우면 위 적 바를 쓴다.")]
+        private Sprite _turnHpEnemyBarCurrent;
+        [SerializeField, Tooltip("목록 칸(폭이 좁은 칸)에 플레이어가 올 때의 HP 바 그림. 비우면 위 플레이어 바를 쓴다.")]
+        private Sprite _turnHpPlayerBarList;
 
         [SerializeField] private PlayerMovement _movement;
         [SerializeField] private Button _sprint;
@@ -1851,7 +1855,16 @@ namespace CK.SemesterProject.Tutorial
                     if (slot.HpFill != null)
                     {
                         // 플레이어는 파란 바, 적은 빨간 바(칸 위치와 상관없이 유닛을 따라간다).
-                        Sprite bar = isPlayerUnit ? _turnHpPlayerBar : _turnHpEnemyBar;
+                        // 첫 칸과 목록 칸은 바 폭이 달라서 칸에 맞게 그린 그림을 쓴다.
+                        Sprite bar;
+                        if (index == 0)
+                        {
+                            bar = isPlayerUnit ? _turnHpPlayerBar : (_turnHpEnemyBarCurrent != null ? _turnHpEnemyBarCurrent : _turnHpEnemyBar);
+                        }
+                        else
+                        {
+                            bar = isPlayerUnit ? (_turnHpPlayerBarList != null ? _turnHpPlayerBarList : _turnHpPlayerBar) : _turnHpEnemyBar;
+                        }
                         if (bar != null)
                         {
                             slot.HpFill.sprite = bar;
