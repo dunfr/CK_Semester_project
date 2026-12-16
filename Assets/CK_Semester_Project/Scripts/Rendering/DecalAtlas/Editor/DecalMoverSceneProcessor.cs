@@ -79,7 +79,7 @@ namespace CK.SemesterProject.Rendering.Editor
         private sealed class Surface
         {
             public Renderer renderer;
-            public Mesh mesh;
+            public Mesh mesh; // null = 읽을 수 없는 메시, 렌더러의 월드 경계 상자로 어림한다
             public Transform part; // null = 움직이지 않는 배경
         }
 
@@ -128,10 +128,14 @@ namespace CK.SemesterProject.Rendering.Editor
                     if (renderer.renderingLayerMask == SunCoverRenderingLayer) continue;
                     var filter = renderer.GetComponent<MeshFilter>();
                     if (filter == null || filter.sharedMesh == null) continue;
+                    // 플레이 시작 때는 Read/Write가 꺼진 메시(정적 배칭으로 합친 메시 포함)를 읽을 수 없다.
+                    // 읽으려 하면 데칼마다 오류가 쌓여 씬 로딩이 수십 초 멈추므로, 그런 메시는 경계 상자로 넓이를 어림한다
+                    // (건너뛰면 엘리베이터 카 벽·천장처럼 Read/Write가 꺼진 부품 위 데칼이 따라가지 않는다). 빌드 때는 그대로 읽는다.
+                    bool readable = !Application.isPlaying || filter.sharedMesh.isReadable;
                     // 꺼져 있는 오브젝트라도 움직이는 부품 밑이면 나중에 켜질 수 있으니 포함, 그 밖의 꺼진 것은 뺀다.
                     var part = NearestPart(renderer.transform, parts);
                     if (part == null && !renderer.gameObject.activeInHierarchy) continue;
-                    list.Add(new Surface { renderer = renderer, mesh = filter.sharedMesh, part = part });
+                    list.Add(new Surface { renderer = renderer, mesh = readable ? filter.sharedMesh : null, part = part });
                 }
             }
             return list;
@@ -200,6 +204,11 @@ namespace CK.SemesterProject.Rendering.Editor
         /// <summary>메시 삼각형을 데칼 상자로 잘라낸 넓이의 합(데칼 공간, 투사면 XY 기준).</summary>
         private static float ProjectedArea(Surface s, Matrix4x4 toDecal)
         {
+            if (s.mesh == null)
+            {
+                // 정적 배칭된 메시는 합친 메시라 로컬 경계가 맞지 않으므로 렌더러의 월드 경계를 쓴다.
+                return ApproximateArea(s.renderer.bounds, toDecal);
+            }
             var m = toDecal * s.renderer.localToWorldMatrix;
             bool mirrored = m.determinant < 0f;
             var verts = s.mesh.vertices;
@@ -240,6 +249,28 @@ namespace CK.SemesterProject.Rendering.Editor
                 }
             }
             return total;
+        }
+
+        /// <summary>메시를 읽을 수 없을 때: 월드 경계 상자를 데칼 공간에 놓고, 상자 안에 든 XY 넓이로 어림한다.</summary>
+        private static float ApproximateArea(Bounds local, Matrix4x4 toDecal)
+        {
+            Vector3 min = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+            Vector3 max = new Vector3(float.MinValue, float.MinValue, float.MinValue);
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 corner = local.center + Vector3.Scale(local.extents,
+                    new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f));
+                Vector3 p = toDecal.MultiplyPoint3x4(corner);
+                min = Vector3.Min(min, p);
+                max = Vector3.Max(max, p);
+            }
+            if (max.z < -0.5f || min.z > 0.5f)
+            {
+                return 0f;
+            }
+            float w = Mathf.Min(max.x, 0.5f) - Mathf.Max(min.x, -0.5f);
+            float h = Mathf.Min(max.y, 0.5f) - Mathf.Max(min.y, -0.5f);
+            return w > 0f && h > 0f ? w * h : 0f;
         }
 
         private static void Clip(List<Vector3> src, List<Vector3> dst, int axis, float limit, bool keepAbove)

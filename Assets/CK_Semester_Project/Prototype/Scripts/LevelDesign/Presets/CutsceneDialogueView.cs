@@ -90,16 +90,7 @@ namespace CK.SemesterProject.LevelDesign
             _categoryText.text = string.IsNullOrEmpty(category) ? "STORY" : category;
             _speakerText.text = string.IsNullOrEmpty(speaker) ? DefaultSpeaker : speaker;
 
-            string main = text ?? string.Empty;
-            if (main.StartsWith("(임시) ")) main = main.Substring(5).TrimStart();
-            else if (main.StartsWith("(임시)")) main = main.Substring(4).TrimStart();
-            string sub = string.Empty;
-            int lineBreak = main.IndexOf('\n');
-            if (lineBreak >= 0)
-            {
-                sub = main.Substring(lineBreak + 1).Trim();
-                main = main.Substring(0, lineBreak).TrimEnd();
-            }
+            SplitText(text, out string main, out string sub);
             _mainText.text = main;
             _subText.text = sub;
             _mainText.maxVisibleCharacters = 99999;
@@ -111,6 +102,27 @@ namespace CK.SemesterProject.LevelDesign
             SetVisibleCharacters(0);
             SetWaiting(false);
             AddLog(_speakerText.text, main, sub);
+        }
+
+        /// <summary>SKIP 중 건너뛴 대사: 창에는 띄우지 않고 대화 기록에만 남긴다.</summary>
+        public void LogSkipped(string speaker, string text)
+        {
+            SplitText(text, out string main, out string sub);
+            AddLog(string.IsNullOrEmpty(speaker) ? DefaultSpeaker : speaker, main, sub);
+        }
+
+        private static void SplitText(string text, out string main, out string sub)
+        {
+            main = text ?? string.Empty;
+            if (main.StartsWith("(임시) ")) main = main.Substring(5).TrimStart();
+            else if (main.StartsWith("(임시)")) main = main.Substring(4).TrimStart();
+            sub = string.Empty;
+            int lineBreak = main.IndexOf('\n');
+            if (lineBreak >= 0)
+            {
+                sub = main.Substring(lineBreak + 1).Trim();
+                main = main.Substring(0, lineBreak).TrimEnd();
+            }
         }
 
         public void SetVisibleCharacters(int count)

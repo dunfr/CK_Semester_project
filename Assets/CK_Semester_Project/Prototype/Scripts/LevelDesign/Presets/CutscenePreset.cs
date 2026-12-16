@@ -205,6 +205,12 @@ namespace CK.SemesterProject.LevelDesign
         {
             CutsceneDialogueView view = CutsceneDialogueView.GetOrCreate(GetFont());
             bool waitsForInput = step.Duration <= 0f;
+            // SKIP 중이면 남은 대사는 창을 띄우지 않는다(잠깐 떴다 사라지는 깜빡임 방지). 기록에는 남긴다.
+            if (view.SkipMode)
+            {
+                view.LogSkipped(step.Speaker, step.Text);
+                yield break;
+            }
             view.Show(step.Speaker, step.Text, _dialogueCategory);
             int length = view.CharacterCount;
             float shown = 0f;

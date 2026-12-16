@@ -84,6 +84,8 @@ namespace CK.SemesterProject.Rendering
 
             // 목표 값: 기본 주광에서 시작해, 대상이 걸쳐 있는 방들을 가중치만큼 차례로 섞는다.
             Vector3 position = _target.TransformPoint(_targetOffset);
+            // 움직이는 칸(엘리베이터) 안이면 출발 자리 기준으로 방을 고른다. 같은 칸 안에서 주광이 바뀌지 않게.
+            Vector3 roomPosition = CarriedLightSpace.ToOrigin(position);
             Vector3 targetDirection = _baseRotation * Vector3.forward;
             Color targetColor = _baseColor;
             float targetIntensity = _baseIntensity;
@@ -92,12 +94,12 @@ namespace CK.SemesterProject.Rendering
             for (int i = 0; i < rooms.Count; i++)
             {
                 RoomKeyLight room = rooms[i];
-                float weight = room.GetWeight(position);
+                float weight = room.GetWeight(roomPosition);
                 if (weight <= 0f)
                 {
                     continue;
                 }
-                targetDirection = BlendDirection(targetDirection, room.GetLightRotation(position) * Vector3.forward, weight);
+                targetDirection = BlendDirection(targetDirection, room.GetLightRotation(roomPosition) * Vector3.forward, weight);
                 targetColor = Color.Lerp(targetColor, room.Color, weight);
                 if (room.OverrideIntensity)
                 {

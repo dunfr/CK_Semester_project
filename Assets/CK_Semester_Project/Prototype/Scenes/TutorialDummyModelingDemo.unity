@@ -88181,6 +88181,8 @@ MonoBehaviour:
   - {fileID: 1258212271}
   _dropDistance: 5
   _dropSeconds: 0.8
+  _dropGravity: 20
+  _playerFallDelay: 0.15
   _landingPoint: {fileID: 755065205}
   _pulseRadius: 14
   _investigators: []
@@ -757667,8 +757669,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.5, y: 3, z: 10}
-  m_Center: {x: 0, y: 1.5, z: 0}
+  m_Size: {x: 1.6, y: 3, z: 10}
+  m_Center: {x: -1.6, y: 1.5, z: 0}
 --- !u!1001 &1316803666
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -833710,6 +833712,8 @@ MonoBehaviour:
   _turnCurrentFramePlain: {fileID: 21300000, guid: 9e323e16a5a965542a44e9e2427cb4ea, type: 3}
   _turnHpPlayerBar: {fileID: 21300000, guid: 6556a90012b92fd4bbad042e487c3f10, type: 3}
   _turnHpEnemyBar: {fileID: 21300000, guid: 5c50f7764b7719448b7ade2e1567c9f1, type: 3}
+  _turnHpEnemyBarCurrent: {fileID: 21300000, guid: d6444ec2eea6497a96434888418f10ca, type: 3}
+  _turnHpPlayerBarList: {fileID: 21300000, guid: 84356a06470741cf904ba5af130e0cdc, type: 3}
   _movement: {fileID: 77063178}
   _sprint: {fileID: 5270048331508842305}
   _fieldAttack: {fileID: 5270048333109541710}

@@ -207,7 +207,8 @@ namespace CK.SemesterProject.Rendering
             Light mainLight = CharacterLightEnvironment.MainLight;
             Camera camera = Camera.main;
             CharacterLightSettings baseSettings = _baseProfile != null ? _baseProfile.Settings : CharacterLightSettings.Default;
-            Vector3 samplePosition = transform.TransformPoint(_sampleOffset);
+            // 움직이는 칸(엘리베이터) 안이면 출발 자리의 빛을 읽는다.
+            Vector3 samplePosition = CarriedLightSpace.ToOrigin(transform.TransformPoint(_sampleOffset));
             CharacterLightState state = baseSettings.Resolve(mainLight, camera, samplePosition, transform);
             // IReadOnlyList를 foreach로 돌면 열거자가 박싱되어 매 프레임 GC가 생긴다.
             IReadOnlyList<CharacterLightZone> zones = CharacterLightZone.Active;
