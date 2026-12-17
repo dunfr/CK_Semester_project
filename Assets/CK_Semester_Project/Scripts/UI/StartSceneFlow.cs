@@ -1,5 +1,6 @@
 using System.Collections;
 using CK.SemesterProject.Audio;
+using CK.SemesterProject.Effects;
 using CK.SemesterProject.UIAnimation;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -65,12 +66,21 @@ namespace CK.SemesterProject.UI
         private bool _mainReady, _loading, _returnedFromGame;
         private float _animationTime;
         private static bool _startAtPressAnyKey;
+        // 다음 씬의 캔버스보다 위에 로딩 화면을 그린다.
+        private const int LoadingSortingOrder = 32000;
+
+        /// <summary>로딩 화면이 다음 씬 위에 남아 이펙트 워밍업을 가리는 중이면 true. 다음 씬의 시작 연출은 이 값이 풀린 뒤 시작한다.</summary>
+        public static bool IsLoadingOverNextScene { get; private set; }
 
         // 인게임 메뉴의 "메인으로"가 부른다. 다음에 이 씬을 열 때 로고 연출 없이 Press Any Key 화면부터 시작한다.
         public static void StartAtPressAnyKeyOnNextLoad() => _startAtPressAnyKey = true;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStartRequest() => _startAtPressAnyKey = false;
+        private static void ResetStaticState()
+        {
+            _startAtPressAnyKey = false;
+            IsLoadingOverNextScene = false;
+        }
 
         private void Awake()
         {
@@ -195,6 +205,8 @@ namespace CK.SemesterProject.UI
                 ClosePanels();
         }
 
+        private void OnDestroy() => IsLoadingOverNextScene = false;
+
         public void ShowPanels()
         {
             if (!_mainReady || _loading) return;
@@ -278,6 +290,13 @@ namespace CK.SemesterProject.UI
             AsyncOperation load = SceneManager.LoadSceneAsync(_nextSceneName);
             load.allowSceneActivation = false;
             while (load.progress < .9f) yield return null;
+            // 로딩 화면(이 캔버스)을 남긴 채 다음 씬을 켜고, 그 씬의 이펙트 셰이더 워밍업이 끝나면 걷어 낸다.
+            IsLoadingOverNextScene = true;
+            GetComponent<Canvas>().sortingOrder = LoadingSortingOrder;
+            DontDestroyOnLoad(gameObject);
+            load.allowSceneActivation = true;
+            yield return load;
+            while (EffectShaderWarmup.IsRunning) yield return null;
             // Fade onto the same dark backdrop, then reveal the destination scene.
             _introGroup.alpha = 1f;
             _introPanel.SetActive(true);
@@ -286,8 +305,7 @@ namespace CK.SemesterProject.UI
             // 로딩 화면이 사라지는 동안 타이틀 BGM도 함께 줄인다.
             FadeTitleMusic(0f, _loadingFadeOutSeconds);
             yield return Fade(_loadingGroup, 1f, 0f, _loadingFadeOutSeconds);
-            load.allowSceneActivation = true;
-            yield return load;
+            Destroy(gameObject);
         }
 
         public void ExitGame()

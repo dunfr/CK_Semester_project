@@ -310,6 +310,11 @@ namespace CK.SemesterProject.LevelDesign
         {
             bool hasGuard = _hasGuardSequence;
             yield return null;
+            // 메인 씬 로딩 화면이 이펙트 워밍업을 가리는 동안에는 영상을 시작하지 않는다.
+            while (CK.SemesterProject.UI.StartSceneFlow.IsLoadingOverNextScene)
+            {
+                yield return null;
+            }
             // 1단계: 플레이 시작 - 캡슐 안에서 눈을 뜬다.
             if (_introVideo != null)
             {
@@ -664,7 +669,11 @@ namespace CK.SemesterProject.LevelDesign
         {
             if (_isOpeningPlaying)
             {
-                UpdateSkipInput();
+                // 로딩 화면이 덮고 있는 동안에는 스킵을 받지 않는다.
+                if (!CK.SemesterProject.UI.StartSceneFlow.IsLoadingOverNextScene)
+                {
+                    UpdateSkipInput();
+                }
                 return;
             }
             if (!_isWaitingForAttack || _guard == null)

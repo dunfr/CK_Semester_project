@@ -29,13 +29,23 @@ namespace CK.SemesterProject.Effects
         [SerializeField, Min(0f), Tooltip("파티클을 미리 진행시키는 시간입니다. 막 생긴 파티클은 크기가 0인 경우가 많습니다. 단위: 초")]
         private float _simulateSeconds = 0.2f;
 
-        // 필드(안개 꺼짐)와 전투(BattleFog 안개) 배리언트를 인트로가 가리는 동안 함께 컴파일시킨다.
+        /// <summary>씬 시작 워밍업이 끝나지 않았으면 true. 메인 씬 로딩 화면이 이 값이 풀릴 때까지 남는다.</summary>
+        public static bool IsRunning { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetState() => IsRunning = false;
+
+        // 씬이 켜지는 순간 표시해야 로딩 화면이 Start보다 먼저 확인해도 기다린다. 꺼 둔 컴포넌트는 Start가 안 불리므로 제외.
+        private void Awake() => IsRunning = enabled;
+
+        // 필드(안개 꺼짐)와 전투(BattleFog 안개) 배리언트를 로딩 화면이 가리는 동안 함께 컴파일시킨다.
         // 캐시가 비어 있으면 수십 초 걸리므로, 전투 진입 전에 끝나도록 씬 시작에서 미리 요청한다.
         private IEnumerator Start()
         {
             Camera view = Camera.main;
             if (view == null || _effects.Length == 0)
             {
+                IsRunning = false;
                 yield break;
             }
 
@@ -49,7 +59,17 @@ namespace CK.SemesterProject.Effects
             RenderSettings.fog = savedFog;
             RenderSettings.fogMode = savedFogMode;
             Destroy(root);
+#if UNITY_EDITOR
+            // 에디터는 셰이더를 비동기로 컴파일한다(사본을 지워도 요청은 계속 진행). 끝날 때까지 로딩 화면을 붙잡는다.
+            while (ShaderUtil.anythingCompiling)
+            {
+                yield return null;
+            }
+#endif
+            IsRunning = false;
         }
+
+        private void OnDestroy() => IsRunning = false;
 
         private IEnumerator RenderFrames()
         {
