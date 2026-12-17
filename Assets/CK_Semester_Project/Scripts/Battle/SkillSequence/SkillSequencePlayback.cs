@@ -26,7 +26,7 @@ namespace CK.SemesterProject.SkillSequence
 
         public SkillSequencePlayback(SkillSequenceAsset sequence, SkillSequenceContext context, bool playCasterClip = true,
             bool slashTimelineControlsVfx = false, Camera enemyTeleportCamera = null,
-            float vfxEndTime = float.PositiveInfinity)
+            float vfxEndTime = float.PositiveInfinity, float startTime = 0f)
         {
             _sequence = sequence ?? throw new ArgumentNullException(nameof(sequence));
             _slashTimelineControlsVfx = slashTimelineControlsVfx;
@@ -41,8 +41,10 @@ namespace CK.SemesterProject.SkillSequence
                 _teleportVfx = new EnemyTeleportVfx(context.Caster, model, settings.Body, settings.Particles);
                 Duration = Mathf.Max(Duration, _teleportVfx.EndTime(_sampler.ReturnTeleport, settings.ArrivalGlow, settings.ParticleFade));
             }
-            Sample(0f);
-            SpawnEventsBetween(-1f, 0f);
+            // startTime부터 재생하면 그 앞 구간(차징 등)의 이펙트·타격은 건너뛴다.
+            _time = Mathf.Clamp(startTime, 0f, Duration);
+            Sample(_time);
+            SpawnEventsBetween(_time > 0f ? _time : -1f, _time);
         }
 
         public event Action<int> HitReached;

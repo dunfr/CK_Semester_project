@@ -187,7 +187,7 @@ namespace CK.SemesterProject.Tutorial
         [SerializeField, Range(0, 90), Tooltip("치트로 채울 폭주 값. 91 이상은 폭주(과열)로 행동 불능이 되므로 90까지")]
         private int _rageCheatValue = 90;
         [SerializeField, Tooltip("켜면 전투에서 플레이어 메모리가 늘 최대이고, 폭주는 과열 직전(90)으로 유지되며, 과열·메모리 고갈로 턴을 잃지 않습니다. 빌드에서도 적용됩니다.")]
-        private bool _unlimitedPlayerResources = true;
+        private bool _unlimitedPlayerResources;
         [SerializeField, Tooltip("TODO 테스트 버전: 보스 페이즈 약점 변경, 약점 처치 추가 행동, 각성 잔상 반격·각인 도트·망각 추가 사출을 켭니다. 다음 전투부터 적용됩니다")]
         private bool _useBattleExperiment;
         [SerializeField, Tooltip("전투 중: 몬스터를 모두 쓰러뜨려 바로 승리합니다(행동 입력 차례일 때)")]
@@ -213,6 +213,8 @@ namespace CK.SemesterProject.Tutorial
         private float _fieldStrikeRange = 4.5f;
         [SerializeField, Min(0f), Tooltip("사거리 안에 몬스터가 없을 때 헛스윙하며 앞으로 돌진하는 거리(m). 0이면 제자리에서 휘두릅니다.")]
         private float _fieldStrikeWhiffDashDistance = 1.5f;
+        [SerializeField, Min(0f), Tooltip("몬스터와 맞닿은 뒤 몬스터 선공 전투가 시작되기까지 기다리는 시간(초). 이 사이에 좌클릭하면 선제공격이 됩니다.")]
+        private float _monsterCollisionGraceSeconds = 0.4f;
         [SerializeField, Range(0f, 0.5f), Tooltip("선제공격이 적중한 순간 화면을 멈추고 흔드는 시간(초). 이 뒤에 전투 전환이 시작됩니다. 0이면 바로 진입합니다.")]
         private float _fieldStrikeHitStopSeconds = 0.18f;
         [SerializeField, Tooltip("선제공격 적중 소리(선택)")]
@@ -263,6 +265,8 @@ namespace CK.SemesterProject.Tutorial
         private AudioSource _fieldStrikeAudio;
         private EnemyStateMachine _fieldStrikeTarget;
         private bool _isFieldStrikePlaying;
+        // 몬스터와 맞닿기 시작한 시각. 떨어지면 -1.
+        private float _monsterContactTime = -1f;
         private bool _hasFieldStrikeMotion;
         private readonly SlashActorVisibility _fieldStrikeVisibility = new();
         private FieldSlashTrail _fieldSlashTrail;
@@ -316,6 +320,12 @@ namespace CK.SemesterProject.Tutorial
         private float _monsterHitElapsed;
         private float _monsterHitTailSeconds;
         private int _playerHpBeforeHit;
+        // TODO 테스트 버전: 실험 규칙의 잔상 반격. 몬스터 공격과 피격 모션이 끝나면 플레이어가 잔상 일반 공격(SK00) 시퀀스로 되받아친다.
+        // 공격자 HP 표시는 반격 모션이 닿는 순간까지 맞기 전 값으로 둔다. 반격이 닿으면 _counterAttackerId를 비운다.
+        private const string CounterSkillId = "SK00";
+        private string _counterAttackerId;
+        private int _counterAttackerHpBeforeHit;
+        private long _counterActionId = -1;
         private LevelDesign.MonsterAnimationDriver _monsterHitDriver;
         // 플레이어 공격이 적에게 닿는 순간을 기다리는 행동. 닿기 전까지 적 HP는 맞기 전 값으로 보이고,
         // 타격마다(다단 히트면 나눠서) 줄어든다. 키는 적 InstanceId, 값은 맞기 전 HP.
@@ -765,9 +775,10 @@ namespace CK.SemesterProject.Tutorial
                 }
             }
             // 컷신이 끝나기 전에는 결과 연출을 끝내지 않는다(컷신 길이와 연출 시간이 달라도 컷신이 잘리지 않게).
-            if (_elapsed >= PresentationSeconds && snapshot.Phase == BattlePhase.AwaitingPresentation && !IsSkillCutscenePlaying
-                && (_sequenceRunner == null || !_sequenceRunner.IsSonaAttackVfxPlaying)
-                && !holdsForHit)
+            bool isPresentationDone = _elapsed >= PresentationSeconds && snapshot.Phase == BattlePhase.AwaitingPresentation
+                && !IsSkillCutscenePlaying && (_sequenceRunner == null || !_sequenceRunner.IsSonaAttackVfxPlaying)
+                && !holdsForHit;
+            if (isPresentationDone && !ShouldHoldPresentationForCounter(_session.PendingResult))
             {
                 // 타격 신호가 없던 연출(컷신 등)도 끝날 때는 피해를 모두 보여 준다.
                 ShowEnemyDamage(1f);
@@ -1148,8 +1159,19 @@ namespace CK.SemesterProject.Tutorial
                 return;
             }
             EnemyStateMachine nearest = FindNearbyFieldEnemy(_fieldStrikeRange);
-            if (nearest != null && Vector3.Distance(nearest.transform.position, position) <= MonsterCollisionDistance)
+            if (nearest == null || Vector3.Distance(nearest.transform.position, position) > MonsterCollisionDistance)
             {
+                _monsterContactTime = -1f;
+                return;
+            }
+            // 맞닿자마자 몬스터 선공으로 들어가면 가까이 붙은 상태에서 선제공격을 누를 틈이 없다.
+            if (_monsterContactTime < 0f)
+            {
+                _monsterContactTime = Time.time;
+            }
+            if (Time.time - _monsterContactTime >= _monsterCollisionGraceSeconds)
+            {
+                _monsterContactTime = -1f;
                 BeginBattle(nearest, BattleEntryCondition.MonsterCollision);
             }
         }
@@ -2335,11 +2357,15 @@ namespace CK.SemesterProject.Tutorial
             {
                 return 0;
             }
-            bool isWaitingForHit = !_hasMonsterHitLanded && unit.InstanceId == "player" && _session != null
-                && _session.PendingResult != null && _session.PendingResult.ActionId == _monsterHitActionId;
-            if (isWaitingForHit)
+            bool isMonsterHitPending = _session != null && _session.PendingResult != null
+                && _session.PendingResult.ActionId == _monsterHitActionId;
+            if (isMonsterHitPending && !_hasMonsterHitLanded && unit.InstanceId == "player")
             {
                 return _playerHpBeforeHit;
+            }
+            if (isMonsterHitPending && unit.InstanceId == _counterAttackerId)
+            {
+                return _counterAttackerHpBeforeHit;
             }
             if (_enemyHpBeforeHit.TryGetValue(unit.InstanceId, out int before))
             {
@@ -2456,6 +2482,11 @@ namespace CK.SemesterProject.Tutorial
         private void OnSequenceHitReached(int index, int count)
         {
             BattleActionResult pending = _session?.PendingResult;
+            if (pending != null && pending.ActionId == _counterActionId)
+            {
+                LandCounter();
+                return;
+            }
             if (pending == null || pending.ActionId != _sequenceActionId)
             {
                 return;
@@ -2487,6 +2518,8 @@ namespace CK.SemesterProject.Tutorial
             _hasMonsterHitLanded = true;
             _monsterHitDriver = null;
             _monsterHitTailSeconds = 0f;
+            _counterAttackerId = null;
+            _counterActionId = -1;
             if (request.ActorId == "player" || request.Kind != BattleActionKind.Skill || result.WasSkipped || result.IsTurnStartEffect)
             {
                 return;
@@ -2499,6 +2532,12 @@ namespace CK.SemesterProject.Tutorial
             _monsterHitActionId = result.ActionId;
             _hasMonsterHitLanded = false;
             _playerHpBeforeHit = damage.Before.Hp;
+            BattleStateChange counter = result.Changes.FirstOrDefault(change => change.After.InstanceId == request.ActorId && change.HpDelta < 0);
+            if (counter != null)
+            {
+                _counterAttackerId = request.ActorId;
+                _counterAttackerHpBeforeHit = counter.Before.Hp;
+            }
             if (TryGetMonsterTransform(request.ActorId, out Transform attacker))
             {
                 _monsterHitDriver = attacker.GetComponentInChildren<LevelDesign.MonsterAnimationDriver>();
@@ -2573,6 +2612,70 @@ namespace CK.SemesterProject.Tutorial
                 LandMonsterHit();
             }
             return _elapsed - _monsterHitElapsed < _monsterHitTailSeconds;
+        }
+
+        // 몬스터 공격 연출이 끝났을 때 부른다. 잔상 반격이 있으면 반격 모션을 시작하고, 그 모션이 끝날 때까지 다음 차례로 넘기지 않는다.
+        private bool ShouldHoldPresentationForCounter(BattleActionResult pending)
+        {
+            if (pending.ActionId != _counterActionId)
+            {
+                if (_counterAttackerId == null || pending.ActionId != _monsterHitActionId)
+                {
+                    return false;
+                }
+                _counterActionId = pending.ActionId;
+                if (PlayCounterSequence(_counterAttackerId))
+                {
+                    return true;
+                }
+            }
+            else if (_sequenceRunner != null && _sequenceRunner.IsPlaying)
+            {
+                return true;
+            }
+            // 반격 모션을 재생할 수 없었거나 타격 신호 없이 끝났으면 지금 반격 피해를 보여 준다.
+            LandCounter();
+            return false;
+        }
+
+        private bool PlayCounterSequence(string attackerId)
+        {
+            SkillSequenceAsset sequence = _sequenceRunner != null && _isSkillPresentationEnabled
+                ? _sequenceRunner.FindPlayerSequence(CounterSkillId) : null;
+            if (sequence == null || !TryGetMonsterTransform(attackerId, out Transform attacker))
+            {
+                return false;
+            }
+            // 차징 없이 바로 달려 나가 휘두르도록 돌진 시작 시점부터 재생한다.
+            return _sequenceRunner.Play(sequence, _movement.transform, new[] { attacker }, 0, battleCamera: _camera,
+                startTime: sequence.ApproachStart) > 0f;
+        }
+
+        // 반격이 공격자에게 닿은 순간: 공격자 HP 표시를 줄이고 반격 피해 숫자와 피격 모션을 보여 준다.
+        private void LandCounter()
+        {
+            BattleActionResult pending = _session?.PendingResult;
+            if (_counterAttackerId == null || pending?.Hit == null)
+            {
+                return;
+            }
+            if (TryGetMonsterTransform(_counterAttackerId, out Transform attacker))
+            {
+                if (_damageLabels != null)
+                {
+                    _damageLabels.Show(attacker, pending.Hit.CounterDamage, false, false, _camera);
+                }
+                LevelDesign.MonsterAnimationDriver driver = attacker.GetComponentInChildren<LevelDesign.MonsterAnimationDriver>();
+                if (driver != null)
+                {
+                    driver.PlayHit();
+                }
+            }
+            AppendNotice("잔상 반격 " + pending.Hit.CounterDamage);
+            _counterAttackerId = null;
+            _lastEnemyDamageTime = Time.unscaledTime;
+            DisplayRevision++;
+            RefreshUI();
         }
 
         // 스킬에 완성 컷신이 지정돼 있으면 컷신 컴포넌트가 재생한다. 컷신이 카메라·플레이어를 쥐므로 기존 접근·모션은 쓰지 않는다.

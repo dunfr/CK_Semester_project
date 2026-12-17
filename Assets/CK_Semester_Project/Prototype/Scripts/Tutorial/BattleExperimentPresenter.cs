@@ -5,7 +5,8 @@ using UnityEngine;
 
 namespace CK.SemesterProject.Tutorial
 {
-    // TODO 테스트 버전: BattleExperimentRules 결과(망각 추가 사출, 각인 도트, 잔상 반격, 보스 페이즈, 약점 처치 추가 행동)를 연출한다.
+    // TODO 테스트 버전: BattleExperimentRules 결과(망각 추가 사출, 각인 도트, 보스 페이즈, 약점 처치 추가 행동)를 연출한다.
+    // 잔상 반격은 다음 차례로 넘기는 시점을 붙잡아야 해서 TutorialBattleController가 연출한다.
     // 실험 규칙을 정식 채택하면 TutorialBattleController 연출로 옮기고, 버리면 이 컴포넌트와 BattleExperiment 프리팹을 지운다.
     [RequireComponent(typeof(TutorialBattleController))]
     public sealed class BattleExperimentPresenter : MonoBehaviour
@@ -34,7 +35,6 @@ namespace CK.SemesterProject.Tutorial
         private TutorialBattleController _controller;
         private BattleDamageLabels _labels;
         private long _lastActionId = -1;
-        private long _counterActionId = -1;
 
         private void Awake()
         {
@@ -48,7 +48,6 @@ namespace CK.SemesterProject.Tutorial
             if (!_controller.IsInBattle || !_controller.IsBattleExperimentOn)
             {
                 _lastActionId = -1;
-                _counterActionId = -1;
                 return;
             }
             BattleActionResult pending = _controller.PendingResult;
@@ -56,11 +55,6 @@ namespace CK.SemesterProject.Tutorial
             {
                 _lastActionId = pending.ActionId;
                 OnNewResult(pending);
-            }
-            if (pending != null && pending.ActionId == _counterActionId && _controller.HasMonsterHitLanded)
-            {
-                _counterActionId = -1;
-                PresentCounter(pending);
             }
         }
 
@@ -93,11 +87,6 @@ namespace CK.SemesterProject.Tutorial
             {
                 StartCoroutine(FlyProjectile(result.Request.TargetId, result.Hit.ProjectileTargetId));
             }
-            if (!isPlayer && result.Hit != null && result.Hit.CounterDamage > 0)
-            {
-                // 몬스터 공격이 플레이어에게 닿은 순간 반격 피해를 보여 준다.
-                _counterActionId = result.ActionId;
-            }
         }
 
         private void PresentImprintTick(BattleActionResult result)
@@ -119,16 +108,6 @@ namespace CK.SemesterProject.Tutorial
             }
             int remaining = tick.After.ImprintTurns;
             _controller.AppendNotice("각인 도트 " + -tick.HpDelta + (remaining > 0 ? " (남은 " + remaining + "회)" : " (종료)"));
-        }
-
-        private void PresentCounter(BattleActionResult result)
-        {
-            string attacker = result.Request.ActorId;
-            if (_labels != null && TryGetUnit(attacker, out Transform unit))
-            {
-                _labels.Show(unit, result.Hit.CounterDamage, false, false, _controller.BattleCamera);
-            }
-            _controller.AppendNotice("잔상 반격 " + result.Hit.CounterDamage);
         }
 
         private IEnumerator FlyProjectile(string fromId, string toId)

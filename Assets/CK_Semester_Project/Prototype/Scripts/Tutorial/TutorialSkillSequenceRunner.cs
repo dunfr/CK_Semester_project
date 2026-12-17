@@ -130,9 +130,10 @@ namespace CK.SemesterProject.Tutorial
         /// 시퀀스를 재생하고 길이(초)를 돌려준다. 이미 재생 중이면 끊고 새로 시작한다.
         /// 몬스터가 '적 스킬'이 아닌(플레이어용) 시퀀스를 쓰면 시전자 클립(푸시아 모션)을 덮어쓰지 않고
         /// 이동·이펙트만 재생해, 몬스터 자신의 공격 모션(MonsterAnimationDriver의 Attack)이 보이게 한다.
+        /// startTime을 주면 시퀀스 그 시점(예: 돌진 시작)부터 재생하고, 돌려주는 길이도 그만큼 짧다.
         /// </summary>
         public float Play(SkillSequenceAsset sequence, Transform caster, IList<Transform> targets, int selectedTargetIndex,
-            bool casterIsMonster = false, Camera battleCamera = null, bool usesOwnAttackMotion = false)
+            bool casterIsMonster = false, Camera battleCamera = null, bool usesOwnAttackMotion = false, float startTime = 0f)
         {
             Abort();
             if (sequence == null || caster == null)
@@ -171,7 +172,6 @@ namespace CK.SemesterProject.Tutorial
                     _duration = Mathf.Max(_duration + _slashCamera.ExtraRealSeconds, _slashCamera.Duration);
                 }
             }
-            _elapsed = 0f;
             _currentSequence = sequence;
             _playback = new SkillSequencePlayback(sequence, context,
                 // usesOwnAttackMotion: 자기 공격 모션을 쓰는 몬스터(보스)는 시전 클립을 덮어쓰지 않고, 순간이동도 하지 않는다.
@@ -181,7 +181,8 @@ namespace CK.SemesterProject.Tutorial
                 enemyTeleportCamera: casterIsMonster && !usesOwnAttackMotion ? battleCamera : null,
                 // 보스(소나)의 낫 공격에는 일반 몬스터용 베기 이펙트를 넣지 않는다(베는 방향이 맞지 않아 이번 빌드에서 뺌).
                 // 공격하러 움직이기 전에 나오는 차징 이펙트는 그대로 둔다.
-                vfxEndTime: casterIsMonster && usesOwnAttackMotion ? sequence.ApproachStart : float.PositiveInfinity);
+                vfxEndTime: casterIsMonster && usesOwnAttackMotion ? sequence.ApproachStart : float.PositiveInfinity,
+                startTime: startTime);
             _duration = Mathf.Max(_duration, _playback.Duration);
             if (_playback.UsesEnemyTeleport)
             {
@@ -192,9 +193,11 @@ namespace CK.SemesterProject.Tutorial
                     _teleportAnimationDriver.IsCutsceneControlled = true;
                 }
             }
+            // 베기 카메라도 같은 실제 시간 축을 쓰므로 시작 시점부터 함께 진행한다.
+            _elapsed = _playback.Time;
             _hitCount = sequence.HitTimes.Count;
             _playback.HitReached += OnHitReached;
-            return _duration;
+            return _duration - _elapsed;
         }
 
         // 강화 스킬처럼 시퀀스를 따로 둔 스킬은 그 시퀀스를 쓰는 줄에 지정한 베기 타임라인을 쓴다.
