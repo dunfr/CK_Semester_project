@@ -4,6 +4,7 @@ using CK.SemesterProject.UIAnimation;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
+using UnityEngine.Video;
 
 namespace CK.SemesterProject.UI
 {
@@ -23,6 +24,9 @@ namespace CK.SemesterProject.UI
         [SerializeField, Min(0f)] private float _teamFadeInSeconds = 1f;
         [SerializeField, Min(0f)] private float _teamHoldSeconds = 1.5f;
         [SerializeField, Min(0f)] private float _teamFadeOutSeconds = 1f;
+        [Header("Team logo video")]
+        [Tooltip("넣으면 팀 로고 이미지 대신 이 영상을 재생합니다. 영상이 끝나면 Team Fade Out 시간 동안 사라집니다.")]
+        [SerializeField] private VideoClip _teamLogoVideo;
         [Header("Reveal main screen")]
         [Tooltip("마지막 로고가 사라진 뒤 회색 배경만 유지하는 시간")]
         [SerializeField, Min(0f)] private float _introBackgroundHoldSeconds = 1f;
@@ -106,7 +110,10 @@ namespace CK.SemesterProject.UI
             // Let the first rendered frame settle before starting the timed fades.
             yield return null;
             yield return FadeLogo(_schoolLogo, _schoolFadeInSeconds, _schoolHoldSeconds, _schoolFadeOutSeconds);
-            yield return FadeLogo(_teamLogo, _teamFadeInSeconds, _teamHoldSeconds, _teamFadeOutSeconds);
+            if (_teamLogoVideo != null)
+                yield return PlayLogoVideo(_teamLogoVideo, _teamFadeOutSeconds);
+            else
+                yield return FadeLogo(_teamLogo, _teamFadeInSeconds, _teamHoldSeconds, _teamFadeOutSeconds);
             if (_introBackgroundHoldSeconds > 0f)
                 yield return new WaitForSecondsRealtime(_introBackgroundHoldSeconds);
             _background.SetActive(true);
@@ -125,6 +132,15 @@ namespace CK.SemesterProject.UI
             if (hold > 0f) yield return new WaitForSecondsRealtime(hold);
             yield return Fade(logo, 1f, 0f, fadeOut);
             logo.gameObject.SetActive(false);
+        }
+
+        // 로고 영상을 인트로 화면 위에서 끝까지 재생하고, 마지막 프레임을 서서히 지워 인트로 배경으로 돌아간다.
+        private IEnumerator PlayLogoVideo(VideoClip clip, float fadeOut)
+        {
+            var video = new FullScreenVideo(clip, _introPanel.transform, AudioChannel.Sfx, this, Color.clear);
+            yield return video.PlayToEnd();
+            yield return Fade(video.Group, 1f, 0f, fadeOut);
+            video.Dispose();
         }
 
         private static IEnumerator Fade(CanvasGroup group, float from, float to, float seconds)

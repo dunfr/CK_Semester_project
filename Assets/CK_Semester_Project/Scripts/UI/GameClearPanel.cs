@@ -1,10 +1,13 @@
 using System.Collections;
+using System.Collections.Generic;
+using CK.SemesterProject.Audio;
 using CK.SemesterProject.LevelDesign;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UnityEngine.Video;
 
 namespace CK.SemesterProject.UI
 {
@@ -12,6 +15,7 @@ namespace CK.SemesterProject.UI
     // 검은 화면이 걷히기 시작할 때 비네팅·QR·글자 묶음이 오른쪽에서 밀려 들어온다.
     // Esc나 "창 닫기"를 누르면 검은 화면을 거쳐 메인 화면(Press Any Key)으로 돌아간다.
     // 떠 있는 동안 게임 시간을 멈추고 이동·상호작용을 잠근다. 씬에 켜 둔 채 두어도 시작할 때 스스로 숨는다.
+    // 아웃트로 영상을 넣으면 클리어 화면 대신 검은 화면 뒤에 영상을 틀고, 끝나고 정해 둔 시간 뒤 메인 화면으로 간다.
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CanvasGroup))]
     public sealed class GameClearPanel : MonoBehaviour
@@ -31,6 +35,12 @@ namespace CK.SemesterProject.UI
         private float _slideSeconds = 0.5f;
         [SerializeField, Tooltip("비네팅·QR·글자가 출발하는 오른쪽 거리(px). Main의 Black과 같은 500")]
         private float _slideDistance = 500f;
+
+        [Header("아웃트로 영상")]
+        [SerializeField, Tooltip("넣으면 클리어 화면(배경·QR·글자) 대신 이 영상을 재생합니다. 영상 동안 게임 소리는 멈춥니다.")]
+        private VideoClip _outroVideo;
+        [SerializeField, Min(0f), Tooltip("영상이 끝난 뒤 마지막 화면을 보여 주다가 메인 화면으로 가기까지의 시간(초)")]
+        private float _afterOutroSeconds = 5f;
 
         [Header("닫기")]
         [SerializeField, Tooltip("창 닫기(Esc)를 누르면 검은 화면을 거쳐 메인 화면(Press Any Key)으로 돌아갑니다. 끄면 게임으로 돌아갑니다.")]
@@ -60,6 +70,9 @@ namespace CK.SemesterProject.UI
         private float _savedTimeScale = 1f;
         private CursorLockMode _savedCursorLock;
         private bool _savedCursorVisible;
+        private FullScreenVideo _video;
+        // 아웃트로 영상 동안 일시 정지해 둔 게임 소리
+        private readonly List<AudioSource> _pausedSources = new List<AudioSource>();
 
         // 인게임 메뉴는 이 화면이 떠 있는 동안 Esc로 열리지 않는다.
         public static bool IsOpen { get; private set; }
@@ -86,6 +99,7 @@ namespace CK.SemesterProject.UI
         {
             if (_routine != null) StopCoroutine(_routine);
             _routine = null;
+            StopOutro();
             _shown = false;
             IsOpen = false;
             ReleaseHold();
@@ -141,6 +155,11 @@ namespace CK.SemesterProject.UI
         private IEnumerator Appear()
         {
             _group.alpha = 1f;
+            if (_outroVideo != null)
+            {
+                yield return PlayOutro();
+                yield break;
+            }
             if (_body == null || _blackFade == null)
             {
                 // 연출용 오브젝트가 없으면 전체를 서서히 보여 준다.
@@ -185,8 +204,58 @@ namespace CK.SemesterProject.UI
             _routine = null;
         }
 
+        // 게임 화면을 검게 덮고 게임 소리를 멈춘 뒤 아웃트로 영상을 끝까지 튼다.
+        // 마지막 화면을 정해 둔 시간 동안 보여 준 다음 메인 화면으로 간다.
+        private IEnumerator PlayOutro()
+        {
+            if (_body != null) _body.alpha = 0f;
+            if (_blackFade != null)
+            {
+                SetBlack(0f);
+                _blackFade.gameObject.SetActive(true);
+                for (float elapsed = 0f; elapsed < _fadeToBlackSeconds;)
+                {
+                    yield return null;
+                    elapsed += Time.unscaledDeltaTime;
+                    SetBlack(Progress(elapsed, _fadeToBlackSeconds));
+                }
+                SetBlack(1f);
+            }
+            // 영상 소리만 들리도록 지금 나는 게임 소리(BGM·환경음 등)를 멈춰 둔다.
+            foreach (AudioSource source in FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
+            {
+                if (!source.isPlaying) continue;
+                source.Pause();
+                _pausedSources.Add(source);
+            }
+            _video = new FullScreenVideo(_outroVideo, transform, AudioChannel.Bgm, this);
+            yield return _video.PlayToEnd();
+            if (_afterOutroSeconds > 0f) yield return new WaitForSecondsRealtime(_afterOutroSeconds);
+            _routine = null;
+            if (_leaving) yield break;
+            _leaving = true;
+            _group.interactable = false;
+            if (SceneFadeTransition.ReturnToMain(_mainSceneName, _toMainFadeOutSeconds, _toMainFadeInSeconds)) yield break;
+            // 메인 씬을 열 수 없으면 게임으로 돌아간다.
+            _leaving = false;
+            _returnToMain = false;
+            Close();
+        }
+
+        private void StopOutro()
+        {
+            _video?.Dispose();
+            _video = null;
+            // 메인으로 가는 중이면 씬과 함께 사라질 소리라 다시 틀지 않는다.
+            if (!_leaving)
+                foreach (AudioSource source in _pausedSources)
+                    if (source != null) source.UnPause();
+            _pausedSources.Clear();
+        }
+
         private IEnumerator Disappear()
         {
+            StopOutro();
             float from = _group.alpha;
             for (float elapsed = 0f; elapsed < _fadeOutSeconds;)
             {
