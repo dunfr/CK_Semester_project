@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using Unity.Collections;
+using Unity.Jobs;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
@@ -121,18 +123,17 @@ namespace CK.SemesterProject.Rendering
             public bool want;
             public int priority;
             public float visibleUntil;
+            public int firstRay = -1;   // 이번 프레임에 이 칸으로 쏜 광선이 _cellRays 의 몇 번부터인가. 안 쐈으면 -1.
+            public Vector3 seenPoint;   // 지난번에 보였던 점. 아무 점이나 찍기 전에 먼저 다시 확인한다.
+            public bool hasSeenPoint;
             public float lastWanted;
+            public bool shadow;         // 켜진 조명과 그 빛을 받는 곳 사이에 있다(이번 프레임).
             public Bounds bounds;
+            public Vector3 min;         // bounds.min, bounds.max. 매 프레임 많이 비교하므로 따로 둔다.
+            public Vector3 max;
             public readonly List<Renderer> renderers = new List<Renderer>();
             public readonly List<Vector3> positions = new List<Vector3>();
             public readonly List<Renderer> offRenderers = new List<Renderer>();
-        }
-
-        private struct LitLamp
-        {
-            public Vector3 position;
-            public float rangeSqr;
-            public Bounds hull;     // 조명과, 그 빛을 받는 칸들을 감싸는 상자. 그림자를 만들 수 있는 벽은 전부 이 안에 있다.
         }
 
         private sealed class Lamp
@@ -147,6 +148,22 @@ namespace CK.SemesterProject.Rendering
             public readonly Vector3[] points = new Vector3[8];
             public readonly float[] pointTimes = { -100f, -100f, -100f, -100f, -100f, -100f, -100f, -100f };
             public int pointCursor;
+            public int recheck = -1;    // 이번 프레임에 다시 확인하는 점(points 의 번호). 없으면 -1.
+            public int recheckFrom;     // 다시 확인할 점을 찾기 시작하는 번호. 안 보이게 되면 다음 점으로 넘어간다.
+            // 빛 범위에 걸치는 칸. 조명도 칸도 거의 움직이지 않으므로, 위치나 범위가 바뀐 조명만 다시 만든다.
+            public readonly List<Cell> reach = new List<Cell>();
+            public Vector3 reachPosition;
+            public float reachRange = -1f;
+            public int rayFrame = -1;   // 마지막으로 광선이 필요했던 프레임. 바로 다음 프레임에도 필요할 것으로 보고 묶음에 미리 넣는다.
+            public int firstProbe = -1; // 이번 프레임에 미리 쏜 것이 _lampProbes 의 몇 번부터인가. 안 쐈으면 -1.
+        }
+
+        // 조명이 비추는 점 하나가 카메라에서 보이는지 묶음으로 확인하는 광선 두 개.
+        private struct LampProbe
+        {
+            public Vector3 target;
+            public int cameraRay;       // 카메라 → 점
+            public int lampRay;         // 조명 → 점
         }
 
         // 닫혀 있는 동안 시야를 막는 문.
@@ -168,6 +185,7 @@ namespace CK.SemesterProject.Rendering
             public readonly List<Renderer> offRenderers = new List<Renderer>();
             public bool hidden;
             public float visibleUntil;
+            public int firstRay = -1;   // 이번 프레임에 이 몹으로 쏜 광선이 _mobRays 의 몇 번부터인가. 안 쐈으면 -1.
             public float walk = -2f;
         }
 
@@ -175,8 +193,6 @@ namespace CK.SemesterProject.Rendering
         private readonly List<Cell> _cells = new List<Cell>();
         private readonly Dictionary<long, Cell> _cellByKey = new Dictionary<long, Cell>();
         private readonly List<Lamp> _lamps = new List<Lamp>();
-        private readonly List<LitLamp> _lit = new List<LitLamp>();
-        private readonly List<Cell> _receivers = new List<Cell>();
         private Transform _gate;
         private Bounds _gateBounds;
         private float _gateLimitX = float.NegativeInfinity;
@@ -222,6 +238,94 @@ namespace CK.SemesterProject.Rendering
         private Door _hallDoor;
         public int lampRaysLastFrame;
         private System.Random _random = new System.Random(1234);
+
+        // 보이는지 판단하는 광선은 프레임마다 수백 개다. 하나씩 쏘면 메인 스레드가 오래 걸리므로, 이번 프레임에 필요한 것을
+        // 모아 작업 스레드에서 한꺼번에 쏘고 같은 프레임 안에서 결과를 쓴다(판단이 늦어지지 않는다).
+        private sealed class RayBatch
+        {
+            private NativeArray<RaycastCommand> _commands;
+            private NativeArray<RaycastHit> _hits;
+            private JobHandle _job;
+            private int _count;
+
+            public void Clear()
+            {
+                _count = 0;
+            }
+
+            public int Add(Vector3 origin, Vector3 direction, float distance, int mask)
+            {
+                if (_count == _commands.Length)
+                {
+                    int size = Mathf.Max(512, _count * 2);
+                    var commands = new NativeArray<RaycastCommand>(size, Allocator.Persistent);
+                    if (_commands.IsCreated)
+                    {
+                        NativeArray<RaycastCommand>.Copy(_commands, commands, _count);
+                    }
+                    Release();
+                    _commands = commands;
+                    _hits = new NativeArray<RaycastHit>(size, Allocator.Persistent);
+                }
+                _commands[_count] = new RaycastCommand(origin, direction,
+                    new QueryParameters(mask, false, QueryTriggerInteraction.Ignore, Physics.queriesHitBackfaces), distance);
+                return _count++;
+            }
+
+            public void Cast()
+            {
+                if (_count > 0)
+                {
+                    _job = RaycastCommand.ScheduleBatch(_commands.GetSubArray(0, _count), _hits.GetSubArray(0, _count), 16);
+                    JobHandle.ScheduleBatchedJobs();
+                }
+            }
+
+            public void Wait()
+            {
+                _job.Complete();
+            }
+
+            public RaycastHit Hit(int index)
+            {
+                return _hits[index];
+            }
+
+            public RaycastCommand Command(int index)
+            {
+                return _commands[index];
+            }
+
+            public void Release()
+            {
+                _job.Complete();
+                if (_commands.IsCreated)
+                {
+                    _commands.Dispose();
+                    _hits.Dispose();
+                    // 해제해도 길이는 그대로 남으므로 비워 둔다(다시 켰을 때 해제된 배열에 쓰지 않게).
+                    _commands = default;
+                    _hits = default;
+                }
+            }
+        }
+
+        private const int RayClear = -1;    // 쏘지 않아도 안 막힌 것이 확실한 광선
+        private const int RayBlocked = -2;  // 쏘지 않아도 막힌 것이 확실한 광선(닫힌 문)
+        private const int RayPair = 1 << 30; // 플레이어를 지나느라 둘로 나눠 쏜 광선. 바로 다음 번호가 나머지 절반이다.
+        private const int MobRays = 3;
+        private readonly RayBatch _cellBatch = new RayBatch();
+        private readonly RayBatch _lampBatch = new RayBatch();  // 조명과 몹
+        private readonly List<int> _cellRays = new List<int>();
+        private readonly List<Vector3> _cellTargets = new List<Vector3>();
+        private readonly List<int> _mobRays = new List<int>();
+        private readonly List<LampProbe> _lampProbes = new List<LampProbe>();
+        private Collider _playerCollider;
+        private Bounds _playerBounds;
+        // 맞은 콜라이더가 배경인지는 부모를 거슬러 올라가야 알 수 있어서 기억해 둔다. 부모가 바뀔 수 있으므로 1초마다 비운다.
+        private readonly Dictionary<EntityId, bool> _isBackground = new Dictionary<EntityId, bool>();
+        private float _nextBackgroundClear;
+
         private readonly List<Mob> _mobs = new List<Mob>();
         private readonly Plane[] _planes = new Plane[6];
         private NavMeshPath _path;
@@ -279,6 +383,8 @@ namespace CK.SemesterProject.Rendering
             LampShadowCache.SetZoneActive(false);
             SceneManager.sceneLoaded -= OnSceneLoaded;
             RestoreAll();
+            _cellBatch.Release();
+            _lampBatch.Release();
             ResumeOtherLightCullers();
             if (Instance == this)
             {
@@ -350,6 +456,11 @@ namespace CK.SemesterProject.Rendering
                 cell.bounds.Encapsulate(bounds);
                 cell.renderers.Add(renderer);
                 cell.positions.Add(renderer.transform.position);
+            }
+            foreach (Cell cell in _cells)
+            {
+                cell.min = cell.bounds.min;
+                cell.max = cell.bounds.max;
             }
             foreach (Light light in FindObjectsByType<Light>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
             {
@@ -452,7 +563,6 @@ namespace CK.SemesterProject.Rendering
                 SetLamp(lamp, true);
             }
             _cells.Clear();
-            _receivers.Clear();
             _cellByKey.Clear();
             _lamps.Clear();
             _regionOn[0] = _regionOn[1] = _regionOn[2] = true;
@@ -555,13 +665,30 @@ namespace CK.SemesterProject.Rendering
             float warmSqr = warmRadius * warmRadius;
             float viewSqr = view * view;
             float omniSqr = omniRadius * omniRadius;
-            int rays = 0;
-            _receivers.Clear();
+            _cellBatch.Clear();
+            _lampBatch.Clear();
+            _cellRays.Clear();
+            _cellTargets.Clear();
+            if (_playerCollider == null && _player != null)
+            {
+                _playerCollider = _player.GetComponent<Collider>();
+            }
+            if (_playerCollider != null)
+            {
+                _playerBounds = _playerCollider.bounds;
+            }
+            if (now >= _nextBackgroundClear)
+            {
+                _nextBackgroundClear = now + 1f;
+                _isBackground.Clear();
+            }
             foreach (Cell cell in _cells)
             {
                 cell.near = false;
                 cell.warm = false;
                 cell.seen = false;
+                cell.shadow = false;
+                cell.firstRay = -1;
                 if (!_regionOn[cell.region])
                 {
                     continue;
@@ -572,28 +699,49 @@ namespace CK.SemesterProject.Rendering
                 cell.near = toPlayerSqr <= nearSqr || cell.bounds.SqrDistance(cameraPosition) <= 4f;
                 cell.warm = toPlayerSqr <= warmSqr;
                 float toCameraSqr = cell.bounds.SqrDistance(cameraPosition);
-                if (!cell.near && hasCamera && (toCameraSqr <= omniSqr || (toCameraSqr <= viewSqr && GeometryUtility.TestPlanesAABB(_planes, cell.bounds))))
+                if (!cell.near && hasCamera && now >= cell.visibleUntil - visibleHold * 0.5f
+                    && (toCameraSqr <= omniSqr || (toCameraSqr <= viewSqr && GeometryUtility.TestPlanesAABB(_planes, cell.bounds))))
                 {
-                    for (int r = 0; r < raysPerCell && now >= cell.visibleUntil - visibleHold * 0.5f; r++)
+                    cell.firstRay = _cellRays.Count;
+                    for (int r = 0; r < raysPerCell; r++)
                     {
-                        rays++;
-                        if (CanSee(cameraPosition, cell.bounds))
-                        {
-                            cell.visibleUntil = now + visibleHold;
-                            break;
-                        }
+                        Vector3 target = r == 0 && cell.hasSeenPoint ? cell.seenPoint : CellTarget(cell.bounds);
+                        _cellTargets.Add(target);
+                        _cellRays.Add(AddCellRay(cameraPosition, cell.bounds, target));
+                    }
+                }
+            }
+            raysLastFrame = _cellRays.Count;
+            // 칸으로 쏜 광선이 도는 동안 조명과 몹으로 쏠 광선을 준비한다.
+            _cellBatch.Cast();
+            AddLampProbes(cameraPosition, hasCamera, now);
+            bool mobTick = now >= _nextTick; // 몹은 길 계산이 들어가므로 매 프레임 하지 않는다.
+            if (mobTick)
+            {
+                AddMobRays(cameraPosition, hasCamera);
+            }
+            _lampBatch.Cast();
+            _cellBatch.Wait();
+            foreach (Cell cell in _cells)
+            {
+                if (!_regionOn[cell.region])
+                {
+                    continue;
+                }
+                for (int r = 0; cell.firstRay >= 0 && r < raysPerCell; r++)
+                {
+                    if (!IsRayBlocked(_cellBatch, _cellRays[cell.firstRay + r]))
+                    {
+                        cell.visibleUntil = now + visibleHold;
+                        cell.seenPoint = _cellTargets[cell.firstRay + r];
+                        cell.hasSeenPoint = true;
+                        break;
                     }
                 }
                 cell.seen = now < cell.visibleUntil;
-                if (cell.near || cell.seen)
-                {
-                    _receivers.Add(cell);
-                }
             }
-            raysLastFrame = rays;
 
             // 2) 조명: 빛이 닿는 범위가 주변 칸이나 (화면에 걸치면서) 보이는 칸에 닿을 때만 켠다.
-            _lit.Clear();
             int lit = 0;
             int lightBudget = Mathf.Max(lightsOnPerFrame, 1);
             int zone = fixedZoneRules ? PlayerZone(playerPosition) : ZoneNone;
@@ -623,6 +771,7 @@ namespace CK.SemesterProject.Rendering
                     FindDoorLamp();
                 }
             }
+            _lampBatch.Wait();
             foreach (Lamp lamp in _lamps)
             {
                 if (lamp.light == null)
@@ -634,18 +783,17 @@ namespace CK.SemesterProject.Rendering
                 float rangeSqr = range * range;
                 // 엘리베이터 조명처럼 움직이는 조명이 있으므로 구역은 지금 위치로 다시 정한다.
                 lamp.region = Classify(position);
-                var hull = new Bounds(position, Vector3.zero);
+                UpdateReach(lamp, position, range);
+                // 조명과, 그 빛을 받는 칸들을 감싸는 상자. 그림자를 만들 수 있는 벽은 전부 이 안에 있다.
+                Vector3 hullMin = position;
+                Vector3 hullMax = position;
                 // 지점 표: 지정된 지점에 도착한 순서대로 묶음 단위로 켜고 끈다(전투 구역 조명은 제외).
                 // 지점 표에서 꺼진 조명이라도, 그 빛이 카메라에 닿으면 켠다(아래의 가시 판별로 넘긴다).
-                bool stageFall = false;
-                if (useStages && position.x <= battleMinX)
+                bool useStage = useStages && position.x <= battleMinX;
+                bool stageWant = useStage && StageWants(stage, position, range, playerPosition, lamp == _doorLamp);
+                bool stageFall = useStage && !stageWant && stageVisibleLamps && StageAllowsVisible(stage, position, range, playerPosition);
+                if (useStage && !stageFall)
                 {
-                    bool stageWant = StageWants(stage, position, range, playerPosition, lamp == _doorLamp);
-                    stageFall = !stageWant && stageVisibleLamps && StageAllowsVisible(stage, position, range, playerPosition);
-                }
-                if (useStages && position.x <= battleMinX && !stageFall)
-                {
-                    bool stageWant = StageWants(stage, position, range, playerPosition, lamp == _doorLamp);
                     if (stageWant && !lamp.on && (position - playerPosition).sqrMagnitude > rangeSqr)
                     {
                         if (stageBudget > 0)
@@ -660,12 +808,14 @@ namespace CK.SemesterProject.Rendering
                     SetLamp(lamp, stageWant);
                     if (lamp.on && lamp.light.isActiveAndEnabled)
                     {
-                        hull = new Bounds(position, Vector3.one * range);
+                        hullMin = position - Vector3.one * (range * 0.5f);
+                        hullMax = position + Vector3.one * (range * 0.5f);
                         if ((position - playerPosition).sqrMagnitude <= 4f * rangeSqr)
                         {
-                            hull.Encapsulate(playerPosition);
+                            hullMin = Vector3.Min(hullMin, playerPosition);
+                            hullMax = Vector3.Max(hullMax, playerPosition);
                         }
-                        _lit.Add(new LitLamp { position = position, rangeSqr = rangeSqr, hull = hull });
+                        MarkShadowCells(lamp, hullMin, hullMax);
                         lit++;
                     }
                     continue;
@@ -678,7 +828,8 @@ namespace CK.SemesterProject.Rendering
                 {
                     want = true;
                     urgent = true;
-                    hull.Encapsulate(playerPosition);
+                    hullMin = Vector3.Min(hullMin, playerPosition);
+                    hullMax = Vector3.Max(hullMax, playerPosition);
                 }
                 if (!stageFall && hallWarm && position.y < upperMinY && LampZone(position) == ZoneHall)
                 {
@@ -702,13 +853,13 @@ namespace CK.SemesterProject.Rendering
                         urgent = true;
                     }
                     bool candidate = false;
-                    for (int i = 0; i < _receivers.Count; i++)
+                    foreach (Cell cell in lamp.reach)
                     {
-                        Cell cell = _receivers[i];
-                        if ((cell.near || inView || closeToCamera) && cell.bounds.SqrDistance(position) <= rangeSqr)
+                        if (cell.near || (cell.seen && (inView || closeToCamera)))
                         {
                             candidate = true;
-                            hull.Encapsulate(cell.bounds);
+                            hullMin = Vector3.Min(hullMin, cell.min);
+                            hullMax = Vector3.Max(hullMax, cell.max);
                         }
                     }
                     // 칸은 10 m 단위라 거칠다. 이 조명이 비추는 공간이 카메라에서 실제로 보일 때만 켠다
@@ -722,10 +873,20 @@ namespace CK.SemesterProject.Rendering
                         else
                         {
                             // 매 프레임 몇 개씩 확인해서 "보이는 점"을 모아 둔다. 카메라를 돌리면 모아 둔 점으로 바로 판단한다.
+                            lamp.rayFrame = Time.frameCount;
                             for (int r = 0; r < raysPerLamp; r++)
                             {
                                 lampRays++;
-                                if (CanSeeLamp(cameraPosition, position, range, r == 0, out Vector3 seenPoint))
+                                bool visible = CanSeeLamp(lamp, r, cameraPosition, position, range, out Vector3 seenPoint);
+                                if (r == 1 && lamp.recheck >= 0)
+                                {
+                                    lamp.recheckFrom = visible ? lamp.recheck : lamp.recheck + 1;
+                                    if (visible)
+                                    {
+                                        lamp.pointTimes[lamp.recheck] = now;
+                                    }
+                                }
+                                else if (visible)
                                 {
                                     lamp.points[lamp.pointCursor] = seenPoint;
                                     lamp.pointTimes[lamp.pointCursor] = now;
@@ -765,7 +926,7 @@ namespace CK.SemesterProject.Rendering
                 SetLamp(lamp, want);
                 if (lamp.on && lamp.light.isActiveAndEnabled)
                 {
-                    _lit.Add(new LitLamp { position = position, rangeSqr = rangeSqr, hull = hull });
+                    MarkShadowCells(lamp, hullMin, hullMax);
                     lit++;
                     if (stageFall)
                     {
@@ -790,10 +951,9 @@ namespace CK.SemesterProject.Rendering
                     want = cell.warm || cell.near || cell.seen;
                     cell.priority = cell.near ? 0 : cell.seen ? 1 : 2;
                     // 조명과 빛을 받는 곳 사이의 벽은 안 보여도 켠다. 꺼 버리면 그 벽이 만들던 그림자가 사라진다.
-                    for (int i = 0; !want && i < _lit.Count; i++)
+                    if (!want)
                     {
-                        LitLamp lamp = _lit[i];
-                        want = cell.bounds.Intersects(lamp.hull) && cell.bounds.SqrDistance(lamp.position) <= lamp.rangeSqr;
+                        want = cell.shadow;
                         cell.priority = 3;
                     }
                     if (want)
@@ -845,8 +1005,7 @@ namespace CK.SemesterProject.Rendering
             }
             cellsOn = on;
 
-            // 몹은 길 계산이 들어가므로 조금씩 나눠서 판단한다.
-            if (now < _nextTick)
+            if (!mobTick)
             {
                 return;
             }
@@ -868,47 +1027,177 @@ namespace CK.SemesterProject.Rendering
             }
             foreach (Mob mob in _mobs)
             {
-                UpdateMob(mob, playerPosition, cameraPosition, camera != null);
+                UpdateMob(mob, playerPosition);
             }
         }
 
-        // 카메라에서 이 상자 안의 아무 점까지, 상자에 들어서기 전에 배경(벽)에 막히지 않는 선이 있는가.
-        private bool CanSee(Vector3 from, Bounds bounds)
+        private void UpdateReach(Lamp lamp, Vector3 position, float range)
+        {
+            if (lamp.reachRange == range && lamp.reachPosition.Equals(position))
+            {
+                return;
+            }
+            lamp.reachRange = range;
+            lamp.reachPosition = position;
+            lamp.reach.Clear();
+            foreach (Cell cell in _cells)
+            {
+                if (cell.bounds.SqrDistance(position) <= range * range)
+                {
+                    lamp.reach.Add(cell);
+                }
+            }
+        }
+
+        // 켜진 조명과 그 빛을 받는 곳을 감싸는 상자에 걸치는 칸을 표시한다.
+        private static void MarkShadowCells(Lamp lamp, Vector3 hullMin, Vector3 hullMax)
+        {
+            foreach (Cell cell in lamp.reach)
+            {
+                if (cell.min.x <= hullMax.x && cell.max.x >= hullMin.x
+                    && cell.min.y <= hullMax.y && cell.max.y >= hullMin.y
+                    && cell.min.z <= hullMax.z && cell.max.z >= hullMin.z)
+                {
+                    cell.shadow = true;
+                }
+            }
+        }
+
+        // ---------------------------------------------------------------- 보이는지 판단하는 광선
+
+        // 상자 안의 아무 점.
+        private Vector3 CellTarget(Bounds bounds)
         {
             Vector3 size = bounds.size * 0.9f;
-            Vector3 target = bounds.center + new Vector3(
+            return bounds.center + new Vector3(
                 ((float)_random.NextDouble() - 0.5f) * size.x,
                 ((float)_random.NextDouble() - 0.5f) * size.y,
                 ((float)_random.NextDouble() - 0.5f) * size.z);
+        }
+
+        // 카메라에서 이 점까지, 상자에 들어서기 전에 배경(벽)에 막히는지 보는 광선을 묶음에 넣는다.
+        private int AddCellRay(Vector3 from, Bounds bounds, Vector3 target)
+        {
             Vector3 offset = target - from;
             float distance = offset.magnitude;
             if (distance < 0.01f)
             {
-                return true;
+                return RayClear;
             }
             var ray = new Ray(from, offset / distance);
             if (!bounds.IntersectRay(ray, out float enter) || enter <= 0.05f)
             {
-                return true;
+                return RayClear;
             }
-            return !Blocked(ray, enter);
+            return AddRay(_cellBatch, ray, enter);
+        }
+
+        // 지난 프레임에 광선이 필요했던 조명은 이번에도 필요할 것으로 보고 묶음에 미리 넣는다.
+        // 빠진 조명은 그 자리에서 바로 쏘고(CanSeeLamp), 필요 없어진 결과는 버린다.
+        private void AddLampProbes(Vector3 from, bool hasCamera, float now)
+        {
+            _lampProbes.Clear();
+            foreach (Lamp lamp in _lamps)
+            {
+                lamp.firstProbe = -1;
+                lamp.recheck = -1;
+                if (!hasCamera || lamp.light == null || lamp.rayFrame != Time.frameCount - 1)
+                {
+                    continue;
+                }
+                lamp.firstProbe = _lampProbes.Count;
+                Vector3 position = lamp.light.transform.position;
+                float range = lamp.light.range;
+                lamp.recheck = PointToRecheck(lamp, now);
+                for (int r = 0; r < raysPerLamp; r++)
+                {
+                    Vector3 target = r == 1 && lamp.recheck >= 0 ? lamp.points[lamp.recheck] : LampTarget(position, range, r == 0);
+                    var probe = new LampProbe { target = target, cameraRay = RayClear, lampRay = RayClear };
+                    Vector3 offset = probe.target - from;
+                    float distance = offset.magnitude;
+                    if (distance >= 0.2f)
+                    {
+                        probe.cameraRay = AddRay(_lampBatch, new Ray(from, offset / distance), distance - 0.1f);
+                        Vector3 fromLamp = probe.target - position;
+                        float lampDistance = fromLamp.magnitude;
+                        if (r > 0 && lampDistance >= 0.2f && probe.cameraRay != RayBlocked)
+                        {
+                            probe.lampRay = AddRay(_lampBatch, new Ray(position, fromLamp / lampDistance), lampDistance - 0.1f);
+                        }
+                    }
+                    _lampProbes.Add(probe);
+                }
+            }
+        }
+
+        // 최근에 보였던 점 하나를 매 프레임 다시 확인한다. 아무 점이나 찍기만 하면 아주 조금 보이는 조명은 한동안 못 찾을 때가 있어서,
+        // 가만히 서 있어도 가끔 꺼졌다 켜진다.
+        private int PointToRecheck(Lamp lamp, float now)
+        {
+            for (int i = 0; i < lamp.points.Length; i++)
+            {
+                int index = (lamp.recheckFrom + i) % lamp.points.Length;
+                if (now - lamp.pointTimes[index] < visibleHold)
+                {
+                    return index;
+                }
+            }
+            return -1;
+        }
+
+        private void AddMobRays(Vector3 from, bool hasCamera)
+        {
+            _mobRays.Clear();
+            foreach (Mob mob in _mobs)
+            {
+                mob.firstRay = -1;
+                if (!hasCamera || mob.transform == null || !mob.transform.gameObject.activeInHierarchy)
+                {
+                    continue;
+                }
+                Vector3 position = mob.transform.position;
+                if (!_regionOn[Classify(position)] || Vector3.Distance(position, from) > mobVisibleFar)
+                {
+                    continue;
+                }
+                mob.firstRay = _mobRays.Count;
+                for (int i = 0; i < MobRays; i++)
+                {
+                    Vector3 point = position + Vector3.up * (i == 0 ? 1.2f : i == 1 ? 1.75f : 0.25f);
+                    float toCamera = Vector3.Distance(point, from);
+                    _mobRays.Add(toCamera < 0.5f ? RayClear : AddRay(_lampBatch, new Ray(from, (point - from) / toCamera), toCamera - 0.3f));
+                }
+            }
+        }
+
+        // 조명이 비추는 공간의 한 점: 조명 자신(center), 아니면 그 아래나 범위 안의 아무 점.
+        private Vector3 LampTarget(Vector3 lampPosition, float range, bool center)
+        {
+            if (center)
+            {
+                return lampPosition;
+            }
+            float angle = (float)_random.NextDouble() * Mathf.PI * 2f;
+            float radius = Mathf.Sqrt((float)_random.NextDouble()) * range * 0.85f;
+            float down = (float)_random.NextDouble() * Mathf.Min(range * 0.5f, 7f);
+            if (_random.Next(3) == 0)
+            {
+                down = -down;
+            }
+            return lampPosition + new Vector3(Mathf.Cos(angle) * radius, -down, Mathf.Sin(angle) * radius);
         }
 
         // 조명이 비추는 공간(조명 자신, 그 아래, 범위 안의 아무 점) 중 카메라에서 보이는 점이 있는가.
-        private bool CanSeeLamp(Vector3 from, Vector3 lampPosition, float range, bool center, out Vector3 target)
+        private bool CanSeeLamp(Lamp lamp, int index, Vector3 from, Vector3 lampPosition, float range, out Vector3 target)
         {
-            target = lampPosition;
-            if (!center)
+            if (lamp.firstProbe >= 0)
             {
-                float angle = (float)_random.NextDouble() * Mathf.PI * 2f;
-                float radius = Mathf.Sqrt((float)_random.NextDouble()) * range * 0.85f;
-                float down = (float)_random.NextDouble() * Mathf.Min(range * 0.5f, 7f);
-                if (_random.Next(3) == 0)
-                {
-                    down = -down;
-                }
-                target += new Vector3(Mathf.Cos(angle) * radius, -down, Mathf.Sin(angle) * radius);
+                LampProbe probe = _lampProbes[lamp.firstProbe + index];
+                target = probe.target;
+                return !IsRayBlocked(_lampBatch, probe.cameraRay) && !IsRayBlocked(_lampBatch, probe.lampRay);
             }
+            bool center = index == 0;
+            target = LampTarget(lampPosition, range, center);
             Vector3 offset = target - from;
             float distance = offset.magnitude;
             if (distance < 0.2f)
@@ -929,7 +1218,63 @@ namespace CK.SemesterProject.Rendering
             return lampDistance < 0.2f || !Blocked(new Ray(lampPosition, fromLamp / lampDistance), lampDistance - 0.1f);
         }
 
+        // 광선을 묶음에 넣고 번호를 돌려준다. 닫힌 문에 막히는 것은 쏘지 않는다.
+        private int AddRay(RayBatch batch, Ray ray, float distance)
+        {
+            if (BlockedByDoor(ray, distance))
+            {
+                return RayBlocked;
+            }
+            // 카메라 바로 앞에는 늘 플레이어가 있고, 플레이어는 가린 것으로 치지 않는다. 맞은 뒤에 다시 쏘지 않도록
+            // 플레이어에 닿기 전과 그 뒤로 나눠서 같이 쏜다.
+            if (_playerCollider != null && _playerBounds.IntersectRay(ray) && _playerCollider.Raycast(ray, out RaycastHit hit, distance))
+            {
+                int first = batch.Add(ray.origin, ray.direction, hit.distance, _rayMask);
+                float advance = hit.distance + 0.05f;
+                if (distance <= advance)
+                {
+                    return first;
+                }
+                batch.Add(ray.origin + ray.direction * advance, ray.direction, distance - advance, _rayMask);
+                return first | RayPair;
+            }
+            return batch.Add(ray.origin, ray.direction, distance, _rayMask);
+        }
+
+        // AddRay 가 돌려준 번호의 광선이 배경에 막혔는가.
+        private bool IsRayBlocked(RayBatch batch, int index)
+        {
+            if (index < 0)
+            {
+                return index == RayBlocked;
+            }
+            if ((index & RayPair) != 0)
+            {
+                index &= ~RayPair;
+                return IsRayBlocked(batch, index) || IsRayBlocked(batch, index + 1);
+            }
+            RaycastHit hit = batch.Hit(index);
+            if (hit.colliderEntityId == EntityId.None)
+            {
+                return false;
+            }
+            if (IsBackground(hit))
+            {
+                return true;
+            }
+            // 소품에 맞았으면 그 뒤는 하나씩 이어서 본다.
+            RaycastCommand command = batch.Command(index);
+            float advance = hit.distance + 0.05f;
+            return command.distance > advance
+                && BlockedByBackground(new Ray(command.from + command.direction * advance, command.direction), command.distance - advance, 1);
+        }
+
         private bool Blocked(Ray ray, float distance)
+        {
+            return BlockedByDoor(ray, distance) || BlockedByBackground(ray, distance, 0);
+        }
+
+        private bool BlockedByDoor(Ray ray, float distance)
         {
             for (int i = 0; i < _closedDoors.Count; i++)
             {
@@ -938,15 +1283,20 @@ namespace CK.SemesterProject.Rendering
                     return true;
                 }
             }
-            // 플레이어·몹·소품에 맞은 것은 가린 것으로 치지 않는다. 배경(벽, 바닥, 문)만 가린다.
-            // 소품에 맞았으면 거기서 끝내지 않고 그 뒤로 계속 본다(안 그러면 소품 뒤의 벽을 못 보고 "보인다"고 판단한다).
-            for (int step = 0; step < 8; step++)
+            return false;
+        }
+
+        // 플레이어·몹·소품에 맞은 것은 가린 것으로 치지 않는다. 배경(벽, 바닥, 문)만 가린다.
+        // 소품에 맞았으면 거기서 끝내지 않고 그 뒤로 계속 본다(안 그러면 소품 뒤의 벽을 못 보고 "보인다"고 판단한다).
+        private bool BlockedByBackground(Ray ray, float distance, int firstStep)
+        {
+            for (int step = firstStep; step < 8; step++)
             {
                 if (!Physics.Raycast(ray, out RaycastHit hit, distance, _rayMask, QueryTriggerInteraction.Ignore))
                 {
                     return false;
                 }
-                if (_backgroundRoot == null || hit.collider.transform.IsChildOf(_backgroundRoot))
+                if (IsBackground(hit))
                 {
                     return true;
                 }
@@ -960,6 +1310,17 @@ namespace CK.SemesterProject.Rendering
             }
             // 소품이 너무 많이 겹쳐 있으면 안 보이는 것으로 친다.
             return true;
+        }
+
+        private bool IsBackground(RaycastHit hit)
+        {
+            EntityId id = hit.colliderEntityId;
+            if (!_isBackground.TryGetValue(id, out bool background))
+            {
+                background = _backgroundRoot == null || hit.collider.transform.IsChildOf(_backgroundRoot);
+                _isBackground.Add(id, background);
+            }
+            return background;
         }
 
         // ---------------------------------------------------------------- 아래층 고정 구역 표
@@ -1469,7 +1830,7 @@ namespace CK.SemesterProject.Rendering
             lamp.offByMe = false;
         }
 
-        private void UpdateMob(Mob mob, Vector3 playerPosition, Vector3 cameraPosition, bool hasCamera)
+        private void UpdateMob(Mob mob, Vector3 playerPosition)
         {
             if (mob.transform == null)
             {
@@ -1494,17 +1855,12 @@ namespace CK.SemesterProject.Rendering
                 bool near = straight <= mobAlwaysNear;
                 // 카메라 방향과 상관없이, 가려지지 않았으면 보이는 것이다(머리·가슴·발 중 하나라도).
                 float now = Time.unscaledTime;
-                if (hasCamera && Vector3.Distance(position, cameraPosition) <= mobVisibleFar)
+                for (int i = 0; mob.firstRay >= 0 && i < MobRays; i++)
                 {
-                    for (int i = 0; i < 3; i++)
+                    if (!IsRayBlocked(_lampBatch, _mobRays[mob.firstRay + i]))
                     {
-                        Vector3 point = position + Vector3.up * (i == 0 ? 1.2f : i == 1 ? 1.75f : 0.25f);
-                        float toCamera = Vector3.Distance(point, cameraPosition);
-                        if (toCamera < 0.5f || !Blocked(new Ray(cameraPosition, (point - cameraPosition) / toCamera), toCamera - 0.3f))
-                        {
-                            mob.visibleUntil = now + 2f;
-                            break;
-                        }
+                        mob.visibleUntil = now + 2f;
+                        break;
                     }
                 }
                 bool visible = now < mob.visibleUntil;

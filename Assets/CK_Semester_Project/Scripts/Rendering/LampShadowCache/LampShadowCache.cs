@@ -448,7 +448,18 @@ namespace CK.SemesterProject.Rendering
                 && light.type == LightType.Point
                 && light.shadows != LightShadows.None
                 && light.shadowStrength > 0f
-                && light.lightmapBakeType == LightmapBakeType.Realtime;
+                && IsRealtime(light);
+        }
+
+        private static bool IsRealtime(Light light)
+        {
+#if UNITY_EDITOR
+            return light.lightmapBakeType == LightmapBakeType.Realtime;
+#else
+            // Light.lightmapBakeType 은 에디터에만 있다. 빌드에서는 구운 결과를 보고 판단한다.
+            LightBakingOutput baked = light.bakingOutput;
+            return !baked.isBaked || baked.lightmapBakeType == LightmapBakeType.Realtime;
+#endif
         }
 
         private RenderTexture CreateAtlas(string atlasName, int height)

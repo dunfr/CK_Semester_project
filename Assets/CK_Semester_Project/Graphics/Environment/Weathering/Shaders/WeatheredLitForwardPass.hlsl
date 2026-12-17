@@ -187,6 +187,98 @@ void InitializeBakedGIData(Varyings input, inout InputData inputData)
 }
 
 ///////////////////////////////////////////////////////////////////////////////
+//                  조명 계산 (Semester)                                      //
+///////////////////////////////////////////////////////////////////////////////
+
+// URP UniversalFragmentPBR(Lighting.hlsl 17.3)과 결과가 같은 복사본. 순서만 바꿨다.
+// URP 는 화면 타일에 걸친 램프마다 그림자맵부터 16번 읽고, 그다음 거리·각도를 곱한다.
+// 그래서 빛이 안 닿는 램프(범위 밖, 면 뒤쪽, 다른 레이어)도 그림자를 다 읽은 뒤 0을 곱해 버린다. 램프가 많은 홀에서 낭비가 크다.
+// 여기서는 거리·각도를 먼저 보고 0인 램프는 건너뛴다. 원래도 0을 더하던 램프라 화면은 그대로다.
+// URP 를 올릴 때는 원본이 바뀌었는지 함께 확인한다.
+half4 BgFragmentPBR(InputData inputData, SurfaceData surfaceData)
+{
+#if !defined(_ADDITIONAL_LIGHTS) || !USE_CLUSTER_LIGHT_LOOP || defined(LIGHTMAP_ON) || defined(DEBUG_DISPLAY)
+    return UniversalFragmentPBR(inputData, surfaceData);
+#else
+    #if defined(_SPECULARHIGHLIGHTS_OFF)
+    bool specularHighlightsOff = true;
+    #else
+    bool specularHighlightsOff = false;
+    #endif
+
+    BRDFData brdfData;
+    InitializeBRDFData(surfaceData, brdfData);
+    BRDFData brdfDataClearCoat = CreateClearCoatBRDFData(surfaceData, brdfData);
+    half4 shadowMask = CalculateShadowMask(inputData);
+    AmbientOcclusionFactor aoFactor = CreateAmbientOcclusionFactor(inputData, surfaceData);
+    uint meshRenderingLayers = GetMeshRenderingLayer();
+
+    LightingData lightingData = CreateLightingData(inputData, surfaceData);
+    lightingData.giColor = GlobalIllumination(brdfData, brdfDataClearCoat, surfaceData.clearCoatMask,
+                                              inputData.bakedGI, aoFactor.indirectAmbientOcclusion, inputData.positionWS,
+                                              inputData.normalWS, inputData.viewDirectionWS, inputData.normalizedScreenSpaceUV);
+
+    // 주 방향광
+    Light mainLight = GetMainLight();
+    bool mainLit = mainLight.distanceAttenuation * saturate(dot(inputData.normalWS, mainLight.direction)) > 0.0;
+    #ifdef _LIGHT_LAYERS
+    mainLit = mainLit && IsMatchingLightLayer(mainLight.layerMask, meshRenderingLayers);
+    #endif
+    UNITY_BRANCH
+    if (mainLit)
+    {
+        mainLight = GetMainLight(inputData, shadowMask, aoFactor);
+        lightingData.mainLightColor = LightingPhysicallyBased(brdfData, brdfDataClearCoat, mainLight,
+                                                              inputData.normalWS, inputData.viewDirectionWS,
+                                                              surfaceData.clearCoatMask, specularHighlightsOff);
+    }
+
+    #ifdef _LIGHT_LAYERS
+        #define BG_LIGHT_REACHES(light) (IsMatchingLightLayer(light.layerMask, meshRenderingLayers) \
+            && light.distanceAttenuation * saturate(dot(inputData.normalWS, light.direction)) > 0.0)
+    #else
+        #define BG_LIGHT_REACHES(light) (light.distanceAttenuation * saturate(dot(inputData.normalWS, light.direction)) > 0.0)
+    #endif
+
+    // 보조 방향광
+    UNITY_LOOP
+    for (uint dirIndex = 0; dirIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); dirIndex++)
+    {
+        Light light = GetAdditionalPerObjectLight(dirIndex, inputData.positionWS);
+        UNITY_BRANCH
+        if (BG_LIGHT_REACHES(light))
+        {
+            light = GetAdditionalLight(dirIndex, inputData, shadowMask, aoFactor);
+            lightingData.additionalLightsColor += LightingPhysicallyBased(brdfData, brdfDataClearCoat, light,
+                                                                          inputData.normalWS, inputData.viewDirectionWS,
+                                                                          surfaceData.clearCoatMask, specularHighlightsOff);
+        }
+    }
+
+    // 램프
+    LIGHT_LOOP_BEGIN(0)
+        Light light = GetAdditionalPerObjectLight(lightIndex, inputData.positionWS);
+        UNITY_BRANCH
+        if (BG_LIGHT_REACHES(light))
+        {
+            light = GetAdditionalLight(lightIndex, inputData, shadowMask, aoFactor);
+            lightingData.additionalLightsColor += LightingPhysicallyBased(brdfData, brdfDataClearCoat, light,
+                                                                          inputData.normalWS, inputData.viewDirectionWS,
+                                                                          surfaceData.clearCoatMask, specularHighlightsOff);
+        }
+    LIGHT_LOOP_END
+
+    #undef BG_LIGHT_REACHES
+
+    #if REAL_IS_HALF
+    return min(CalculateFinalColor(lightingData, surfaceData.alpha), HALF_MAX);
+    #else
+    return CalculateFinalColor(lightingData, surfaceData.alpha);
+    #endif
+#endif
+}
+
+///////////////////////////////////////////////////////////////////////////////
 //                  Vertex and Fragment functions                            //
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -295,7 +387,7 @@ void LitPassFragment(
 
     InitializeBakedGIData(input, inputData);
 
-    half4 color = UniversalFragmentPBR(inputData, surfaceData);
+    half4 color = BgFragmentPBR(inputData, surfaceData);
     // 동적객체 반사: 바닥은 거울, 벽·천장은 화면 기준 (Semester). 때·데칼이 적용된 뒤의 매끈함을 따른다.
     color.rgb += BgDynamicReflection(input.positionWS, inputData.normalWS, inputData.viewDirectionWS, surfaceData.smoothness, input.positionCS.xy) * surfaceData.occlusion;
     color.rgb = MixFog(color.rgb, inputData.fogCoord);

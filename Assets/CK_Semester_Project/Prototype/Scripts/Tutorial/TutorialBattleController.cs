@@ -701,6 +701,12 @@ namespace CK.SemesterProject.Tutorial
                 {
                     float elapsedSinceDamage = Time.unscaledTime - _lastEnemyDamageTime;
                     _finishDelayRemaining = Mathf.Max(0.45f, _finishMinSeconds, _finishDelaySeconds - elapsedSinceDamage);
+                    // 지속 피해처럼 맞는 순간이 없는 피해로 쓰러졌으면 여기서 사망 모션을 재생하고 다 보여 준 뒤 닫는다.
+                    if (_battleAnimation != null && !_battleAnimation.IsDead
+                        && snapshot.Combatants.Any(unit => unit.InstanceId == "player" && unit.IsDead))
+                    {
+                        _finishDelayRemaining = Mathf.Max(_finishDelayRemaining, _battleAnimation.PlayDeath() + _finishMinSeconds);
+                    }
                 }
                 _finishDelayRemaining = Mathf.Max(0f, _finishDelayRemaining - Time.unscaledDeltaTime);
                 // 쓰러진 적의 퇴장 연출(글리치)이 끝난 뒤에 전투를 닫는다.
@@ -2501,7 +2507,7 @@ namespace CK.SemesterProject.Tutorial
             DisplayRevision++;
         }
 
-        // 공격이 닿은 순간: HP 표시를 실제 값으로 줄이고 플레이어 피격 모션을 재생한다.
+        // 공격이 닿은 순간: HP 표시를 실제 값으로 줄이고 플레이어 피격 모션을 재생한다. 이 공격으로 쓰러지면 사망 모션을 재생한다.
         private void LandMonsterHit()
         {
             if (_hasMonsterHitLanded)
@@ -2511,9 +2517,22 @@ namespace CK.SemesterProject.Tutorial
             _hasMonsterHitLanded = true;
             _monsterHitElapsed = _elapsed;
             ShowPlayerDamageLabel();
-            _monsterHitTailSeconds = _battleAnimation != null ? _battleAnimation.PlayHit() : 0f;
+            _monsterHitTailSeconds = PlayPlayerHitMotion();
             DisplayRevision++;
             RefreshUI();
+        }
+
+        // 맞은 결과에 맞는 플레이어 모션(사망 또는 피격)을 재생하고 그 길이(초)를 돌려준다.
+        private float PlayPlayerHitMotion()
+        {
+            if (_battleAnimation == null)
+            {
+                return 0f;
+            }
+            BattleActionResult pending = _session != null ? _session.PendingResult : null;
+            bool isDead = pending != null && pending.Changes.Any(change => change.After.InstanceId == "player" && change.After.IsDead);
+            float deathSeconds = isDead ? _battleAnimation.PlayDeath() : 0f;
+            return deathSeconds > 0f ? deathSeconds : _battleAnimation.PlayHit();
         }
 
         // 몬스터 공격이 닿은 순간 플레이어 캐릭터가 맞은 자리에 피해 숫자를 띄운다.
