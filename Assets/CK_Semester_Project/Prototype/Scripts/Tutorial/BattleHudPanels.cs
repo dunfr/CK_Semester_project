@@ -467,7 +467,10 @@ namespace CK.SemesterProject.Tutorial
             BattleActionResult pending = _battle.PendingResult;
             bool isAttack = pending != null && !pending.WasSkipped && !pending.IsTurnStartEffect
                 && pending.Request.Kind == BattleActionKind.Skill;
-            if (isAttack && pending.ActionId != _shownActionId)
+            // 몬스터가 방어·대기하거나 행동 불능으로 넘긴 차례도 이름을 띄운다. 안 띄우면 아무것도 안 하고 넘긴 것처럼 보인다.
+            bool isMonsterPass = pending != null && !isAttack && !pending.IsTurnStartEffect && pending.Request.ActorId != "player";
+            bool isShownAction = isAttack || isMonsterPass;
+            if (isShownAction && pending.ActionId != _shownActionId)
             {
                 _shownActionId = pending.ActionId;
                 // 람다가 메서드 첫머리의 pending을 잡으면 클로저가 매 프레임 만들어지므로, 이 블록 안의 지역 변수만 잡게 한다.
@@ -480,14 +483,16 @@ namespace CK.SemesterProject.Tutorial
                 {
                     skill = _battle.Skills.FirstOrDefault(item => item.Id == request.SkillId) ?? skill;
                 }
-                if (skill != null)
+                string actionName = !isMonsterPass ? skill?.DisplayName
+                    : pending.WasSkipped ? "행동 불능" : request.Kind == BattleActionKind.Defend ? "방어" : "대기";
+                if (actionName != null)
                 {
                     PrototypeHudPresenter.SetActiveIfNeeded(_playerSkill, isPlayer);
                     PrototypeHudPresenter.SetActiveIfNeeded(_enemySkill, !isPlayer);
                     TMP_Text label = isPlayer ? _playerSkillName : _enemySkillName;
                     if (label != null)
                     {
-                        label.text = skill.DisplayName;
+                        label.text = actionName;
                     }
                     // 앞 기술의 패널이 남아 있으면 끄고 새로 연다.
                     PrototypeHudPresenter.SetActiveIfNeeded(_skillNamePanel, false);
@@ -496,7 +501,7 @@ namespace CK.SemesterProject.Tutorial
                     _skillNameUntil = UIAnimationTime.Now + _skillNameMinSeconds;
                 }
             }
-            bool isStillActing = isAttack && pending.ActionId == _shownActionId && !isFinished;
+            bool isStillActing = isShownAction && pending.ActionId == _shownActionId && !isFinished;
             if (_isSkillNameShown && !isStillActing && UIAnimationTime.Now >= _skillNameUntil)
             {
                 _isSkillNameShown = false;
