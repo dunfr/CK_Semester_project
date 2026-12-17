@@ -435,6 +435,14 @@ namespace CK.SemesterProject.Rendering
                     {
                         continue;
                     }
+                    // 연출 때만 Play 하는 파티클(바람길 바람, 먼지 등)은 위치를 옮겨 가며 쓰므로 칸에 묶지 않는다.
+                    // 묶이면 시작 위치 칸이 꺼진 동안 렌더러가 꺼진 채로 남아 연출이 안 보인다.
+                    if (renderer is ParticleSystemRenderer
+                        && renderer.TryGetComponent(out ParticleSystem particles)
+                        && !particles.main.playOnAwake)
+                    {
+                        continue;
+                    }
                     Transform root = renderer.transform.root;
                     if (root != _backgroundRoot && !IsFixtureOrProp(renderer.transform))
                     {

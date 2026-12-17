@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace CK.SemesterProject.Tutorial
 {
@@ -26,6 +27,8 @@ namespace CK.SemesterProject.Tutorial
         private bool _fillsSkyWithFog = true;
         [SerializeField, Range(0f, 1f), Tooltip("전투 중 APV Sampling Noise 값. 전투가 끝나면 씬 Volume의 원래 값으로 돌아간다.")]
         private float _battleSamplingNoise = 0f;
+        [SerializeField, Min(1f), Tooltip("전투 중 주광 그림자 거리(m). 캐스케이드 경계는 필드와 같은 미터값을 유지한다. 전투가 끝나면 원래 값으로 돌아간다.")]
+        private float _battleShadowDistance = 50f;
 
         private bool _isApplied;
         private bool _savedFog;
@@ -39,6 +42,11 @@ namespace CK.SemesterProject.Tutorial
         private Volume _noiseVolume;
         private VolumeProfile _noiseProfile;
         private ProbeVolumesOptions _noiseOptions;
+        private UniversalRenderPipelineAsset _shadowAsset;
+        private float _savedShadowDistance;
+        private Vector2 _savedCascade2;
+        private Vector3 _savedCascade3;
+        private Vector3 _savedCascade4;
 
         /// <summary>안개 색. 전투 중에 바꾸면 다음 프레임에 반영된다.</summary>
         public Color FogColor
@@ -130,6 +138,58 @@ namespace CK.SemesterProject.Tutorial
                 _savedBackground = _camera.backgroundColor;
             }
             SetBattleSamplingNoise(true);
+            SaveShadowDistance();
+        }
+
+        private void SaveShadowDistance()
+        {
+            _shadowAsset = QualitySettings.renderPipeline as UniversalRenderPipelineAsset;
+            if (_shadowAsset == null)
+            {
+                _shadowAsset = GraphicsSettings.defaultRenderPipeline as UniversalRenderPipelineAsset;
+            }
+            if (_shadowAsset == null)
+            {
+                return;
+            }
+            _savedShadowDistance = _shadowAsset.shadowDistance;
+            _savedCascade2 = new Vector2(_shadowAsset.cascade2Split, 0f);
+            _savedCascade3 = new Vector3(_shadowAsset.cascade3Split.x, _shadowAsset.cascade3Split.y, 0f);
+            _savedCascade4 = _shadowAsset.cascade4Split;
+        }
+
+        // 거리만 줄이면 비율로 저장된 캐스케이드 경계가 같이 줄어 가까운 그림자가 더 선명해지는 대신
+        // 필드와 모양이 달라진다. 경계를 같은 미터값으로 다시 계산해 가까운 그림자는 필드와 같게 둔다.
+        private void ApplyShadowDistance()
+        {
+            if (_shadowAsset == null || _savedShadowDistance <= 0f)
+            {
+                return;
+            }
+            float distance = Mathf.Min(_battleShadowDistance, _savedShadowDistance);
+            float scale = _savedShadowDistance / distance;
+            _shadowAsset.shadowDistance = distance;
+            _shadowAsset.cascade2Split = Rescale(_savedCascade2.x, scale);
+            _shadowAsset.cascade3Split = new Vector2(Rescale(_savedCascade3.x, scale), Rescale(_savedCascade3.y, scale));
+            _shadowAsset.cascade4Split = new Vector3(Rescale(_savedCascade4.x, scale), Rescale(_savedCascade4.y, scale), Rescale(_savedCascade4.z, scale));
+        }
+
+        private static float Rescale(float split, float scale)
+        {
+            return Mathf.Clamp(split * scale, 0f, 0.98f);
+        }
+
+        private void RestoreShadowDistance()
+        {
+            if (_shadowAsset == null)
+            {
+                return;
+            }
+            _shadowAsset.shadowDistance = _savedShadowDistance;
+            _shadowAsset.cascade2Split = _savedCascade2.x;
+            _shadowAsset.cascade3Split = new Vector2(_savedCascade3.x, _savedCascade3.y);
+            _shadowAsset.cascade4Split = _savedCascade4;
+            _shadowAsset = null;
         }
 
         // 매 프레임 다시 넣어서, 플레이 중에 바꾼 색·거리가 바로 보이게 한다.
@@ -145,6 +205,7 @@ namespace CK.SemesterProject.Tutorial
                 _camera.clearFlags = CameraClearFlags.SolidColor;
                 _camera.backgroundColor = _fogColor;
             }
+            ApplyShadowDistance();
         }
 
         private void Restore()
@@ -162,6 +223,7 @@ namespace CK.SemesterProject.Tutorial
             }
             _camera = null;
             SetBattleSamplingNoise(false);
+            RestoreShadowDistance();
         }
     }
 }

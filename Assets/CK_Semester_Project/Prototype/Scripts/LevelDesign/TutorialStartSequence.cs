@@ -1343,10 +1343,12 @@ namespace CK.SemesterProject.LevelDesign
         private IEnumerator RaiseCardKey()
         {
             _progress.LockControls(this);
-            _progress.FocusCamera(_deskView, _deskFocus, _cardFocusSeconds);
+            // 카메라는 아래 대기 + 카드 키 상승 + 올라온 뒤 대기를 합친 시간만큼 데스크를 비춘다.
+            float afterRaise = Mathf.Max(0f, _cardFocusSeconds - 0.5f);
+            _progress.FocusCamera(_deskView, _deskFocus, 0.3f + _desk.RaiseSeconds + afterRaise);
             yield return new WaitForSeconds(0.3f);
             yield return _desk.Raise();
-            yield return new WaitForSeconds(Mathf.Max(0f, _cardFocusSeconds - 0.5f));
+            yield return new WaitForSeconds(afterRaise);
             // 카메라가 플레이 카메라로 다 돌아온 뒤에 조작을 푼다(돌아오는 도중 움직이면 화면이 끌려간다).
             yield return new WaitForSeconds(_progress.FocusBlendSeconds);
             _progress.UnlockControls(this);
