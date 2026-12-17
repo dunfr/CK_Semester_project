@@ -286,13 +286,32 @@ namespace CK.SemesterProject.Tutorial
                 + "과열 +" + skill.RageGain + "   메모리 " + skill.MemoryCost;
         }
 
-        // 전투 규칙의 각성 효과 값을 그대로 보여 준다.
-        private static string DescribeEffect(BattleElement element)
+        // 전투 규칙의 각성 효과 값을 그대로 보여 준다. 실험 규칙이 켜져 있으면 전투에 쓰는 값과 같은 기본값으로 부가 효과도 적는다.
+        private string DescribeEffect(BattleElement element)
         {
             var rules = new BattleCombatRules();
-            return element == BattleElement.Oblivion ? "공격한 상대의 메모리를 " + rules.AwakenedOblivionSteal + " 강탈"
-                : element == BattleElement.Imprint ? "상대가 행동할 때 스킬 데미지의 " + Mathf.RoundToInt((float)rules.AwakenedImprintRatio * 100f) + "% 피해"
-                : element == BattleElement.Afterimage ? "다음 턴 방어 시 메모리 " + rules.AwakenedAfterimageRecovery + " 회복" : "";
+            BattleExperimentRules experiment = _battle.IsBattleExperimentOn ? new BattleExperimentRules() : null;
+            switch (element)
+            {
+                case BattleElement.Oblivion:
+                    return "공격한 상대의 메모리를 " + rules.AwakenedOblivionSteal + " 강탈" + (experiment == null ? ""
+                        : "\nHP가 가장 낮은 다른 적에게 피해 " + ToPercent(experiment.OblivionProjectileRatio) + "% 추가 사출");
+                case BattleElement.Imprint:
+                    // 실험 규칙에서는 1회 피해 대신 여러 번 나눠 준다.
+                    return experiment == null
+                        ? "상대가 행동할 때 스킬 데미지의 " + ToPercent(rules.AwakenedImprintRatio) + "% 피해"
+                        : "상대가 행동할 때마다 스킬 데미지의 " + ToPercent(experiment.ImprintTickRatio) + "% 피해 (" + experiment.ImprintTicks + "회)";
+                case BattleElement.Afterimage:
+                    return "다음 턴 방어 시 메모리 " + rules.AwakenedAfterimageRecovery + " 회복" + (experiment == null ? ""
+                        : "\n다음 차례 전에 맞으면 위력의 " + ToPercent(experiment.AfterimageCounterRatio) + "%로 반격");
+                default:
+                    return "";
+            }
+        }
+
+        private static int ToPercent(double ratio)
+        {
+            return Mathf.RoundToInt((float)ratio * 100f);
         }
     }
 }
